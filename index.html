@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Public projects</title>
+<meta name="description" content="Live previews of every page published in the public-projects repository, newest first.">
+<style>
+:root{color-scheme:dark;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--display:"Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--bg:#0b1433;--card:#111c46;--ink:#eef1ff;--mute:#aeb7de;--line:#24326b;--c1:#3b4fd8;--c2:#4fc1c6;--c3:#f7e463;--c4:#e8452c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-bottom:0}
+main.band{padding-top:clamp(12px,2vw,28px)}
+.who{margin:0 0 14px;font-weight:500;color:var(--mute)}
+.who a{text-decoration:none;border-bottom:1px solid var(--line)}
+.who a:hover{border-color:var(--c2)}
+h1{font:800 clamp(36px,6vw,52px)/1.05 var(--display);margin:0 0 12px}
+.lede{margin:0;max-width:62ch;color:var(--mute);font-size:17px}
+.legend{display:flex;align-items:center;gap:12px;margin-top:26px;color:var(--mute);font-size:14px}
+.legend i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4))}
+#status{margin:18px 0 0;color:var(--mute);font-size:14px;min-height:1.55em}
+#list{display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));list-style:none;margin:0;padding:0}
+.card{background:var(--card);border-radius:14px;overflow:hidden;border-top:6px solid var(--c);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.shot{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:color-mix(in srgb,var(--c) 22%,#060b1f)}
+.shot iframe{position:absolute;top:0;left:0;width:1280px;height:800px;border:0;transform-origin:0 0;transform:scale(var(--k,.25));pointer-events:none;background:#fff}
+.shot iframe:not([src]),.shot iframe[src="about:blank"]{visibility:hidden}
+.ph{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;font:800 clamp(22px,3vw,34px)/1.05 var(--display);color:color-mix(in srgb,var(--c) 60%,#fff)}
+.meta{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+h2{font:800 22px/1.15 var(--display);margin:0}
+h2 a{text-decoration:none}
+h2 a:hover{text-decoration:underline;text-decoration-color:var(--c)}
+.desc{margin:0;color:var(--mute)}
+.row{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sub{margin:0;display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--mute)}
+code{font:500 14px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere}
+.row a.open,.row button{font:700 15px/1 var(--sans);min-height:44px;padding:0 16px;border-radius:10px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.row a.open{background:var(--c);color:var(--on,#0b1433)}
+.row button{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row button:hover{border-color:var(--c)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
+.feat{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
+.feat .meta{padding:26px 28px;justify-content:center}
+.feat h2{font-size:clamp(26px,3vw,36px)}
+.feat .desc{font-size:17px}
+.tag{align-self:flex-start;font-size:13px;font-weight:700;color:var(--on,#0b1433);background:var(--c);border-radius:999px;padding:3px 10px}
+@media(max-width:860px){.feat{grid-template-columns:minmax(0,1fr)}.feat .meta{padding:18px 20px 20px}}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);margin-top:24px}
+footer p{margin:0}
+@media(prefers-reduced-motion:reduce){.card,.card:hover{transition:none;transform:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <p class="who"><a href="https://github.com/EsotericGrizzly/public-projects">EsotericGrizzly / public-projects</a></p>
+  <h1>Public projects</h1>
+  <p class="lede">Every page published from this repository, running live. Open one to use it, or copy its link to share it.</p>
+  <div class="legend" aria-hidden="true"><span>older</span><i></i><span>newest</span></div>
+  <p id="status" role="status">Finding projects…</p>
+</div></header>
+<main class="band"><div class="wrap">
+  <ul id="list">
+    <li><a href="./sundial/">Sundial survival platformer</a></li>
+    <li><a href="./michael-is-the-best/">Michael is the best</a></li>
+    <li><a href="./test/">Test stránka</a></li>
+  </ul>
+</div></main>
+<footer class="band"><div class="wrap"><p>Hosted on GitHub Pages. New folders with an index.html show up here on their own, newest first.</p></div></footer>
+<script>
+{
+const OWNER = 'EsotericGrizzly', REPO = 'public-projects', BRANCH = 'main';
+// Used when the GitHub API can't be reached (offline or rate-limited).
+const KNOWN = [['sundial', '2026-12-20T12:00:00Z'], ['michael-is-the-best', '2026-12-19T19:04:39Z'], ['test', '2026-12-19T19:02:07Z']];
+const COLORS = [['--c4', '#0b1433'], ['--c3', '#0b1433'], ['--c2', '#0b1433'], ['--c1', '#ffffff']];
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const list = document.getElementById('list'), status = document.getElementById('status');
+const api = path => fetch('https://api.github.com/repos/' + OWNER + '/' + REPO + path, { headers: { Accept: 'application/vnd.github+json' } }).then(r => r.ok ? r.json() : Promise.reject(new Error('GitHub ' + r.status)));
+
+async function discover() {
+  try {
+    const c = JSON.parse(localStorage.getItem('pp-list') || 'null');
+    if (c && Date.now() - c.at < 20 * 60e3 && Array.isArray(c.list)) return { items: c.list, live: true };
+  } catch (e) { /* no cache */ }
+  try {
+    const tree = await api('/git/trees/' + BRANCH + '?recursive=1');
+    const dirs = tree.tree.filter(t => t.type === 'blob' && /^[^./][^/]*\/index\.html$/.test(t.path)).map(t => t.path.split('/')[0]);
+    const items = await Promise.all(dirs.map(async dir => {
+      let date = (KNOWN.find(k => k[0] === dir) || [])[1] || '';
+      try { const c = await api('/commits?sha=' + BRANCH + '&per_page=1&path=' + encodeURIComponent(dir)); if (c[0]) date = c[0].commit.committer.date; } catch (e) { /* keep fallback date */ }
+      return { dir, date };
+    }));
+    try { localStorage.setItem('pp-list', JSON.stringify({ at: Date.now(), list: items })); } catch (e) { /* storage off */ }
+    return { items, live: true };
+  } catch (e) {
+    return { items: KNOWN.map(([dir, date]) => ({ dir, date })), live: false };
+  }
+}
+
+async function details(p) {
+  try {
+    const r = await fetch('./' + encodeURIComponent(p.dir) + '/', { cache: 'no-cache' });
+    if (r.ok) {
+      const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+      const meta = n => { const m = doc.querySelector('meta[name="' + n + '"]'); return m ? m.getAttribute('content') || '' : ''; };
+      const search = meta('claude:search'), cut = search.indexOf('. ');
+      p.title = (doc.title || '').trim();
+      p.desc = (meta('description') || (cut > 0 ? search.slice(0, cut + 1) : search) || (doc.querySelector('p') || {}).textContent || '').trim().slice(0, 200);
+    }
+  } catch (e) { /* show what we have */ }
+  if (!p.title) p.title = p.dir.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
+  return p;
+}
+
+const fmtDate = d => { const t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+
+function card(p, i) {
+  const li = document.createElement('li'), path = './' + encodeURIComponent(p.dir) + '/', url = new URL(path, location.href).href;
+  li.className = 'card' + (i === 0 ? ' feat' : '');
+  const [c, on] = COLORS[Math.min(i, COLORS.length - 1)];
+  li.style.setProperty('--c', 'var(' + c + ')');
+  li.style.setProperty('--on', on);
+  li.innerHTML = '<a class="shot" tabindex="-1" aria-hidden="true"><span class="ph"></span><iframe tabindex="-1" sandbox="allow-scripts" loading="lazy"></iframe></a>' +
+    '<div class="meta"><h2><a></a></h2><p class="desc"></p><div class="row"><a class="open">Open</a><button type="button">Copy link</button></div><p class="sub"><code></code><span class="date"></span></p></div>';
+  if (i === 0) li.querySelector('.meta').insertAdjacentHTML('afterbegin', '<span class="tag">Newest</span>');
+  const shot = li.querySelector('.shot'), frame = li.querySelector('iframe');
+  shot.href = url;
+  li.querySelector('.ph').textContent = p.title;
+  frame.dataset.src = path + '?preview';
+  frame.title = 'Live preview of ' + p.title;
+  const h = li.querySelector('h2 a'); h.href = url; h.textContent = p.title;
+  li.querySelector('.desc').textContent = p.desc || '';
+  li.querySelector('a.open').href = url;
+  li.querySelector('a.open').setAttribute('aria-label', 'Open ' + p.title);
+  li.querySelector('code').textContent = '/' + p.dir + '/';
+  li.querySelector('.date').textContent = p.date ? 'Updated ' + fmtDate(p.date) : '';
+  const btn = li.querySelector('button');
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(url); btn.textContent = 'Copied'; }
+    catch (e) { btn.textContent = 'Copy failed'; }
+    setTimeout(() => { btn.textContent = 'Copy link'; }, 1800);
+  });
+  return li;
+}
+
+// Scale each 1280x800 preview to its box; load previews only while they are on screen.
+const sizer = new ResizeObserver(entries => { for (const e of entries) e.target.style.setProperty('--k', e.contentRect.width / 1280); });
+const loader = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    const f = e.target.querySelector('iframe');
+    if (e.isIntersecting) { if (!f.getAttribute('src') || f.getAttribute('src') === 'about:blank') f.setAttribute('src', f.dataset.src); }
+    else if (f.getAttribute('src') && f.getAttribute('src') !== 'about:blank') f.setAttribute('src', 'about:blank');
+  }
+}, { rootMargin: '200px 0px' });
+
+(async () => {
+  const { items, live } = await discover();
+  const full = await Promise.all(items.map(details));
+  full.sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.dir.localeCompare(b.dir));
+  list.replaceChildren(...full.map(card));
+  for (const shot of list.querySelectorAll('.shot')) { sizer.observe(shot); if (!REDUCED) loader.observe(shot); }
+  const n = full.length;
+  status.textContent = n + (n === 1 ? ' project' : ' projects') + (live ? ', newest first' : ', newest first (saved list — GitHub could not be reached)') + (REDUCED ? '. Live previews are off because your device asks for reduced motion.' : '.');
+})();
+}
+</script>
+</body>
+</html>

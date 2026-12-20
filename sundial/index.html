@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sundial survival platformer</title>
+<meta name="claude:search" content="Sundial is a hardcore 2D survival platformer set in one sun-temple arena. You run, jump and dash to dodge light beams, rolling stone wheels, falling spikes, shockwaves, fire orbs and a sweeping sun ray for as long as you can, with no way to attack. It has a warm terracotta and gold temple look with a glowing sundial idol, and plays with keyboard, mouse or touch. Similar to arena survival and bullet-dodging games.">
+<meta name="description" content="A hardcore one-arena survival platformer: run, jump and dash through sunbeams, stone wheels, spikes and fire for as long as you can.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+:root{color-scheme:dark}
+html,body{height:100%;margin:0;background:#14090c;overflow:hidden;overscroll-behavior:none}
+#game{position:fixed;inset:0}
+#loading{position:fixed;inset:0;margin:0;display:grid;place-items:center;padding:16px;text-align:center;font:600 20px/1.4 "Palatino Linotype",Palatino,Georgia,serif;color:#e9c88f}
+canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+</style>
+</head>
+<body>
+<p id="loading">Lighting the sun temple…</p>
+<div id="game"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/4.3.0/phaser.min.js"></script>
+<script>
+{
+'use strict';
+
+// ---------------------------------------------------------------------------
+// Sundial — a one-arena survival platformer. Every graphic is drawn in code
+// with Phaser Graphics + generateTexture; every sound is synthesized.
+// ---------------------------------------------------------------------------
+
+const PREVIEW = /[?&]preview\b/.test(location.search);
+const W = 1024, H = 768, STEP = 1 / 120;
+const FLOOR = 640, WALL_L = 48, WALL_R = 976, CEIL = 56;
+const PLATS = [{ x1: 150, x2: 330, y: 500 }, { x1: 694, x2: 874, y: 500 }, { x1: 412, x2: 612, y: 380 }];
+const IDOL = { x: 512, y: 116 };
+const HOUR = 20; // seconds per "hour" of the sundial (difficulty step)
+const FONT = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
+const C = { danger: 0xff3d4a, sun: 0xfff0c2, gold: 0xffc94d, hot: 0xff8a33, teal: 0x2fd6c3, tealD: 0x137a70, sand: 0xe8b56e, sandL: 0xf4cf8e, bone: 0xe9d6b3, ink: 0x1a0b0d };
+const RS = 0.66; // display scale of the 2x runner frames
+const P = { w: 20, h: 36, run: 330, accG: 3800, decG: 4600, accA: 2600, decA: 1500, gUp: 2350, gCut: 5600, gDown: 3000, gApex: 1250, apexV: 95, maxFall: 980, fastFall: 1350, jumpV: 880, coyote: 0.09, buffer: 0.13, dashV: 1100, dashT: 0.13, inv: 0.18, dashCD: 0.42 };
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- small helpers ----------
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const approach = (v, t, d) => v < t ? Math.min(v + d, t) : Math.max(v - d, t);
+const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const grow = (b, m) => ({ x: b.x - m, y: b.y - m, w: b.w + 2 * m, h: b.h + 2 * m });
+const circRect = (cx, cy, r, b) => { const nx = clamp(cx, b.x, b.x + b.w), ny = clamp(cy, b.y, b.y + b.h); return (cx - nx) ** 2 + (cy - ny) ** 2 < r * r; };
+const ptSeg = (px, py, x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy; const t = l ? clamp(((px - x1) * dx + (py - y1) * dy) / l, 0, 1) : 0; return Math.hypot(x1 + t * dx - px, y1 + t * dy - py); };
+const ptRect = (px, py, b) => Math.hypot(px - clamp(px, b.x, b.x + b.w), py - clamp(py, b.y, b.y + b.h));
+const segCross = (x1, y1, x2, y2, b) => {
+  let t0 = 0, t1 = 1; const dx = x2 - x1, dy = y2 - y1;
+  const p = [-dx, dx, -dy, dy], q = [x1 - b.x, b.x + b.w - x1, y1 - b.y, b.y + b.h - y1];
+  for (let i = 0; i < 4; i++) {
+    if (p[i] === 0) { if (q[i] < 0) return false; }
+    else { const r = q[i] / p[i]; if (p[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } }
+  }
+  return true;
+};
+const segRect = (x1, y1, x2, y2, b) => segCross(x1, y1, x2, y2, b) ? 0 : Math.min(
+  ptSeg(b.x, b.y, x1, y1, x2, y2), ptSeg(b.x + b.w, b.y, x1, y1, x2, y2), ptSeg(b.x, b.y + b.h, x1, y1, x2, y2),
+  ptSeg(b.x + b.w, b.y + b.h, x1, y1, x2, y2), ptRect(x1, y1, b), ptRect(x2, y2, b));
+const rayLen = (x, y, c, s) => { let t = 4000; if (c > 1e-6) t = Math.min(t, (WALL_R - x) / c); if (c < -1e-6) t = Math.min(t, (WALL_L - x) / c); if (s > 1e-6) t = Math.min(t, (FLOOR - y) / s); if (s < -1e-6) t = Math.min(t, (CEIL - y) / s); return t; };
+const surfaceBelow = x => { let y = FLOOR; for (const p of PLATS) if (x >= p.x1 - 4 && x <= p.x2 + 4 && p.y < y) y = p.y; return y; };
+const ROMAN = [[50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+const roman = n => { let s = ''; for (const [v, r] of ROMAN) while (n >= v) { s += r; n -= v; } return s; };
+const fmt = t => { const cs = Math.floor(t * 100), m = Math.floor(cs / 6000), s = (cs % 6000) / 100; return String(m).padStart(2, '0') + ':' + s.toFixed(2).padStart(5, '0'); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('sundial-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('sundial-' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+};
+const SESSION = { mouse: false, touch: false, muted: PREVIEW || !!store.get('muted', false), hints: {} };
+let BEST = 0, SFX = null;
+
+// ---------- synthesized sound ----------
+class Synth {
+  constructor(game) {
+    this.ctx = (game.sound && game.sound.context) || null;
+    this.out = null;
+    if (this.ctx) { this.out = this.ctx.createGain(); this.out.gain.value = 0.2; this.out.connect(this.ctx.destination); }
+  }
+  ok() { return this.ctx && !SESSION.muted && this.ctx.state === 'running'; }
+  tone(f, d, type = 'sine', v = 0.3, f2 = 0, at = 0) {
+    const c = this.ctx, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(this.out); o.start(t); o.stop(t + d + 0.03);
+  }
+  noise(d, v = 0.3, f = 1000, q = 1, at = 0) {
+    const c = this.ctx, t = c.currentTime + at;
+    if (!this.buf) { const n = c.sampleRate | 0; this.buf = c.createBuffer(1, n, c.sampleRate); const ch = this.buf.getChannelData(0); for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1; }
+    const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.buf; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(bp); bp.connect(g); g.connect(this.out); s.start(t); s.stop(t + d + 0.03);
+  }
+  play(n) {
+    if (!this.ok()) return;
+    const T = (...a) => this.tone(...a), N = (...a) => this.noise(...a);
+    try {
+      switch (n) {
+        case 'jump': T(300, 0.1, 'square', 0.1, 560); break;
+        case 'dash': N(0.18, 0.5, 2200, 0.7); T(620, 0.1, 'sine', 0.14, 260); break;
+        case 'land': T(150, 0.07, 'sine', 0.2, 70); break;
+        case 'warn': T(988, 0.05, 'square', 0.04); T(988, 0.05, 'square', 0.04, 0, 0.08); break;
+        case 'beam': T(98, 0.4, 'sawtooth', 0.09, 82); N(0.35, 0.16, 1400, 0.6); break;
+        case 'col': T(130, 0.35, 'sawtooth', 0.07, 110); N(0.3, 0.12, 1800, 0.8); break;
+        case 'wheel': T(80, 0.25, 'triangle', 0.25, 55); N(0.2, 0.14, 400); break;
+        case 'thud': T(90, 0.12, 'sine', 0.2, 50); break;
+        case 'spike': N(0.14, 0.3, 3200, 1.2); T(1400, 0.05, 'triangle', 0.04, 900); break;
+        case 'quake': T(62, 0.6, 'sine', 0.5, 38); N(0.5, 0.36, 260, 0.6); break;
+        case 'charge': T(330, 0.5, 'triangle', 0.05, 660); break;
+        case 'orb': T(740, 0.12, 'triangle', 0.05, 1100); break;
+        case 'sweep': T(196, 1.2, 'sawtooth', 0.06, 392); N(1.0, 0.09, 900, 0.5); break;
+        case 'burn': N(1.6, 0.22, 500, 0.4); T(110, 1.2, 'sawtooth', 0.04, 90); break;
+        case 'perfect': T(1318, 0.22, 'sine', 0.16); T(1976, 0.3, 'sine', 0.1, 0, 0.06); break;
+        case 'close': T(1568, 0.05, 'sine', 0.05); break;
+        case 'hour': T(196, 1.6, 'sine', 0.3); T(392, 1.2, 'sine', 0.09); T(587, 0.9, 'sine', 0.05); break;
+        case 'death': N(0.7, 0.5, 700, 0.5); T(240, 0.8, 'sawtooth', 0.14, 40); break;
+        case 'start': T(523, 0.12, 'triangle', 0.16); T(784, 0.25, 'triangle', 0.16, 0, 0.1); break;
+        case 'ready': T(1760, 0.05, 'sine', 0.03); break;
+        case 'click': T(880, 0.04, 'square', 0.04); break;
+      }
+    } catch (e) { /* audio is optional */ }
+  }
+}
+
+// ---------- textures (all generated) ----------
+function makeTextures(s) {
+  const gen = (key, w, h, fn) => { if (s.textures.exists(key)) return; const g = s.add.graphics(); fn(g); g.generateTexture(key, w, h); g.destroy(); };
+  const stops = a => a.map(([color, offset, alpha = 1]) => ({ color, offset, alpha }));
+
+  gen('glow', 128, 128, g => { g.fillRadialGradient(64, 64, 0, 64, stops([[0xffffff, 0, 1], [0xffffff, 0.35, 0.32], [0xffffff, 1, 0]])); g.fillCircle(64, 64, 64); });
+  gen('px', 8, 8, g => { g.fillRadialGradient(4, 4, 0, 4, stops([[0xffffff, 0, 1], [0xffffff, 0.45, 0.9], [0xffffff, 1, 0]])); g.fillCircle(4, 4, 4); });
+  gen('chip', 6, 6, g => { g.fillStyle(0xffffff, 1); g.fillRect(0, 0, 6, 6); });
+  gen('shard', 10, 12, g => { g.fillStyle(0xffffff, 1); g.fillTriangle(0, 12, 5, 0, 10, 12); });
+  gen('shaft', 200, 720, g => {
+    g.fillLinearGradient(0, 0, 0, 720, stops([[0xffe6b0, 0, 0.6], [0xffcf88, 0.5, 0.2], [0xffcf88, 1, 0]]));
+    g.fillPoints([{ x: 88, y: 0 }, { x: 112, y: 0 }, { x: 200, y: 720 }, { x: 0, y: 720 }], true);
+  });
+
+  // The runner: hooded, masked, teal cloak. Feet at the bottom centre of a 32x40 frame, facing right.
+  const runner = (g, o) => {
+    const by = o.by || 0, fl = o.fl || 0, top = 17 + by, bot = 34 + by;
+    for (const [x, y, w, h] of o.legs) { g.fillStyle(0x2b1b22, 1); g.fillRect(x, y, w, h); g.fillStyle(0x6b4a34, 1); g.fillRect(x, y + h - 2, w + 1, 2); }
+    g.fillStyle(C.tealD, 1); g.fillPoints([{ x: 10, y: top }, { x: 22, y: top }, { x: 25 + fl, y: bot }, { x: 7 - fl, y: bot }], true);
+    g.fillStyle(C.teal, 1); g.fillPoints([{ x: 13, y: top }, { x: 22, y: top }, { x: 25 + fl, y: bot }, { x: 12 - fl * 0.5, y: bot }], true);
+    g.fillStyle(0x9ff7ec, 1); g.fillRect(14, top, 8, 2);
+    g.fillStyle(C.gold, 1); g.fillRect(9 - fl * 0.5, 27 + by, 15 + fl, 2);
+    g.fillStyle(C.tealD, 1); g.fillCircle(15, 11 + by, 9); g.fillTriangle(5, 7 + by, 11, 3 + by, 11, 15 + by);
+    g.fillStyle(C.teal, 1); g.fillCircle(16, 10 + by, 8);
+    g.fillStyle(0xf6efe2, 1); g.fillCircle(19, 12 + by, 6);
+    g.fillStyle(0xd9ccb5, 1); g.fillRect(14, 15 + by, 6, 2);
+    g.fillStyle(C.ink, 1); g.fillRect(19, 10 + by, 2, 4); g.fillRect(22, 10 + by, 2, 4);
+  };
+  const frames = {
+    p_idle: { legs: [[11, 34, 4, 6], [17, 34, 4, 6]] },
+    p_run0: { legs: [[7, 33, 4, 6], [20, 34, 5, 6]] },
+    p_run1: { legs: [[12, 34, 4, 6], [16, 33, 4, 6]], by: -1 },
+    p_run2: { legs: [[20, 33, 4, 6], [7, 34, 5, 6]] },
+    p_run3: { legs: [[16, 34, 4, 6], [12, 33, 4, 6]], by: -1 },
+    p_jump: { legs: [[11, 31, 4, 5], [17, 32, 4, 5]], by: -1, fl: 1 },
+    p_fall: { legs: [[10, 34, 4, 6], [18, 34, 4, 6]], fl: 3 },
+    p_dash: { legs: [[4, 31, 6, 4], [8, 33, 6, 4]], by: 2, fl: -1 }
+  };
+  for (const k in frames) gen(k, 64, 80, g => { g.save(); g.scaleCanvas(2, 2); runner(g, frames[k]); g.restore(); });
+
+  gen('wheel', 64, 64, g => {
+    const c = 32;
+    g.fillStyle(0x6b3a22, 1);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.fillTriangle(c + Math.cos(a - 0.17) * 24, c + Math.sin(a - 0.17) * 24, c + Math.cos(a) * 31, c + Math.sin(a) * 31, c + Math.cos(a + 0.17) * 24, c + Math.sin(a + 0.17) * 24); }
+    g.fillRadialGradient(c - 8, c - 10, 2, 30, stops([[0xf2c27a, 0], [0xc07a3c, 0.6], [0x7a4022, 1]])); g.fillCircle(c, c, 25);
+    g.lineStyle(3, 0x3a1a12, 1); g.strokeCircle(c, c, 25);
+    g.lineStyle(3, 0x5a2e1c, 0.9);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; g.lineBetween(c + Math.cos(a) * 9, c + Math.sin(a) * 9, c + Math.cos(a) * 21, c + Math.sin(a) * 21); }
+    g.lineStyle(2, 0x3a1a12, 0.8); g.strokeCircle(c, c, 17);
+    g.fillStyle(0x3a1a12, 1); g.fillCircle(c, c, 8);
+    g.fillStyle(0xff7a3d, 1); g.fillCircle(c, c, 5);
+    g.fillStyle(0xffe0a0, 1); g.fillCircle(c - 1, c - 1, 2);
+  });
+  gen('spike', 24, 56, g => {
+    const out = [{ x: 3, y: 5 }, { x: 21, y: 5 }, { x: 14, y: 42 }, { x: 12, y: 55 }, { x: 10, y: 42 }];
+    g.fillStyle(0x3a1a12, 1); g.fillRect(1, 0, 22, 7);
+    g.fillStyle(C.bone, 1); g.fillPoints(out, true);
+    g.fillStyle(0xb39470, 1); g.fillPoints([{ x: 12, y: 5 }, { x: 21, y: 5 }, { x: 14, y: 42 }, { x: 12, y: 55 }], true);
+    g.lineStyle(1, 0x3a1a12, 0.9); g.strokePoints(out, true);
+    g.fillStyle(0xffffff, 0.55); g.fillRect(6, 9, 2, 20);
+  });
+  gen('orb', 28, 28, g => { g.fillRadialGradient(14, 14, 0, 14, stops([[0xffffff, 0], [0xfff0c2, 0.3], [0xffa040, 0.65], [0xff5a20, 1, 0]])); g.fillCircle(14, 14, 14); });
+
+  // The sun idol that hangs at the centre of the sundial
+  gen('idol_rays', 240, 240, g => {
+    const c = 120;
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2, long = i % 2 === 0, r1 = long ? 116 : 92, wA = long ? 0.13 : 0.1;
+      const p0 = { x: c + Math.cos(a - wA) * 60, y: c + Math.sin(a - wA) * 60 }, p1 = { x: c + Math.cos(a) * r1, y: c + Math.sin(a) * r1 }, p2 = { x: c + Math.cos(a + wA) * 60, y: c + Math.sin(a + wA) * 60 };
+      g.fillStyle(long ? 0xe8a63e : 0xc27a2e, 1); g.fillTriangle(p0.x, p0.y, p1.x, p1.y, p2.x, p2.y);
+      g.fillStyle(0xffdf9a, 0.5); g.fillTriangle(p0.x, p0.y, p1.x, p1.y, c + Math.cos(a) * 60, c + Math.sin(a) * 60);
+    }
+  });
+  gen('idol_face', 136, 136, g => {
+    const c = 68, almond = (w, h) => { const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push({ x: c - w + 2 * w * t, y: c - h * Math.sin(Math.PI * t) }); } for (let i = 15; i > 0; i--) { const t = i / 16; pts.push({ x: c - w + 2 * w * t, y: c + h * 0.8 * Math.sin(Math.PI * t) }); } return pts; };
+    g.fillStyle(0x000000, 0.3); g.fillCircle(c + 3, c + 5, 60);
+    g.fillRadialGradient(c - 16, c - 20, 4, 70, stops([[0xffe7a6, 0], [0xe0a050, 0.45], [0x9a5426, 1]])); g.fillCircle(c, c, 60);
+    g.lineStyle(4, 0x6b3020, 1); g.strokeCircle(c, c, 58);
+    g.lineStyle(2, 0xffe2a0, 0.6); g.strokeCircle(c, c, 50);
+    g.fillStyle(0x2a0f0c, 1); g.fillPoints(almond(36, 20), true);
+    g.fillStyle(0xfff3dc, 1); g.fillPoints(almond(29, 14), true);
+    g.lineStyle(3, 0xffe2a0, 0.7); g.beginPath(); g.arc(c, c + 14, 40, Math.PI * 1.18, Math.PI * 1.82, false); g.strokePath();
+  });
+  gen('idol_iris', 26, 26, g => {
+    g.fillStyle(0x7a1410, 1); g.fillCircle(13, 13, 11);
+    g.lineStyle(2, 0xff9a4a, 0.9); g.strokeCircle(13, 13, 10);
+    g.fillStyle(0x140708, 1); g.fillCircle(13, 13, 5);
+    g.fillStyle(0xffffff, 0.9); g.fillCircle(10, 10, 2);
+  });
+
+  // UI pieces
+  gen('btn', 150, 104, g => { g.fillStyle(0x12070a, 0.5); g.fillRoundedRect(2, 2, 146, 100, 22); g.lineStyle(3, C.sandL, 0.75); g.strokeRoundedRect(3, 3, 144, 98, 21); });
+  gen('i_left', 60, 60, g => { g.fillStyle(C.sandL, 1); g.fillTriangle(14, 30, 44, 12, 44, 48); });
+  gen('i_right', 60, 60, g => { g.fillStyle(C.sandL, 1); g.fillTriangle(46, 30, 16, 12, 16, 48); });
+  gen('i_jump', 60, 60, g => { g.lineStyle(9, C.sandL, 1); g.beginPath(); g.moveTo(12, 42); g.lineTo(30, 20); g.lineTo(48, 42); g.strokePath(); });
+  gen('i_dash', 60, 60, g => { g.lineStyle(7, C.sandL, 1); for (const o of [0, 16]) { g.beginPath(); g.moveTo(12 + o, 14); g.lineTo(28 + o, 30); g.lineTo(12 + o, 46); g.strokePath(); } });
+  const speaker = g => { g.fillStyle(C.sandL, 1); g.fillRect(6, 15, 8, 10); g.fillTriangle(12, 20, 23, 7, 23, 33); };
+  gen('i_snd', 40, 40, g => { speaker(g); g.lineStyle(3, C.sandL, 1); g.beginPath(); g.arc(24, 20, 7, -0.9, 0.9, false); g.strokePath(); g.beginPath(); g.arc(24, 20, 13, -0.9, 0.9, false); g.strokePath(); });
+  gen('i_mute', 40, 40, g => { speaker(g); g.lineStyle(3, C.danger, 1); g.lineBetween(27, 13, 37, 27); g.lineBetween(37, 13, 27, 27); });
+  gen('i_pause', 40, 40, g => { g.fillStyle(C.sandL, 1); g.fillRect(10, 9, 7, 22); g.fillRect(23, 9, 7, 22); });
+
+  gen('bg', W, H, g => drawTemple(g, stops));
+}
+
+function drawTemple(g, stops) {
+  // back wall
+  g.fillLinearGradient(0, 0, 0, H, stops([[0x1a0a10, 0], [0x341611, 0.55], [0x4a1f15, 0.83], [0x2a120e, 1]]));
+  g.fillRect(0, 0, W, H);
+  for (let y = CEIL + 30, row = 0; y < FLOOR; y += 40, row++) {
+    g.fillStyle(0x000000, 0.16); g.fillRect(WALL_L, y, WALL_R - WALL_L, 2);
+    g.fillStyle(0xffc98a, 0.035); g.fillRect(WALL_L, y + 2, WALL_R - WALL_L, 1);
+    g.fillStyle(0x000000, 0.1);
+    for (let x = WALL_L + (row % 2 ? 40 : 0); x < WALL_R; x += 80) g.fillRect(x, y - 38, 2, 38);
+  }
+  // warm radiance from the idol
+  g.fillRadialGradient(IDOL.x, IDOL.y, 0, 460, stops([[0xffb35c, 0, 0.24], [0xff8a3d, 0.5, 0.08], [0xff8a3d, 1, 0]]));
+  g.fillRect(0, 0, W, H);
+
+  // the sundial relief: a half disc hanging from the lintel
+  g.fillStyle(0x000000, 0.2); g.slice(IDOL.x + 6, IDOL.y + 10, 312, 0, Math.PI, false); g.fillPath();
+  g.fillRadialGradient(IDOL.x, IDOL.y, 60, 310, stops([[0x70321f, 0], [0x4d2218, 1]]));
+  g.slice(IDOL.x, IDOL.y, 306, 0, Math.PI, false); g.fillPath();
+  g.lineStyle(6, 0x7d3a22, 1); g.beginPath(); g.arc(IDOL.x, IDOL.y, 306, 0, Math.PI, false); g.strokePath();
+  g.lineStyle(2, 0xc0743e, 0.55); g.beginPath(); g.arc(IDOL.x, IDOL.y, 299, 0, Math.PI, false); g.strokePath();
+  g.lineStyle(2, 0x2a110c, 0.5); g.beginPath(); g.arc(IDOL.x, IDOL.y, 236, 0, Math.PI, false); g.strokePath();
+  g.lineStyle(1, 0xd08a4c, 0.25); g.beginPath(); g.arc(IDOL.x, IDOL.y, 233, 0, Math.PI, false); g.strokePath();
+  g.lineStyle(2, 0x2a110c, 0.4); g.beginPath(); g.arc(IDOL.x, IDOL.y, 160, 0, Math.PI, false); g.strokePath();
+  for (let k = 0; k <= 12; k++) {
+    const a = Math.PI - Math.PI * k / 12, cs = Math.cos(a), sn = Math.sin(a), major = k % 3 === 0;
+    const r0 = major ? 246 : 258, r1 = 292;
+    g.lineStyle(major ? 6 : 4, 0x2a110c, 0.85); g.lineBetween(IDOL.x + cs * r0, IDOL.y + sn * r0, IDOL.x + cs * r1, IDOL.y + sn * r1);
+    g.lineStyle(1, 0xd08a4c, 0.35); g.lineBetween(IDOL.x + cs * r0 + 2, IDOL.y + sn * r0 + 1, IDOL.x + cs * r1 + 2, IDOL.y + sn * r1 + 1);
+    if (k < 12) { const b = a - Math.PI / 24; g.fillStyle(0x2a110c, 0.6); g.fillCircle(IDOL.x + Math.cos(b) * 276, IDOL.y + Math.sin(b) * 276, 3); }
+  }
+
+  // side pillars (light comes from the idol, so their inner faces are lit)
+  const pillar = (x0, x1, litRight) => {
+    const lit = [[0x4a2117, 0], [0x8a4527, 0.65], [0xc27a44, 1]], dim = [[0xc27a44, 0], [0x8a4527, 0.35], [0x4a2117, 1]];
+    g.fillLinearGradient(x0, 0, x1, 0, stops(litRight ? lit : dim)); g.fillRect(x0, 0, x1 - x0, FLOOR);
+    g.fillStyle(0x000000, 0.2);
+    for (let i = 1; i < 3; i++) g.fillRect(x0 + (x1 - x0) * i / 3 - 1, CEIL + 40, 3, FLOOR - CEIL - 120);
+    g.fillStyle(0x2a120e, 1); g.fillRect(x0 - 2, CEIL, x1 - x0 + 4, 10);
+    g.fillStyle(0xd99a4e, 0.6); g.fillRect(x0 - 2, CEIL + 10, x1 - x0 + 4, 2);
+    g.fillStyle(0x140708, 1); g.fillRoundedRect(x0 + 5, FLOOR - 62, x1 - x0 - 10, 62, { tl: 18, tr: 18, bl: 0, br: 0 });
+    g.lineStyle(3, 0xd99a4e, 0.7); g.strokeRoundedRect(x0 + 5, FLOOR - 62, x1 - x0 - 10, 64, { tl: 18, tr: 18, bl: 0, br: 0 });
+    const ex = litRight ? x1 - 3 : x0 + 3;
+    for (const y of [364, 486]) { g.fillStyle(0x2a0f0c, 1); g.fillCircle(ex, y, 8); g.lineStyle(2, 0xd99a4e, 0.8); g.strokeCircle(ex, y, 8); }
+  };
+  pillar(0, WALL_L, true);
+  pillar(WALL_R, W, false);
+
+  // lintel (ceiling) that carries the HUD
+  g.fillLinearGradient(0, 0, 0, CEIL, stops([[0x24100c, 0], [0x45200f, 1]]));
+  g.fillRect(0, 0, W, CEIL);
+  g.fillStyle(0xd99a4e, 1); g.fillRect(0, CEIL - 4, W, 2);
+  g.fillStyle(0x140708, 0.9); g.fillRect(0, CEIL - 2, W, 3);
+  g.fillStyle(0x000000, 0.18); for (let x = 12; x < W; x += 24) g.fillCircle(x, CEIL - 10, 2);
+
+  // floor block
+  g.fillLinearGradient(0, FLOOR, 0, H, stops([[0xe0a862, 0], [0xb87a42, 0.12], [0x6e3a22, 0.6], [0x3a1a12, 1]]));
+  g.fillRect(0, FLOOR, W, H - FLOOR);
+  g.fillStyle(0xffe2a8, 0.9); g.fillRect(0, FLOOR, W, 2);
+  g.fillStyle(0x000000, 0.25); g.fillRect(0, FLOOR + 14, W, 2);
+  g.fillStyle(0x000000, 0.2);
+  for (let x = 0; x < W; x += 64) g.fillRect(x, FLOOR + 16, 2, 46);
+  g.fillRect(0, FLOOR + 62, W, 2);
+  for (let x = 32; x < W; x += 64) g.fillRect(x, FLOOR + 64, 2, 64);
+  for (let x = 32; x < W; x += 64) { g.fillStyle(0x000000, 0.14); g.fillCircle(x + 32, FLOOR + 95, 10); g.fillStyle(0xffd08a, 0.07); g.fillCircle(x + 31, FLOOR + 94, 7); }
+
+  // floating ledges (one-way platforms)
+  for (const pl of PLATS) {
+    const w = pl.x2 - pl.x1, mid = (pl.x1 + pl.x2) / 2, off = mid < IDOL.x - 10 ? -10 : mid > IDOL.x + 10 ? 10 : 0;
+    g.fillStyle(0x000000, 0.28); g.fillRoundedRect(pl.x1 + off + 6, pl.y + 16, w - 12, 26, 6);
+    g.fillStyle(0x3a1a12, 1); g.fillRect(pl.x1 + 14, pl.y + 22, 8, 12); g.fillRect(pl.x2 - 22, pl.y + 22, 8, 12);
+    g.fillLinearGradient(0, pl.y, 0, pl.y + 24, stops([[0xd99a52, 0], [0x9a5a30, 1]]));
+    g.fillRoundedRect(pl.x1, pl.y, w, 24, 4);
+    g.fillStyle(0xf6d396, 1); g.fillRect(pl.x1 + 2, pl.y, w - 4, 4);
+    g.fillStyle(0x000000, 0.22);
+    for (let x = pl.x1 + 45; x < pl.x2 - 10; x += 45) g.fillRect(x, pl.y + 5, 2, 19);
+    g.fillStyle(0x3a1a12, 0.85); g.fillRect(pl.x1 + 4, pl.y + 22, w - 8, 3);
+  }
+
+  // vignette
+  g.fillRadialGradient(W / 2, H / 2 - 40, 320, 780, stops([[0x000000, 0, 0], [0x000000, 1, 0.5]]));
+  g.fillRect(0, 0, W, H);
+}
+
+// ---------- hazards ----------
+class Hz {
+  constructor(s, delay = 0) { this.s = s; this.delay = delay; this.t = 0; this.on = false; this.dead = false; this.dodged = false; this.closed = false; }
+  tick(dt) {
+    if (!this.on) { this.delay -= dt; if (this.delay > 0) return; this.on = true; this.start(); }
+    this.t += dt; this.update(dt);
+  }
+  start() {} update() {} draw() {} clean() {}
+  hits() { return false; } near() { return false; } warn() { return false; }
+}
+
+const beamH = (g, x, y, w, hh, a) => {
+  g.fillStyle(C.hot, 0.22 * a); g.fillRect(x, y - hh * 2.4, w, hh * 4.8);
+  g.fillStyle(C.gold, 0.5 * a); g.fillRect(x, y - hh * 1.3, w, hh * 2.6);
+  g.fillStyle(C.sun, 0.9 * a); g.fillRect(x, y - hh * 0.75, w, hh * 1.5);
+  g.fillStyle(0xffffff, a); g.fillRect(x, y - hh * 0.3, w, hh * 0.6);
+};
+const beamV = (g, x, y, h, hw, a) => {
+  g.fillStyle(C.hot, 0.22 * a); g.fillRect(x - hw * 2.4, y, hw * 4.8, h);
+  g.fillStyle(C.gold, 0.5 * a); g.fillRect(x - hw * 1.3, y, hw * 2.6, h);
+  g.fillStyle(C.sun, 0.9 * a); g.fillRect(x - hw * 0.75, y, hw * 1.5, h);
+  g.fillStyle(0xffffff, a); g.fillRect(x - hw * 0.3, y, hw * 0.6, h);
+};
+
+// Horizontal sunbeam that crosses the whole arena
+class HBeam extends Hz {
+  constructor(s, y, tele, dur, delay) { super(s, delay); this.y = y; this.tele = tele; this.dur = dur; this.hh = 12; }
+  start() { this.s.sfx('warn'); }
+  warn() { return this.on && this.t < this.tele; }
+  live() { return this.on && this.t >= this.tele && this.t < this.tele + this.dur; }
+  update() {
+    if (!this.fired && this.t >= this.tele) { this.fired = true; const s = this.s; s.sfx('beam'); s.shake(90, 0.003); s.sparks(WALL_L + 6, this.y, 10, 1); s.sparks(WALL_R - 6, this.y, 10, -1); }
+    if (this.t > this.tele + this.dur + 0.2) this.dead = true;
+  }
+  box(m) { return { x: WALL_L, y: this.y - this.hh - m, w: WALL_R - WALL_L, h: 2 * (this.hh + m) }; }
+  hits(b) { return this.live() && overlap(this.box(0), b); }
+  near(b, m) { return this.live() && overlap(this.box(m), b); }
+  draw(gb, gf, T) {
+    const y = this.y;
+    if (this.t < this.tele) {
+      const u = this.t / this.tele, f = 0.5 + 0.5 * Math.sin(T * (16 + 30 * u)), th = this.hh * (2.6 - 1.6 * u);
+      gb.fillStyle(C.danger, 0.07 + 0.12 * u); gb.fillRect(WALL_L, y - th, WALL_R - WALL_L, th * 2);
+      gb.lineStyle(2, C.danger, 0.35 + 0.5 * f); gb.lineBetween(WALL_L, y, WALL_R, y);
+      gf.fillStyle(C.danger, 0.35 + 0.45 * f); gf.fillCircle(WALL_L, y, 5 + 9 * u); gf.fillCircle(WALL_R, y, 5 + 9 * u);
+    } else {
+      const k = this.t - this.tele, a = k > this.dur ? Math.max(0, 1 - (k - this.dur) / 0.2) : 1;
+      beamH(gf, WALL_L, y, WALL_R - WALL_L, this.hh * Math.min(1, k / 0.04) * (1 + 0.12 * Math.sin(k * 70)), a);
+    }
+  }
+}
+
+// Vertical pillar of light from the ceiling to the floor
+class VBeam extends Hz {
+  constructor(s, x, tele, dur, delay) { super(s, delay); this.x = clamp(x, WALL_L + 24, WALL_R - 24); this.tele = tele; this.dur = dur; this.hw = 20; }
+  start() { this.s.sfx('warn'); }
+  warn() { return this.on && this.t < this.tele; }
+  live() { return this.on && this.t >= this.tele && this.t < this.tele + this.dur; }
+  update() {
+    if (!this.fired && this.t >= this.tele) { this.fired = true; this.s.sfx('col'); this.s.sparks(this.x, FLOOR - 2, 12, 0); this.s.shake(70, 0.0025); }
+    if (this.t > this.tele + this.dur + 0.2) this.dead = true;
+  }
+  box(m) { return { x: this.x - this.hw - m, y: CEIL, w: 2 * (this.hw + m), h: FLOOR - CEIL }; }
+  hits(b) { return this.live() && overlap(this.box(0), b); }
+  near(b, m) { return this.live() && overlap(this.box(m), b); }
+  draw(gb, gf, T) {
+    const x = this.x;
+    if (this.t < this.tele) {
+      const u = this.t / this.tele, f = 0.5 + 0.5 * Math.sin(T * (16 + 30 * u)), tw = this.hw * (2.6 - 1.6 * u);
+      gb.fillStyle(C.danger, 0.07 + 0.12 * u); gb.fillRect(x - tw, CEIL, tw * 2, FLOOR - CEIL);
+      gb.lineStyle(2, C.danger, 0.35 + 0.5 * f); gb.lineBetween(x, CEIL, x, FLOOR);
+      gf.fillStyle(C.danger, 0.35 + 0.45 * f); gf.fillCircle(x, CEIL + 4, 6 + 8 * u); gf.fillEllipse(x, FLOOR, 30 + 24 * u, 8);
+    } else {
+      const k = this.t - this.tele, a = k > this.dur ? Math.max(0, 1 - (k - this.dur) / 0.2) : 1;
+      beamV(gf, x, CEIL, FLOOR - CEIL, this.hw * Math.min(1, k / 0.04) * (1 + 0.1 * Math.sin(k * 70)), a);
+      gf.fillStyle(C.sun, 0.45 * a); gf.fillEllipse(x, FLOOR, this.hw * 6, 16);
+    }
+  }
+}
+
+// Stone wheel that rolls (or hops) along the floor from one gate to the other
+class Wheel extends Hz {
+  constructor(s, dir, v, tele, hop, delay) { super(s, delay); this.dir = dir; this.v = v; this.tele = tele; this.hop = hop; this.r = 26; this.x = dir > 0 ? WALL_L + 4 : WALL_R - 4; this.y = FLOOR - this.r; this.vy = 0; }
+  start() { this.s.sfx('warn'); }
+  warn() { return this.on && this.t < this.tele; }
+  live() { return this.on && this.t >= this.tele && !!this.spr; }
+  hopV() { return 760 + Math.random() * 120; }
+  update(dt) {
+    if (this.t < this.tele) return;
+    const s = this.s;
+    if (!this.spr) {
+      this.glow = s.add.image(this.x, this.y, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(C.hot).setAlpha(0.45).setScale(0.9).setDepth(14);
+      this.spr = s.add.image(this.x, this.y, 'wheel').setDepth(15);
+      s.sfx('wheel'); s.dust(this.x, FLOOR, 8);
+      if (this.hop) this.vy = -this.hopV();
+    }
+    this.x += this.dir * this.v * dt;
+    if (this.hop) {
+      this.vy += 2000 * dt; this.y += this.vy * dt;
+      if (this.y >= FLOOR - this.r) { this.y = FLOOR - this.r; this.vy = -this.hopV(); s.dust(this.x, FLOOR, 6); s.shake(50, 0.002); s.sfx('thud'); }
+    } else if (Math.random() < 0.35) s.sparks(this.x - this.dir * 14, FLOOR - 2, 1, -this.dir);
+    this.spr.setPosition(this.x, this.y); this.spr.rotation += this.dir * this.v / this.r * dt;
+    this.glow.setPosition(this.x, this.y);
+    if (this.dir > 0 ? this.x > WALL_R - 4 : this.x < WALL_L + 4) { s.dust(this.x, FLOOR, 8); this.dead = true; }
+  }
+  hits(b) { return this.live() && circRect(this.x, this.y, this.r * 0.78, b); }
+  near(b, m) { return this.live() && circRect(this.x, this.y, this.r * 0.78 + m, b); }
+  draw(gb, gf, T) {
+    if (this.t >= this.tele) return;
+    const u = this.t / this.tele, f = 0.5 + 0.5 * Math.sin(T * 22), d = this.dir, x0 = d > 0 ? WALL_L + 16 : WALL_R - 16;
+    gb.lineStyle(4, C.danger, 0.45 + 0.5 * f);
+    for (let i = 0; i < 3; i++) { const cx = x0 + d * (i * 18 + u * 12); gb.beginPath(); gb.moveTo(cx - d * 6, FLOOR - 40); gb.lineTo(cx + d * 5, FLOOR - 28); gb.lineTo(cx - d * 6, FLOOR - 16); gb.strokePath(); }
+    gb.lineStyle(2, C.danger, 0.15 + 0.25 * u); gb.lineBetween(WALL_L, FLOOR - 2, WALL_R, FLOOR - 2);
+    if (this.hop) { gb.lineStyle(2, C.danger, 0.2 + 0.3 * u); gb.beginPath(); gb.arc(x0 + d * 110, FLOOR - 10, 100, Math.PI, 0, false); gb.strokePath(); }
+    gf.fillStyle(C.danger, 0.3 + 0.4 * f); gf.fillCircle(d > 0 ? WALL_L : WALL_R, FLOOR - 28, 10 + 12 * u);
+  }
+  clean() { if (this.spr) this.spr.destroy(); if (this.glow) this.glow.destroy(); }
+}
+
+// Stone spike that shakes loose from the ceiling and drops
+class Spike extends Hz {
+  constructor(s, x, tele, delay) { super(s, delay); this.x = clamp(x, WALL_L + 14, WALL_R - 14); this.tele = tele; this.vy = 0; this.land = surfaceBelow(this.x); }
+  start() { this.spr = this.s.add.image(this.x, CEIL - 8, 'spike').setOrigin(0.5, 0).setDepth(16); }
+  warn() { return this.on && this.t < this.tele; }
+  live() { return this.on && this.t >= this.tele; }
+  update(dt) {
+    const sp = this.spr;
+    if (this.t < this.tele) { const u = this.t / this.tele; sp.x = this.x + Math.sin(this.t * 80) * 1.6 * u; sp.y = CEIL - 8 + Math.min(1, this.t / 0.12) * 8; return; }
+    sp.x = this.x; this.vy = Math.min(this.vy + 3400 * dt, 1500); sp.y += this.vy * dt;
+    if (sp.y + 55 >= this.land) { this.s.shards(this.x, this.land, C.bone, 10); this.s.sfx('spike'); this.dead = true; }
+  }
+  box(m) { const ty = this.spr.y + 55; return { x: this.x - 5 - m, y: ty - 36 - m, w: 10 + 2 * m, h: 36 + 2 * m }; }
+  hits(b) { return this.live() && overlap(this.box(0), b); }
+  near(b, m) { return this.live() && overlap(this.box(m), b); }
+  draw(gb) {
+    if (this.t >= this.tele) return;
+    const u = this.t / this.tele;
+    gb.lineStyle(2, C.danger, 0.12 + 0.4 * u);
+    for (let y = CEIL + 62; y < this.land - 8; y += 18) gb.lineBetween(this.x, y, this.x, y + 8);
+    gb.fillStyle(C.danger, 0.25 + 0.5 * u); gb.fillEllipse(this.x, this.land - 2, 16 + 14 * u, 6);
+  }
+  clean() { if (this.spr) this.spr.destroy(); }
+}
+
+// The idol slams the floor: a shockwave runs both ways along it
+class Quake extends Hz {
+  constructor(s, x, tele, v, delay) { super(s, delay); this.x0 = clamp(x, WALL_L + 40, WALL_R - 40); this.tele = tele; this.v = v; this.xl = this.xr = this.x0; }
+  start() { this.s.sfx('warn'); }
+  warn() { return this.on && this.t < this.tele; }
+  update() {
+    const s = this.s;
+    if (!this.hit && this.t >= this.tele) { this.hit = true; s.sfx('quake'); s.shake(240, 0.009); s.dust(this.x0, FLOOR, 22); }
+    if (!this.hit) { if (Math.random() < 0.3) s.dust(this.x0 + rnd(-20, 20), FLOOR, 1); return; }
+    const d = (this.t - this.tele) * this.v; this.xl = this.x0 - d; this.xr = this.x0 + d;
+    if (Math.random() < 0.6) { s.dust(this.xl, FLOOR, 1); s.dust(this.xr, FLOOR, 1); }
+    if (this.xl < WALL_L - 30 && this.xr > WALL_R + 30) this.dead = true;
+  }
+  fronts() { const f = []; if (this.xl > WALL_L - 20) f.push(this.xl); if (this.xr < WALL_R + 20) f.push(this.xr); return f; }
+  hits(b) { return !!this.hit && this.fronts().some(x => overlap({ x: x - 15, y: FLOOR - 26, w: 30, h: 26 }, b)); }
+  near(b, m) { return !!this.hit && this.fronts().some(x => overlap({ x: x - 15 - m, y: FLOOR - 26 - m, w: 30 + 2 * m, h: 26 + m }, b)); }
+  draw(gb, gf, T) {
+    const x0 = this.x0;
+    if (!this.hit) {
+      const u = this.t / this.tele, f = 0.5 + 0.5 * Math.sin(T * 20);
+      gb.fillStyle(C.danger, 0.25 + 0.45 * f); gb.fillEllipse(x0, FLOOR - 2, 30 + 50 * u, 8 + 4 * u);
+      gb.lineStyle(3, C.danger, 0.3 + 0.5 * u);
+      for (const d of [-1, 1]) { const ax = x0 + d * (36 + 30 * u); gb.lineBetween(x0 + d * 20, FLOOR - 12, ax, FLOOR - 12); gb.lineBetween(ax, FLOOR - 12, ax - d * 8, FLOOR - 19); gb.lineBetween(ax, FLOOR - 12, ax - d * 8, FLOOR - 5); }
+      return;
+    }
+    for (const x of this.fronts()) {
+      const d = x < x0 ? -1 : 1;
+      gf.fillStyle(C.hot, 0.35); gf.fillEllipse(x, FLOOR - 8, 60, 26);
+      gb.fillStyle(0xe8b56e, 1);
+      gb.fillPoints([{ x: x - d * 22, y: FLOOR }, { x: x - d * 9, y: FLOOR - 15 }, { x: x + d * 2, y: FLOOR - 26 }, { x: x + d * 11, y: FLOOR - 19 }, { x: x + d * 17, y: FLOOR }], true);
+      gb.fillStyle(0xfff0c2, 1); gb.fillPoints([{ x: x - d * 6, y: FLOOR - 15 }, { x: x + d * 2, y: FLOOR - 26 }, { x: x + d * 8, y: FLOOR - 21 }], true);
+    }
+  }
+}
+
+// Harmless telegraph: energy gathering at a point before orbs are released
+class Charge extends Hz {
+  constructor(s, x, y, tele, hold, delay) { super(s, delay); this.x = x; this.y = y; this.tele = tele; this.hold = hold || 0; }
+  start() { this.s.sfx('charge'); }
+  warn() { return this.on && this.t < this.tele; }
+  update() {
+    if (this.t < this.tele && Math.random() < 0.5) { const a = rnd(0, Math.PI * 2), r = rnd(40, 70); this.s.part('px', this.x + Math.cos(a) * r, this.y + Math.sin(a) * r, { vx: -Math.cos(a) * r * 3, vy: -Math.sin(a) * r * 3, life: 0.3, tint: C.danger, add: true, s0: 1.4, s1: 0.4 }); }
+    if (this.t > this.tele + this.hold) this.dead = true;
+  }
+  draw(gb, gf, T) {
+    const u = Math.min(1, this.t / this.tele), f = 0.5 + 0.5 * Math.sin(T * 25);
+    if (this.t < this.tele) { gb.lineStyle(2, C.danger, 0.3 + 0.5 * u); gb.strokeCircle(this.x, this.y, 46 * (1 - u) + 12); }
+    gf.fillStyle(this.t < this.tele ? C.danger : C.hot, 0.25 + 0.35 * f); gf.fillCircle(this.x, this.y, 8 + 10 * u);
+  }
+}
+
+// A fire orb. If aim is a number it fires at the player (plus that angle) when it starts.
+class Orb extends Hz {
+  constructor(s, x, y, ang, v, delay, aim) { super(s, delay); this.x = x; this.y = y; this.ang = ang; this.v = v; this.aim = aim; }
+  start() {
+    const s = this.s;
+    if (typeof this.aim === 'number') this.ang = Math.atan2(s.targetY() - this.y, s.targetX() - this.x) + this.aim;
+    this.vx = Math.cos(this.ang) * this.v; this.vy = Math.sin(this.ang) * this.v;
+    this.spr = s.add.image(this.x, this.y, 'orb').setBlendMode(Phaser.BlendModes.ADD).setDepth(17);
+    s.sfx('orb');
+  }
+  update(dt) {
+    this.x += this.vx * dt; this.y += this.vy * dt; this.spr.setPosition(this.x, this.y);
+    if (this.x < WALL_L - 12 || this.x > WALL_R + 12 || this.y < CEIL - 12 || this.y > FLOOR + 4) { if (this.y > FLOOR) this.s.sparks(this.x, FLOOR - 2, 4, 0); this.dead = true; }
+  }
+  hits(b) { return this.on && circRect(this.x, this.y, 8, b); }
+  near(b, m) { return this.on && circRect(this.x, this.y, 8 + m, b); }
+  clean() { if (this.spr) this.spr.destroy(); }
+}
+
+// The sundial's hand becomes a ray and sweeps the whole arena: dash through it
+class Sweep extends Hz {
+  constructor(s, dir, tele, dur) { super(s); this.dir = dir; this.tele = tele; this.dur = dur; this.hw = 9; }
+  start() { this.s.sfx('charge'); }
+  warn() { return this.on && this.t < this.tele; }
+  live() { return this.on && this.t >= this.tele && this.t <= this.tele + this.dur; }
+  ang() { const u = clamp((this.t - this.tele) / this.dur, 0, 1); return this.dir > 0 ? Math.PI * (1 - u) : Math.PI * u; }
+  seg() { const a = this.ang(), c = Math.cos(a), sn = Math.sin(a), L = rayLen(IDOL.x, IDOL.y, c, sn); return [IDOL.x + c * 50, IDOL.y + sn * 50, IDOL.x + c * L, IDOL.y + sn * L]; }
+  update() {
+    if (!this.lit && this.t >= this.tele) { this.lit = true; this.s.sfx('sweep'); }
+    if (this.live() && Math.random() < 0.7) { const q = this.seg(); this.s.sparks(q[2], q[3], 1, 0); }
+    if (this.t > this.tele + this.dur + 0.25) this.dead = true;
+  }
+  hits(b) { if (!this.live()) return false; const q = this.seg(); return segRect(q[0], q[1], q[2], q[3], b) <= this.hw; }
+  near(b, m) { if (!this.live()) return false; const q = this.seg(); return segRect(q[0], q[1], q[2], q[3], b) <= this.hw + m; }
+  draw(gb, gf, T) {
+    if (this.t < this.tele) {
+      const u = this.t / this.tele, f = 0.5 + 0.5 * Math.sin(T * 18), sx = this.dir > 0 ? WALL_L : WALL_R;
+      gb.lineStyle(3, C.danger, 0.35 + 0.5 * f); gb.lineBetween(IDOL.x + (this.dir > 0 ? -50 : 50), IDOL.y, sx, IDOL.y);
+      gb.lineStyle(2, C.danger, 0.15 + 0.35 * u); gb.beginPath(); gb.arc(IDOL.x, IDOL.y, 170, 0, Math.PI, false); gb.strokePath();
+      const a = this.dir > 0 ? Math.PI * (1 - u) : Math.PI * u, ax = IDOL.x + Math.cos(a) * 170, ay = IDOL.y + Math.sin(a) * 170;
+      gf.fillStyle(C.danger, 0.6); gf.fillCircle(ax, ay, 7);
+      return;
+    }
+    const k = this.t - this.tele, a = k > this.dur ? Math.max(0, 1 - (k - this.dur) / 0.25) : 1, q = this.seg(), hw = this.hw * (1 + 0.1 * Math.sin(k * 60));
+    for (const [w, col, al] of [[4.6, C.hot, 0.22], [2.6, C.gold, 0.5], [1.5, C.sun, 0.9], [0.6, 0xffffff, 1]]) { gf.lineStyle(hw * w, col, al * a); gf.lineBetween(q[0], q[1], q[2], q[3]); }
+    gf.fillStyle(C.sun, 0.5 * a); gf.fillCircle(q[2], q[3], 22);
+  }
+}
+
+// The floor ignites: get onto a ledge or stay airborne
+class Scorch extends Hz {
+  constructor(s, tele, dur) { super(s); this.tele = tele; this.dur = dur; }
+  start() { this.s.sfx('warn'); }
+  warn() { return this.on && this.t < this.tele; }
+  live() { return this.on && this.t >= this.tele && this.t < this.tele + this.dur; }
+  update() {
+    const s = this.s;
+    if (!this.lit && this.t >= this.tele) { this.lit = true; s.sfx('burn'); s.shake(120, 0.003); }
+    const heat = this.t < this.tele ? this.t / this.tele : this.live() ? 1.6 : 0;
+    if (Math.random() < 0.5 * heat) s.part('px', rnd(WALL_L, WALL_R), FLOOR - 2, { vx: rnd(-20, 20), vy: rnd(-160, -60), life: rnd(0.4, 0.8), tint: pick([C.hot, C.gold, C.danger]), add: true, s0: 1.2, s1: 0.2 });
+    if (this.t > this.tele + this.dur + 0.3) this.dead = true;
+  }
+  hits(b) { return this.live() && b.y + b.h > FLOOR - 8; }
+  near(b, m) { return this.live() && b.y + b.h > FLOOR - 8 - m; }
+  draw(gb, gf, T) {
+    if (this.t < this.tele) {
+      const u = this.t / this.tele, f = 0.5 + 0.5 * Math.sin(T * (10 + 20 * u));
+      gf.fillStyle(C.danger, (0.15 + 0.4 * u) * (0.6 + 0.4 * f)); gf.fillRect(WALL_L, FLOOR - 6, WALL_R - WALL_L, 12);
+      gb.lineStyle(3, C.danger, 0.25 + 0.5 * u * f);
+      for (let x = WALL_L + 40; x < WALL_R; x += 80) { gb.lineBetween(x - 8, FLOOR - 10, x, FLOOR - 18); gb.lineBetween(x, FLOOR - 18, x + 8, FLOOR - 10); }
+      return;
+    }
+    const k = this.t - this.tele, a = k > this.dur ? Math.max(0, 1 - (k - this.dur) / 0.3) : Math.min(1, k / 0.08);
+    gf.fillStyle(C.hot, 0.55 * a); gf.fillRect(WALL_L, FLOOR - 8, WALL_R - WALL_L, 14);
+    for (let x = WALL_L + 12; x < WALL_R; x += 22) {
+      const h = (14 + 12 * Math.sin(T * 13 + x * 0.21) + 8 * Math.sin(T * 23 + x * 0.07)) * a;
+      gf.fillStyle(C.hot, 0.6); gf.fillTriangle(x - 11, FLOOR, x, FLOOR - h, x + 11, FLOOR);
+      gf.fillStyle(C.gold, 0.7); gf.fillTriangle(x - 5, FLOOR, x, FLOOR - h * 0.6, x + 5, FLOOR);
+    }
+  }
+}
+
+// ---------- attacks (what the sundial can throw at you) ----------
+const side = () => (Math.random() < 0.5 ? 1 : -1);
+const moteXY = s => { let x = 512, y = 300; for (let i = 0; i < 20; i++) { x = rnd(180, 844); y = rnd(210, 420); if (Math.hypot(x - s.targetX(), y - s.targetY()) > 260) break; } return [x, y]; };
+const ATTACKS = [
+  { name: 'beamLow', min: 1, weight: 2, freq: 3, tags: ['floor'], make: (s, k) => [new HBeam(s, FLOOR - 14, 1.0 * k.tf, 0.42)] },
+  { name: 'beamHigh', min: 1, weight: 1, freq: 1.4, tags: ['high'], make: (s, k) => [new HBeam(s, 364, 1.0 * k.tf, 0.42)] },
+  { name: 'beamMid', min: 2, weight: 2, freq: 2, tags: ['mid'], hint: 'Stay low — the beam is at jump height', make: (s, k) => [new HBeam(s, 486, 1.05 * k.tf, 0.42)] },
+  { name: 'beamPair', min: 3, weight: 3, freq: 1.6, tags: ['floor', 'high'], hint: 'Stand on a side ledge, or jump through the gap', make: (s, k) => [new HBeam(s, FLOOR - 14, 1.15 * k.tf, 0.42), new HBeam(s, 364, 1.15 * k.tf, 0.42)] },
+  { name: 'pillar', min: 1, weight: 1, freq: 3, tags: ['col'], make: (s, k) => [new VBeam(s, k.tx, 0.95 * k.tf, 0.45)] },
+  { name: 'pillarBars', min: 2, weight: 2, freq: 2, tags: ['col'], make: (s, k) => {
+    const xs = [], n = k.hour >= 5 ? 4 : 3;
+    for (let i = 0; i < 300 && xs.length < n; i++) { const x = rnd(WALL_L + 50, WALL_R - 50); if (xs.every(o => Math.abs(o - x) >= 170)) xs.push(x); }
+    return xs.map(x => new VBeam(s, x, 1.05 * k.tf, 0.5));
+  } },
+  { name: 'pillarMarch', min: 3, weight: 2, freq: 1.5, tags: ['col'], make: (s, k) => {
+    const d = side(), out = [];
+    for (let i = 0; i < 7; i++) out.push(new VBeam(s, d > 0 ? WALL_L + 60 + i * 140 : WALL_R - 60 - i * 140, 0.8 * k.tf, 0.38, i * 0.2 / k.sp));
+    return out;
+  } },
+  { name: 'wheel', min: 1, weight: 1, freq: 3, tags: ['floor'], make: (s, k) => [new Wheel(s, side(), 340 * k.sp, 0.85 * k.tf, false)] },
+  { name: 'wheelPair', min: 3, weight: 2, freq: 1.5, tags: ['floor'], make: (s, k) => [new Wheel(s, 1, 300 * k.sp, 0.9 * k.tf, false), new Wheel(s, -1, 300 * k.sp, 0.9 * k.tf, false)] },
+  { name: 'wheelHop', min: 4, weight: 2, freq: 1.4, tags: ['floor', 'mid'], hint: 'Run under the hopping wheel', make: (s, k) => [new Wheel(s, side(), 250 * k.sp, 0.9 * k.tf, true)] },
+  { name: 'spikes', min: 1, weight: 1, freq: 3, tags: ['drop'], make: (s, k) => {
+    const o = [0, -70, 70].sort(() => Math.random() - 0.5);
+    return o.map((dx, i) => new Spike(s, k.tx + dx, 0.75 * k.tf, i * 0.12));
+  } },
+  { name: 'curtain', min: 2, weight: 2, freq: 1.5, tags: ['drop'], hint: 'Hide under a ledge!', make: (s, k) => {
+    const d = side(), out = [];
+    for (let i = 0; i < 15; i++) out.push(new Spike(s, d > 0 ? WALL_L + 30 + i * 62 : WALL_R - 30 - i * 62, 0.9 * k.tf, i * 0.07));
+    return out;
+  } },
+  { name: 'rain', min: 4, weight: 2, freq: 1.5, tags: ['drop'], make: (s, k) => {
+    const xs = [];
+    for (let i = 0; i < 400 && xs.length < 14; i++) { const x = rnd(WALL_L + 16, WALL_R - 16); if (xs.every(o => Math.abs(o - x) > 44)) xs.push(x); }
+    return xs.map(x => new Spike(s, x, 0.6 * k.tf, rnd(0, 2.4)));
+  } },
+  { name: 'quake', min: 2, weight: 2, freq: 2.4, tags: ['floor'], hint: 'Jump the shockwave!', make: (s, k) => [new Quake(s, rnd(WALL_L + 80, WALL_R - 80), 0.9 * k.tf, 480 * k.sp)] },
+  { name: 'quakeTwin', min: 5, weight: 3, freq: 1.2, tags: ['floor'], make: (s, k) => [new Quake(s, rnd(WALL_L + 80, 480), 0.9 * k.tf, 460 * k.sp), new Quake(s, rnd(544, WALL_R - 80), 0.9 * k.tf, 460 * k.sp, 0.65)] },
+  { name: 'orbAim', min: 2, weight: 1, freq: 2.4, tags: ['orb'], make: (s, k) => {
+    const t = 0.7 * k.tf, out = [new Charge(s, IDOL.x, IDOL.y + 10, t, 0)];
+    for (const a of [-0.25, 0, 0.25]) out.push(new Orb(s, IDOL.x, IDOL.y + 10, 0, 330 * k.sp, t, a));
+    if (k.hour >= 5) for (const a of [-0.12, 0.12]) out.push(new Orb(s, IDOL.x, IDOL.y + 10, 0, 360 * k.sp, t + 0.4, a));
+    return out;
+  } },
+  { name: 'orbFan', min: 3, weight: 2, freq: 2, tags: ['orb'], make: (s, k) => {
+    const t = 0.8 * k.tf, out = [new Charge(s, IDOL.x, IDOL.y + 10, t, 0.5)], n = 15;
+    for (let w = 0; w < (k.hour >= 5 ? 2 : 1); w++) for (let i = 0; i < n; i++) out.push(new Orb(s, IDOL.x, IDOL.y + 10, 0.35 + (Math.PI - 0.7) * (i + w * 0.5) / (n - 1), 240 * k.sp, t + w * 0.45));
+    return out;
+  } },
+  { name: 'orbRing', min: 4, weight: 2, freq: 2, tags: ['orb'], make: (s, k) => {
+    const [x, y] = moteXY(s), t = 0.9 * k.tf, out = [new Charge(s, x, y, t, 0.6)], n = 16, r0 = rnd(0, 1);
+    for (let w = 0; w < (k.hour >= 6 ? 2 : 1); w++) for (let i = 0; i < n; i++) out.push(new Orb(s, x, y, (i + r0 + w * 0.5) / n * Math.PI * 2, 210 * k.sp, t + w * 0.5));
+    return out;
+  } },
+  { name: 'orbSpiral', min: 6, weight: 3, freq: 1.5, tags: ['orb'], make: (s, k) => {
+    const [x, y] = moteXY(s), t = 0.9 * k.tf, out = [new Charge(s, x, y, t, 2.4)], a0 = rnd(0, 6.28), dir = side();
+    for (let i = 0; i < 24; i++) for (const o of [0, Math.PI]) out.push(new Orb(s, x, y, a0 + dir * i * 0.38 + o, 200 * k.sp, t + i * 0.1));
+    return out;
+  } }
+];
+const BIGS = [
+  { name: 'sweep', min: 3, weight: 6, freq: 1, tags: ['sweep'], hint: 'Dash THROUGH the sun hand — dashing makes you untouchable', make: (s, k) => [new Sweep(s, side(), Math.max(0.9, 1.3 * k.tf), Math.max(1.5, 2.8 / k.sp))] },
+  { name: 'scorch', min: 2, weight: 2, freq: 1, tags: ['scorch'], hint: 'The floor ignites — get onto a ledge!', make: (s, k) => [new Scorch(s, Math.max(1.1, 1.5 * k.tf), 1.8)] }
+];
+const CONFLICT = {
+  floor: ['floor', 'mid', 'scorch', 'sweep'], mid: ['floor', 'mid', 'scorch', 'sweep'], high: ['high', 'scorch', 'sweep'],
+  col: ['col', 'sweep'], drop: ['drop', 'sweep'], orb: ['orb', 'sweep'],
+  scorch: ['floor', 'mid', 'high', 'scorch', 'sweep'], sweep: ['floor', 'mid', 'high', 'col', 'drop', 'orb', 'scorch', 'sweep']
+};
+
+// ---------- scenes ----------
+class Boot extends Phaser.Scene {
+  constructor() { super('Boot'); }
+  create() {
+    makeTextures(this);
+    if (!SFX) SFX = new Synth(this.game);
+    const l = document.getElementById('loading'); if (l) l.remove();
+    this.scene.start('Game', { mode: 'title' });
+  }
+}
+
+class Game extends Phaser.Scene {
+  constructor() { super('Game'); }
+  init(data) { this.mode = (data && data.mode) || 'title'; }
+
+  create() {
+    const ADD = Phaser.BlendModes.ADD;
+    this.state = this.mode === 'play' ? 'playing' : 'title';
+    this.starting = false; this.canRestart = false; this.newBest = false; this.pauseUi = null; this.tz = null;
+    this.T = 0; this.t = 0; this.score = 0; this.perfects = 0; this.closes = 0;
+    this.acc = 0; this.ts = 1; this.slowT = 0; this.slowScale = 1; this.paused = false; this.resumeT = 0;
+    this.hazards = []; this.attacks = []; this.pool = []; this.ghosts = [];
+    this.dir = { hour: this.state === 'title' ? 3 : 1, next: this.state === 'title' ? 0.6 : 1.6, bigIn: this.state === 'title' ? 7 : 22, pending: null, breather: 0, last: '' };
+    this.ghost = { x: 512, tx: 512, y: FLOOR - 15, k: 0 };
+
+    // world
+    this.add.image(0, 0, 'bg').setOrigin(0).setDepth(0);
+    this.shafts = [-0.5, 0, 0.5].map(a => this.add.image(IDOL.x, IDOL.y, 'shaft').setOrigin(0.5, 0).setRotation(a).setBlendMode(ADD).setAlpha(0.15).setDepth(1));
+    this.gDial = this.add.graphics().setDepth(2);
+    this.idolGlow = this.add.image(IDOL.x, IDOL.y, 'glow').setScale(3.4).setBlendMode(ADD).setAlpha(0.35).setTint(C.gold).setDepth(3);
+    this.idolRays = this.add.image(IDOL.x, IDOL.y, 'idol_rays').setDepth(4);
+    this.idolFace = this.add.image(IDOL.x, IDOL.y, 'idol_face').setDepth(5);
+    this.idolIris = this.add.image(IDOL.x, IDOL.y, 'idol_iris').setDepth(6);
+    this.motes = [];
+    for (let i = 0; i < 34; i++) this.motes.push({ img: this.add.image(rnd(WALL_L, WALL_R), rnd(CEIL, FLOOR), 'px').setBlendMode(ADD).setTint(0xffd9a0).setAlpha(rnd(0.15, 0.45)).setScale(rnd(0.3, 0.75)).setDepth(7), vy: rnd(-16, -5), ph: rnd(0, 6.28), amp: rnd(4, 14) });
+    this.gBack = this.add.graphics().setDepth(8);
+    this.gScarf = this.add.graphics().setDepth(19);
+    this.gFx = this.add.graphics().setDepth(30).setBlendMode(ADD);
+
+    // player
+    this.p = { x: 512, y: FLOOR, vx: 0, vy: 0, face: 1, grounded: true, plat: null, coyote: 0, buf: 0, jumping: false, dashT: 0, cd: 0, inv: 0, air: 1, ddx: 1, ddy: 0, alive: this.state === 'playing', runT: 0, sq: 1, drop: 0, ghostT: 0, readyFlash: 0 };
+    this.pSprite = this.add.image(512, FLOOR, 'p_idle').setOrigin(0.5, 1).setDepth(20).setVisible(this.state === 'playing');
+    this.scarf = []; for (let i = 0; i < 7; i++) this.scarf.push({ x: 512 - i * 6, y: FLOOR - 30 });
+    this.marker = this.add.image(0, FLOOR - 3, 'px').setBlendMode(ADD).setTint(C.teal).setScale(2.2, 1).setAlpha(0).setDepth(9);
+
+    this.buildHud();
+    this.buildTouch();
+    this.setupInput();
+    if (this.state === 'title') this.buildTitle(); else this.beginRun();
+
+    this.cameras.main.fadeIn(280, 20, 9, 12);
+  }
+
+  // ---------- input ----------
+  setupInput() {
+    const KC = Phaser.Input.Keyboard.KeyCodes;
+    this.keys = this.input.keyboard.addKeys({ left: KC.LEFT, right: KC.RIGHT, up: KC.UP, down: KC.DOWN, a: KC.A, d: KC.D, w: KC.W, s: KC.S, space: KC.SPACE, z: KC.Z, j: KC.J, x: KC.X, k: KC.K, c: KC.C, shift: KC.SHIFT });
+    this.input.keyboard.on('keydown', this.onKey, this);
+    this.input.on('pointerdown', this.onPointer, this);
+    if (this.input.mouse) this.input.mouse.disableContextMenu();
+    this.latch = { jump: false, dash: false, down: false, vec: null };
+    this.held = { left: false, right: false, up: false, down: false, jump: false, mouseIn: false, mx: 0 };
+    this.mouseMode = SESSION.mouse;
+    const onBlur = () => { if (this.state === 'playing' && !this.paused) this.togglePause(true); if (this.input.keyboard) this.input.keyboard.resetKeys(); };
+    this.game.events.on('blur', onBlur);
+    this.events.once('shutdown', () => this.game.events.off('blur', onBlur));
+  }
+
+  onKey(e) {
+    if (PREVIEW || e.key === 'Escape' || e.repeat) return;
+    if (e.code === 'KeyM') { this.toggleMute(); return; }
+    if (this.state === 'playing') {
+      if (e.code === 'KeyP') { this.togglePause(); return; }
+      if (this.paused) { if (e.code === 'Space' || e.code === 'Enter') this.togglePause(); return; }
+      if (this.mouseMode) { this.mouseMode = SESSION.mouse = false; }
+      return;
+    }
+    if (this.state === 'title' || (this.state === 'over' && this.canRestart)) this.startGame('key');
+  }
+
+  onPointer(ptr) {
+    if (PREVIEW) return;
+    const touch = !!ptr.wasTouch;
+    if (ptr.y < CEIL && ptr.x > 892) { if (ptr.x < 943) this.toggleMute(); else if (this.state === 'playing') this.togglePause(); return; }
+    if (this.state === 'title' || (this.state === 'over' && this.canRestart)) { this.startGame(touch ? 'touch' : 'mouse'); return; }
+    if (this.state !== 'playing') return;
+    if (this.paused) { this.togglePause(); return; }
+    if (touch) {
+      this.setTouch(true);
+      const z = this.zoneAt(ptr.x, ptr.y);
+      if (z === 'jump') this.latch.jump = true; else if (z === 'dash') this.latch.dash = true;
+    } else {
+      this.mouseMode = SESSION.mouse = true;
+      if (ptr.button === 2) { this.latch.dash = true; this.latch.vec = this.vecTo(ptr.x, ptr.y); }
+      else if (ptr.button === 0) this.latch.jump = true;
+    }
+  }
+
+  vecTo(x, y) {
+    const a = Math.atan2(y - (this.p.y - 20), x - this.p.x), q = Math.round(a / (Math.PI / 4)) * (Math.PI / 4);
+    return { x: Math.round(Math.cos(q) * 1000) / 1000, y: Math.round(Math.sin(q) * 1000) / 1000 };
+  }
+
+  zoneAt(x, y) {
+    if (y < 586) return null;
+    if (x < 170) return 'left';
+    if (x < 340) return 'right';
+    if (x > 854) return 'jump';
+    if (x > 684) return 'dash';
+    return null;
+  }
+
+  readInput() {
+    const k = this.keys, JD = Phaser.Input.Keyboard.JustDown, h = this.held, L = this.latch;
+    const tz = { left: false, right: false, jump: false, dash: false };
+    if (SESSION.touch) {
+      const ps = this.input.manager.pointers;
+      for (let i = 1; i < ps.length; i++) { const p = ps[i]; if (p.isDown) { const z = this.zoneAt(p.x, p.y); if (z) tz[z] = true; } }
+    }
+    this.tz = tz;
+    const mp = this.input.mousePointer;
+    h.left = k.left.isDown || k.a.isDown || tz.left;
+    h.right = k.right.isDown || k.d.isDown || tz.right;
+    h.up = k.up.isDown || k.w.isDown;
+    h.down = k.down.isDown || k.s.isDown;
+    h.mouseIn = !!mp && this.game.input.isOver !== false && mp.y > CEIL && mp.y < H;
+    h.mx = mp ? mp.x : 0;
+    h.jump = k.space.isDown || k.z.isDown || k.up.isDown || k.w.isDown || k.j.isDown || tz.jump || (this.mouseMode && !!mp && mp.leftButtonDown());
+    if (JD(k.space) | JD(k.z) | JD(k.up) | JD(k.w) | JD(k.j)) L.jump = true;
+    if (JD(k.shift) | JD(k.x) | JD(k.k) | JD(k.c)) L.dash = true;
+    if (JD(k.down) | JD(k.s)) L.down = true;
+  }
+
+  // ---------- main loop ----------
+  update(time, delta) {
+    const rdt = Math.min(delta, 50) / 1000;
+    this.readInput();
+    if (!this.paused && this.resumeT > 0) { this.resumeT -= rdt; if (this.resumeT <= 0) this.showPause('off'); }
+    const frozen = this.paused || this.resumeT > 0;
+    if (!frozen) {
+      this.slowT = Math.max(0, this.slowT - rdt);
+      const target = this.slowT > 0 ? this.slowScale : 1;
+      this.ts += (target - this.ts) * Math.min(1, rdt * (target < this.ts ? 30 : 6));
+      this.acc += rdt * this.ts;
+      let n = 0;
+      while (this.acc >= STEP && n < 10) { this.step(STEP); this.acc -= STEP; n++; }
+      if (n >= 10) this.acc = 0;
+      this.T += rdt * this.ts;
+    }
+    this.render(frozen ? 0 : rdt * this.ts);
+  }
+
+  step(dt) {
+    if (this.state === 'playing') { this.t += dt; this.score += dt * 25 * this.hour(); }
+    if (this.state === 'playing' || this.state === 'title') this.direct(dt);
+    if (this.state === 'title') this.moveGhost(dt);
+    for (const h of this.hazards) h.tick(dt);
+    if (this.state === 'playing' && this.p.alive) { this.stepPlayer(dt); this.checkHits(); }
+    for (let i = this.hazards.length - 1; i >= 0; i--) if (this.hazards[i].dead) { this.hazards[i].clean(); this.hazards.splice(i, 1); }
+    for (let i = this.attacks.length - 1; i >= 0; i--) if (this.attacks[i].hz.every(h => h.dead)) this.attacks.splice(i, 1);
+    const L = this.latch; L.jump = L.dash = L.down = false; L.vec = null;
+  }
+
+  hour() { return this.state === 'title' ? 3 : 1 + Math.floor(this.t / HOUR); }
+  targetX() { return this.state === 'title' || !this.p.alive ? this.ghost.x : this.p.x; }
+  targetY() { return this.state === 'title' || !this.p.alive ? this.ghost.y : this.p.y - 20; }
+  moveGhost(dt) { const g = this.ghost; g.k -= dt; if (g.k <= 0) { g.k = rnd(1, 2.5); g.tx = rnd(WALL_L + 60, WALL_R - 60); } g.x = approach(g.x, g.tx, 260 * dt); }
+
+  // ---------- the director: picks attacks, ramps the difficulty ----------
+  direct(dt) {
+    const D = this.dir, hour = this.hour();
+    if (this.state === 'playing' && hour !== D.hour) { D.hour = hour; this.announce(hour); D.breather = 1.4; }
+    if (D.breather > 0) { D.breather -= dt; return; }
+    const k = { hour, tf: Math.max(0.6, 1 - 0.045 * (hour - 1)), sp: Math.min(1.45, 1 + 0.045 * (hour - 1)), tx: this.targetX(), ty: this.targetY() };
+    D.bigIn -= dt;
+    if (!D.pending && D.bigIn <= 0) { const bigs = BIGS.filter(a => hour >= a.min); if (bigs.length) D.pending = pick(bigs); else D.bigIn = 5; }
+    if (D.pending) {
+      if (this.attacks.length === 0) { this.launch(D.pending, k); D.pending = null; D.bigIn = rnd(15, 21); D.next = 1.2; }
+      return;
+    }
+    D.next -= dt;
+    if (D.next > 0) return;
+    const used = this.attacks.reduce((a, x) => a + x.def.weight, 0), budget = 2 + 0.5 * (hour - 1);
+    const pool = ATTACKS.filter(a => hour >= a.min && used + a.weight <= budget && !this.conflict(a));
+    if (!pool.length) { D.next = 0.12; return; }
+    const wt = a => a.freq * (a.name === D.last ? 0.25 : 1);
+    let r = Math.random() * pool.reduce((a, x) => a + wt(x), 0), sel = pool[0];
+    for (const a of pool) { r -= wt(a); if (r <= 0) { sel = a; break; } }
+    this.launch(sel, k); D.last = sel.name;
+    D.next = Math.max(0.5, 1.7 - 0.1 * (hour - 1)) * rnd(0.85, 1.2);
+  }
+  launch(def, k) { const hz = def.make(this, k); for (const h of hz) this.hazards.push(h); this.attacks.push({ def, hz }); if (def.hint) this.hint(def.name, def.hint); }
+  conflict(a) { for (const at of this.attacks) for (const t of a.tags) for (const u of at.def.tags) if (CONFLICT[t].includes(u)) return true; return false; }
+
+  // ---------- the runner ----------
+  stepPlayer(dt) {
+    const p = this.p, h = this.held, L = this.latch;
+    const kx = (h.right ? 1 : 0) - (h.left ? 1 : 0);
+    let mx = kx;
+    if (!mx && this.mouseMode && h.mouseIn) { const d = h.mx - p.x; mx = Math.abs(d) < 5 ? 0 : clamp(d / 36, -1, 1); }
+    p.coyote = p.grounded ? P.coyote : Math.max(0, p.coyote - dt);
+    p.buf = L.jump ? P.buffer : Math.max(0, p.buf - dt);
+    p.cd = Math.max(0, p.cd - dt); p.inv = Math.max(0, p.inv - dt); p.drop = Math.max(0, p.drop - dt);
+    if (p.cd <= 0 && p.wasCd) { p.wasCd = false; if (p.grounded || p.air > 0) { p.readyFlash = 1; this.sfx('ready'); } }
+
+    if (L.dash && p.cd <= 0 && p.dashT <= 0 && (p.grounded || p.air > 0)) {
+      let dx, dy;
+      if (L.vec) { dx = L.vec.x; dy = L.vec.y; } else { dx = kx; dy = (h.down ? 1 : 0) - (h.up ? 1 : 0); if (!dx && !dy && mx) dx = Math.sign(mx); }
+      if (p.grounded && dy > 0) { if (p.plat) p.drop = 0.25; else dy = 0; }
+      if (!dx && !dy) dx = p.face;
+      const len = Math.hypot(dx, dy); dx /= len; dy /= len;
+      p.ddx = dx; p.ddy = dy; p.dashT = P.dashT; p.inv = P.inv; p.cd = P.dashCD; p.wasCd = true;
+      if (!p.grounded) p.air--;
+      if (dx) p.face = Math.sign(dx);
+      p.grounded = false; p.jumping = false; p.sq = 1.25;
+      this.sfx('dash'); this.burst(p.x, p.y - 20, 8, C.teal);
+    }
+
+    if (p.dashT > 0) {
+      p.dashT -= dt;
+      p.vx = p.ddx * P.dashV; p.vy = p.ddy * P.dashV;
+      if (p.dashT <= 0) { p.vx = p.ddx * 420; p.vy = p.ddy * 380; }
+      p.ghostT -= dt; if (p.ghostT <= 0) { p.ghostT = 0.022; this.afterimage(); }
+    } else {
+      const target = mx * P.run, moving = mx !== 0;
+      p.vx = approach(p.vx, target, (p.grounded ? (moving ? P.accG : P.decG) : (moving ? P.accA : P.decA)) * dt);
+      if (moving) p.face = mx > 0 ? 1 : -1;
+      if (p.buf > 0 && p.coyote > 0) {
+        p.vy = -P.jumpV; p.grounded = false; p.coyote = 0; p.buf = 0; p.jumping = true; p.sq = 1.3;
+        this.sfx('jump'); this.dust(p.x, p.y, 5);
+      }
+      if (L.down && p.grounded && p.plat) { p.drop = 0.22; p.grounded = false; p.plat = null; p.y += 1; }
+      let g;
+      if (p.vy < 0) g = (h.jump && p.jumping) ? (Math.abs(p.vy) < P.apexV ? P.gApex : P.gUp) : P.gCut;
+      else g = (h.jump && p.jumping && p.vy < P.apexV) ? P.gApex : P.gDown;
+      if (h.down && p.vy > 0) g *= 1.5;
+      p.vy = Math.min(p.vy + g * dt, h.down ? P.fastFall : P.maxFall);
+    }
+
+    // move & collide
+    const half = P.w / 2;
+    p.x += p.vx * dt;
+    if (p.x - half < WALL_L) { p.x = WALL_L + half; if (p.vx < 0) p.vx = 0; }
+    if (p.x + half > WALL_R) { p.x = WALL_R - half; if (p.vx > 0) p.vx = 0; }
+    const prevY = p.y, wasGrounded = p.grounded, fallV = p.vy;
+    p.y += p.vy * dt; p.grounded = false; p.plat = null;
+    if (p.y - P.h < CEIL) { p.y = CEIL + P.h; if (p.vy < 0) p.vy = 0; }
+    let landed = null;
+    if (p.y >= FLOOR) { p.y = FLOOR; landed = 'floor'; }
+    else if (p.vy >= 0 && p.drop <= 0) {
+      for (const pl of PLATS) if (p.x + half > pl.x1 && p.x - half < pl.x2 && prevY <= pl.y + 0.5 && p.y >= pl.y) { p.y = pl.y; landed = pl; break; }
+    }
+    if (landed) {
+      p.grounded = true; p.plat = landed === 'floor' ? null : landed; p.vy = 0; p.air = 1; p.jumping = false;
+      if (!wasGrounded && fallV > 260) { p.sq = 0.72; this.sfx('land'); this.dust(p.x, p.y, 6); }
+    }
+  }
+
+  hurtbox() { const p = this.p; return { x: p.x - 7, y: p.y - 28, w: 14, h: 26 }; }
+
+  checkHits() {
+    const p = this.p, b = this.hurtbox(), inv = p.inv > 0, gb = grow(b, 8);
+    for (const h of this.hazards) {
+      if (!h.on || h.dead) continue;
+      if (inv) { if (!h.dodged && h.hits(gb)) { h.dodged = true; this.perfect(); } continue; }
+      if (h.hits(b)) { this.die(); return; }
+      if (!h.closed && !h.dodged && h.near(b, 14)) { h.closed = true; this.closeCall(); }
+    }
+  }
+
+  perfect() {
+    const pts = 150 * this.hour();
+    this.perfects++; this.score += pts;
+    this.popup(this.p.x, this.p.y - 72, 'PERFECT +' + pts, '#ffe27a', 26);
+    this.slow(0.3, 0.3); this.sfx('perfect');
+    const r = this.add.image(this.p.x, this.p.y - 20, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(C.sun).setScale(0.3).setDepth(27);
+    this.tweens.add({ targets: r, scale: 2.2, alpha: 0, duration: 380, ease: 'Cubic.easeOut', onComplete: () => r.destroy() });
+  }
+
+  closeCall() {
+    const pts = 25 * this.hour();
+    this.closes++; this.score += pts;
+    this.popup(this.p.x, this.p.y - 64, 'CLOSE +' + pts, '#f4cf8e', 18);
+    this.sfx('close');
+  }
+
+  die() {
+    if (this.state !== 'playing') return;
+    const p = this.p;
+    this.state = 'dying'; p.alive = false;
+    this.pSprite.setVisible(false); this.gScarf.clear();
+    for (let i = 0; i < 34; i++) { const a = rnd(0, Math.PI * 2), v = rnd(120, 520); this.part(i % 3 ? 'shard' : 'chip', p.x, p.y - 20, { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 200, g: 1400, life: rnd(0.6, 1.2), tint: i % 4 ? C.teal : 0xf6efe2, rot: rnd(0, 6), vr: rnd(-12, 12), s0: rnd(0.8, 1.4), s1: 0.4 }); }
+    this.burst(p.x, p.y - 20, 16, C.sun);
+    this.sfx('death'); this.shake(380, 0.012); this.cameras.main.flash(200, 255, 210, 170);
+    this.slow(0.2, 0.7);
+    const sc = Math.floor(this.score);
+    this.newBest = sc > BEST;
+    if (this.newBest) { BEST = sc; store.set('best', BEST); }
+    this.time.delayedCall(950, () => this.showOver());
+  }
+
+  // ---------- effects ----------
+  sfx(n) { if (this.state !== 'title' && SFX) SFX.play(n); }
+  shake(ms, i) { this.cameras.main.shake(ms, REDUCED ? i * 0.25 : i); }
+  slow(scale, dur) { this.slowScale = scale; this.slowT = dur; }
+  part(tex, x, y, o) {
+    let q = null;
+    for (const c of this.pool) if (!c.on) { q = c; break; }
+    if (!q) { if (this.pool.length >= 320) return; q = { img: this.add.image(0, 0, tex) }; this.pool.push(q); }
+    q.on = true;
+    q.img.setTexture(tex).setPosition(x, y).setVisible(true).setDepth(o.add ? 26 : 21).setBlendMode(o.add ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL).setTint(o.tint === undefined ? 0xffffff : o.tint).setRotation(o.rot || 0);
+    q.vx = o.vx || 0; q.vy = o.vy || 0; q.life = o.life || 0.5; q.t = 0; q.g = o.g || 0; q.drag = o.drag || 0; q.s0 = o.s0 === undefined ? 1 : o.s0; q.s1 = o.s1 === undefined ? 0 : o.s1; q.a0 = o.a0 === undefined ? 1 : o.a0; q.vr = o.vr || 0;
+    q.img.setScale(q.s0).setAlpha(q.a0);
+  }
+  burst(x, y, n, tint) { for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), v = rnd(60, 260); this.part('px', x, y, { vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 3, life: rnd(0.25, 0.5), tint, add: true, s0: rnd(1, 1.8), s1: 0 }); } }
+  sparks(x, y, n, d) { for (let i = 0; i < n; i++) { const a = d === 0 ? rnd(-Math.PI, 0) : (d > 0 ? rnd(-1.2, 0.3) : rnd(Math.PI - 0.3, Math.PI + 1.2)), v = rnd(120, 380); this.part('px', x, y, { vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 900, life: rnd(0.2, 0.45), tint: pick([C.gold, C.sun, C.hot]), add: true, s0: rnd(0.6, 1.1), s1: 0.1 }); } }
+  dust(x, y, n) { for (let i = 0; i < n; i++) this.part('chip', x + rnd(-10, 10), y - 2, { vx: rnd(-90, 90), vy: rnd(-120, -30), g: 300, drag: 2, life: rnd(0.35, 0.7), tint: pick([0xe8b56e, 0xd09a5a, 0xf4cf8e]), a0: 0.8, s0: rnd(0.5, 1), s1: 0.2 }); }
+  shards(x, y, tint, n) { for (let i = 0; i < n; i++) this.part('shard', x + rnd(-6, 6), y - 4, { vx: rnd(-180, 180), vy: rnd(-320, -80), g: 1300, life: rnd(0.4, 0.8), tint, rot: rnd(0, 6), vr: rnd(-14, 14), s0: rnd(0.6, 1), s1: 0.4 }); this.dust(x, y, 4); }
+  afterimage() {
+    const p = this.p;
+    let gh = null; for (const c of this.ghosts) if (!c.visible) { gh = c; break; }
+    if (!gh) { if (this.ghosts.length >= 14) return; gh = this.add.image(0, 0, 'p_dash').setOrigin(0.5, 1).setDepth(18); this.ghosts.push(gh); }
+    gh.setTexture(this.pSprite.texture.key).setPosition(p.x, p.y).setFlipX(p.face < 0).setTint(0x9ff7ec).setAlpha(0.5).setVisible(true).setScale(this.pSprite.scaleX, this.pSprite.scaleY);
+  }
+  popup(x, y, str, color, size) {
+    const t = this.txt(clamp(x, 120, W - 120), y, str, size, color).setOrigin(0.5).setDepth(60);
+    this.tweens.add({ targets: t, y: y - 46, alpha: 0, duration: 900, ease: 'Cubic.easeOut', onComplete: () => t.destroy() });
+  }
+  hint(key, str) {
+    if (this.state !== 'playing' || SESSION.hints[key]) return;
+    SESSION.hints[key] = true;
+    const t = this.txt(512, 246, str, 24, '#fff1cf').setOrigin(0.5).setDepth(61).setAlpha(0);
+    this.tweens.add({ targets: t, alpha: 1, duration: 200, yoyo: true, hold: 2400, onComplete: () => t.destroy() });
+  }
+  announce(hour) {
+    this.sfx('hour');
+    const a = this.txt(512, 290, 'HOUR ' + roman(hour), 64, '#ffd27a', { strokeThickness: 8 }).setOrigin(0.5).setDepth(62).setAlpha(0).setScale(1.4);
+    const b = this.txt(512, 344, 'the sun burns hotter · score ×' + hour, 22, '#f4cf8e').setOrigin(0.5).setDepth(62).setAlpha(0);
+    this.tweens.add({ targets: a, alpha: 1, scale: 1, duration: 260, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: [a, b], alpha: { from: 1, to: 0 }, delay: 1300, duration: 450, onComplete: () => { a.destroy(); b.destroy(); } });
+    this.tweens.add({ targets: b, alpha: 1, duration: 300, delay: 120 });
+    this.idolGlow.setAlpha(1);
+  }
+
+  // ---------- drawing ----------
+  render(dt) {
+    const T = this.T, p = this.p;
+    // idol & temple ambience
+    this.idolRays.rotation += dt * 0.12;
+    const alarm = this.hazards.some(h => h.warn());
+    this.idolGlow.setTint(alarm ? C.danger : C.gold);
+    this.idolGlow.alpha += ((alarm ? 0.6 + 0.15 * Math.sin(T * 20) : 0.32 + 0.06 * Math.sin(T * 2)) - this.idolGlow.alpha) * Math.min(1, dt * 6);
+    const ta = Math.atan2(this.targetY() - IDOL.y, this.targetX() - IDOL.x);
+    this.idolIris.x += (IDOL.x + Math.cos(ta) * 13 - this.idolIris.x) * Math.min(1, dt * 8);
+    this.idolIris.y += (IDOL.y + 2 + Math.sin(ta) * 5 - this.idolIris.y) * Math.min(1, dt * 8);
+    this.shafts.forEach((s, i) => s.setAlpha(0.13 + 0.05 * Math.sin(T * 0.7 + i * 2)));
+    for (const m of this.motes) { const im = m.img; im.y += m.vy * dt; im.x += Math.sin(T * 0.8 + m.ph) * m.amp * dt; if (im.y < CEIL) { im.y = FLOOR - 4; im.x = rnd(WALL_L, WALL_R); } }
+
+    // sundial: completed hours light up, the shadow hand marks progress
+    const gd = this.gDial; gd.clear();
+    const hr = this.hour(), prog = this.state === 'title' ? (T / 40) % 1 : Math.min(1, this.t / (12 * HOUR));
+    const ha = Math.PI - Math.PI * prog, hc = Math.cos(ha), hs = Math.sin(ha);
+    gd.fillStyle(0x000000, 0.28); gd.fillTriangle(IDOL.x + hs * 10, IDOL.y - hc * 10, IDOL.x - hs * 10, IDOL.y + hc * 10, IDOL.x + hc * 290, IDOL.y + hs * 290);
+    gd.lineStyle(2, C.gold, 0.5); gd.lineBetween(IDOL.x + hc * 70, IDOL.y + hs * 70, IDOL.x + hc * 290, IDOL.y + hs * 290);
+    if (this.state !== 'title') {
+      for (let kk = 1; kk <= Math.min(12, hr); kk++) {
+        const a = Math.PI - Math.PI * kk / 12, c = Math.cos(a), s = Math.sin(a), cur = kk === hr;
+        gd.lineStyle(cur ? 5 : 4, cur ? C.danger : C.gold, cur ? 0.5 + 0.4 * Math.sin(T * 6) : 0.9);
+        gd.lineBetween(IDOL.x + c * 260, IDOL.y + s * 260, IDOL.x + c * 292, IDOL.y + s * 292);
+      }
+    }
+
+    // hazards
+    const gb = this.gBack, gf = this.gFx; gb.clear(); gf.clear();
+    for (const h of this.hazards) if (h.on) h.draw(gb, gf, T);
+
+    // particles & afterimages
+    for (const q of this.pool) {
+      if (!q.on) continue;
+      q.t += dt;
+      if (q.t >= q.life) { q.on = false; q.img.setVisible(false); continue; }
+      q.vy += q.g * dt; const dr = Math.max(0, 1 - q.drag * dt); q.vx *= dr; q.vy *= dr;
+      q.img.x += q.vx * dt; q.img.y += q.vy * dt; q.img.rotation += q.vr * dt;
+      const u = q.t / q.life; q.img.setScale(q.s0 + (q.s1 - q.s0) * u).setAlpha(q.a0 * (1 - u));
+    }
+    for (const gh of this.ghosts) if (gh.visible) { gh.alpha -= dt * 3; if (gh.alpha <= 0) gh.setVisible(false); }
+
+    // runner
+    if (this.state === 'playing' && p.alive) this.drawRunner(dt);
+    this.marker.setAlpha(this.state === 'playing' && this.mouseMode && this.held.mouseIn ? 0.55 : 0).setX(clamp(this.held.mx, WALL_L, WALL_R));
+
+    // touch buttons
+    if (SESSION.touch) for (const b of this.tbtn) { const on = !!(this.tz && this.tz[b.zone]); b.base.setAlpha(on ? 1 : 0.7).setScale(on ? 0.94 : 1); b.ico.setScale(on ? 0.94 : 1); }
+
+    // HUD
+    if (this.state !== 'title') {
+      const sc = String(Math.floor(this.score)); if (sc !== this.hud.s) { this.hud.s = sc; this.hScore.setText(sc); }
+      const tm = fmt(this.t); if (tm !== this.hud.t) { this.hud.t = tm; this.hTime.setText(tm); }
+      const hrS = roman(hr); if (hrS !== this.hud.h) { this.hud.h = hrS; this.hHour.setText(hrS); }
+    }
+  }
+
+  drawRunner(dt) {
+    const p = this.p, spr = this.pSprite;
+    let tex = 'p_idle';
+    if (p.dashT > 0) tex = 'p_dash';
+    else if (!p.grounded) tex = p.vy < 120 ? 'p_jump' : 'p_fall';
+    else if (Math.abs(p.vx) > 30) { p.runT += dt * (Math.abs(p.vx) / P.run) * 13; tex = 'p_run' + (Math.floor(p.runT) % 4); }
+    if (spr.texture.key !== tex) spr.setTexture(tex);
+    p.sq += (1 - p.sq) * Math.min(1, dt * 14);
+    const sy = p.dashT > 0 ? 0.8 : p.sq, sx = p.dashT > 0 ? 1.3 : 1 / Math.sqrt(p.sq);
+    spr.setPosition(p.x, p.y).setFlipX(p.face < 0).setScale(sx * RS, sy * RS).setAlpha(p.inv > 0 ? 0.6 + 0.4 * Math.sin(this.T * 60) : 1);
+    p.readyFlash = Math.max(0, p.readyFlash - dt * 3);
+
+    // scarf: colour shows whether the dash is ready
+    const sc = this.scarf, f = p.face, bob = (spr.texture.key === 'p_run1' || spr.texture.key === 'p_run3') ? -1 : 0;
+    sc[0].x = p.x - f * 5; sc[0].y = p.y - 30 * sy + bob;
+    const speed = Math.min(1, Math.abs(p.vx) / P.run), flow = 2.5 + 3 * speed, seg = 4.5 + 1.5 * speed, k = 1 - Math.pow(0.5, dt * 60);
+    for (let i = 1; i < sc.length; i++) {
+      const tx = sc[i - 1].x - f * flow - p.vx * 0.003, ty = sc[i - 1].y + 3.2 * (1 - speed) + 0.6 - p.vy * 0.003 + Math.sin(this.T * (8 + 12 * speed) + i) * (0.5 + 0.8 * speed);
+      sc[i].x += (tx - sc[i].x) * k; sc[i].y += (ty - sc[i].y) * k;
+      // keep each link short so the scarf never stretches into a ribbon
+      const dx = sc[i].x - sc[i - 1].x, dy = sc[i].y - sc[i - 1].y, d = Math.hypot(dx, dy);
+      if (d > seg) { sc[i].x = sc[i - 1].x + dx * seg / d; sc[i].y = sc[i - 1].y + dy * seg / d; }
+    }
+    const ready = p.cd <= 0 && (p.grounded || p.air > 0), col = p.readyFlash > 0.2 ? 0xffffff : ready ? C.gold : 0x6d5a55;
+    const g = this.gScarf; g.clear();
+    for (let i = 1; i < sc.length; i++) { g.lineStyle(Math.max(2, 6 - i * 0.7), col, 1); g.lineBetween(sc[i - 1].x, sc[i - 1].y, sc[i].x, sc[i].y); }
+  }
+
+  // ---------- HUD & overlays ----------
+  txt(x, y, str, size, color, extra) {
+    return this.add.text(x, y, str, Object.assign({ fontFamily: FONT, fontSize: size + 'px', fontStyle: 'bold', color, stroke: '#1a0b0d', strokeThickness: Math.max(3, Math.round(size / 7)), align: 'center' }, extra || {}));
+  }
+
+  buildHud() {
+    const show = this.state !== 'title', lab = (x, s) => this.txt(x, 5, s, 14, '#e0a860', { strokeThickness: 3 }).setDepth(100).setVisible(show);
+    this.hud = { s: '', t: '', h: '' };
+    lab(64, 'SCORE'); lab(236, 'TIME'); lab(676, 'HOUR'); lab(770, 'BEST');
+    this.hScore = this.txt(64, 20, '0', 26, '#fff1cf').setDepth(100).setVisible(show);
+    this.hTime = this.txt(236, 20, '00:00.00', 26, '#fff1cf').setDepth(100).setVisible(show);
+    this.hHour = this.txt(676, 20, 'I', 26, '#ffd27a').setDepth(100).setVisible(show);
+    this.hBest = this.txt(770, 20, String(BEST), 26, '#fff1cf').setDepth(100).setVisible(show);
+    this.icoSnd = this.add.image(918, 28, SESSION.muted ? 'i_mute' : 'i_snd').setDepth(100);
+    this.icoPause = this.add.image(968, 28, 'i_pause').setDepth(100).setVisible(show);
+  }
+
+  buildTouch() {
+    const defs = [['left', 92, 'i_left', ''], ['right', 256, 'i_right', ''], ['dash', 768, 'i_dash', 'DASH'], ['jump', 932, 'i_jump', 'JUMP']];
+    this.tbtn = defs.map(([zone, x, ico, label]) => {
+      const base = this.add.image(x, 704, 'btn').setDepth(90).setAlpha(0.7);
+      const icon = this.add.image(x, label ? 690 : 704, ico).setDepth(91);
+      const t = label ? this.txt(x, 734, label, 18, '#f4cf8e', { strokeThickness: 3 }).setOrigin(0.5).setDepth(91) : null;
+      return { zone, base, ico: icon, t };
+    });
+    this.setTouch(SESSION.touch && this.state === 'playing');
+  }
+  setTouch(on) {
+    if (on) SESSION.touch = true;
+    if (on && this.mouseMode) this.mouseMode = SESSION.mouse = false;
+    for (const b of this.tbtn) { b.base.setVisible(on); b.ico.setVisible(on); if (b.t) b.t.setVisible(on); }
+  }
+
+  toggleMute() {
+    SESSION.muted = !SESSION.muted; store.set('muted', SESSION.muted);
+    this.icoSnd.setTexture(SESSION.muted ? 'i_mute' : 'i_snd');
+    if (SFX) SFX.play('click');
+  }
+
+  togglePause(force) {
+    if (this.state !== 'playing') return;
+    if (!this.paused) { this.paused = true; this.resumeT = 0; this.showPause('paused'); }
+    else if (force !== true) { this.paused = false; this.resumeT = 0.6; this.showPause('resume'); }
+  }
+  // mode: 'paused' (dimmed, waiting), 'resume' (short "Ready…" before play goes on) or 'off'
+  showPause(mode) {
+    if (!this.pauseUi) {
+      this.pauseDim = this.add.graphics().setDepth(150); this.pauseDim.fillStyle(0x12070a, 0.6); this.pauseDim.fillRect(0, 0, W, H);
+      this.pauseTxt = this.txt(512, 330, 'PAUSED', 64, '#ffd27a', { strokeThickness: 8 }).setOrigin(0.5).setDepth(151);
+      this.pauseSub = this.txt(512, 400, 'Press P, Space or tap to carry on', 24, '#f4cf8e').setOrigin(0.5).setDepth(151);
+      this.pauseUi = [this.pauseDim, this.pauseTxt, this.pauseSub];
+    }
+    this.pauseDim.setVisible(mode !== 'off');
+    this.pauseTxt.setVisible(mode !== 'off').setText(mode === 'resume' ? 'Ready…' : 'PAUSED');
+    this.pauseSub.setVisible(mode === 'paused');
+  }
+
+  beginRun() {
+    const t = this.txt(512, 300, 'SURVIVE', 72, '#ffd27a', { strokeThickness: 9 }).setOrigin(0.5).setDepth(62).setScale(1.5).setAlpha(0);
+    this.tweens.add({ targets: t, alpha: 1, scale: 1, duration: 240, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: t, alpha: 0, delay: 900, duration: 400, onComplete: () => t.destroy() });
+    if (SESSION.touch) this.setTouch(true);
+  }
+
+  buildTitle() {
+    const D = 200, g = this.add.graphics().setDepth(D);
+    g.fillStyle(0x12070a, 0.5); g.fillRect(0, 0, W, H);
+    g.fillStyle(0x000000, 0.35); g.fillRoundedRect(190, 372, 660, 262, 18);
+    g.fillStyle(0x2a120e, 0.94); g.fillRoundedRect(182, 362, 660, 262, 18);
+    g.lineStyle(2, 0xd99a4e, 0.85); g.strokeRoundedRect(182, 362, 660, 262, 18);
+    const title = this.txt(512, 196, 'SUNDIAL', 124, '#ffd27a', { strokeThickness: 12 }).setOrigin(0.5).setDepth(D + 1);
+    try { const gr = title.context.createLinearGradient(0, 0, 0, title.height); gr.addColorStop(0, '#fff6d6'); gr.addColorStop(0.5, '#ffc94d'); gr.addColorStop(1, '#d9672a'); title.setFill(gr); } catch (e) { /* plain colour */ }
+    title.setShadow(0, 8, '#000000', 16, true, true);
+    this.txt(512, 292, 'One arena. No weapons. Dodge the sun’s traps for as long as you can.', 24, '#f4e2c0').setOrigin(0.5).setDepth(D + 1);
+    const cols = [
+      [304, 'KEYBOARD', '← → or A D   move\nSpace Z W ↑   jump\nShift X K   dash\n↓   drop · P pause'],
+      [512, 'MOUSE', 'point to run\nleft click   jump\nright click   dash\ntoward the pointer'],
+      [720, 'TOUCH', 'left and right\nbuttons to run\nJUMP and DASH\nbuttons on the right']
+    ];
+    for (const [x, h, body] of cols) {
+      this.txt(x, 392, h, 20, '#ffc94d', { strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(D + 1);
+      this.txt(x, 424, body, 18, '#f4e2c0', { strokeThickness: 3, lineSpacing: 6 }).setOrigin(0.5, 0).setDepth(D + 1);
+    }
+    this.txt(512, 566, 'Dashing makes you untouchable for a split second — time it right.', 19, '#9ff7ec', { strokeThickness: 3 }).setOrigin(0.5).setDepth(D + 1);
+    const prompt = this.txt(512, 668, PREVIEW ? 'Survive the sundial' : 'Press any key, click or tap to start', 30, '#fff1cf', { strokeThickness: 5 }).setOrigin(0.5).setDepth(D + 1);
+    this.tweens.add({ targets: prompt, alpha: 0.35, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (BEST > 0) this.txt(512, 718, 'Best score  ' + BEST, 22, '#e0a860').setOrigin(0.5).setDepth(D + 1);
+  }
+
+  startGame(by) {
+    if (this.starting) return;
+    this.starting = true;
+    if (by === 'touch') { SESSION.touch = true; SESSION.mouse = false; }
+    else if (by === 'mouse') SESSION.mouse = true;
+    else SESSION.mouse = false;
+    if (SFX) SFX.play('start');
+    this.cameras.main.fadeOut(170, 20, 9, 12);
+    this.time.delayedCall(180, () => this.scene.restart({ mode: 'play' }));
+  }
+
+  showOver() {
+    this.state = 'over'; this.canRestart = false;
+    if (SESSION.touch) this.setTouch(false);
+    this.icoPause.setVisible(false);
+    const D = 200, g = this.add.graphics().setDepth(D).setAlpha(0);
+    g.fillStyle(0x12070a, 0.55); g.fillRect(0, 0, W, H);
+    g.fillStyle(0x000000, 0.35); g.fillRoundedRect(240, 186, 560, 404, 18);
+    g.fillStyle(0x2a120e, 0.95); g.fillRoundedRect(232, 176, 560, 404, 18);
+    g.lineStyle(2, 0xd99a4e, 0.85); g.strokeRoundedRect(232, 176, 560, 404, 18);
+    const sc = Math.floor(this.score), hr = this.hour();
+    const items = [g,
+      this.txt(512, 224, 'GAME OVER', 58, '#ff8a5c', { strokeThickness: 8 }).setOrigin(0.5),
+      this.txt(512, 280, 'The sundial stopped at ' + fmt(this.t) + ' in hour ' + roman(hr), 21, '#f4e2c0').setOrigin(0.5),
+      this.txt(512, 318, 'SCORE', 18, '#e0a860', { strokeThickness: 3 }).setOrigin(0.5),
+      this.txt(512, 362, String(sc), 60, '#fff1cf', { strokeThickness: 7 }).setOrigin(0.5),
+      this.txt(512, 414, this.newBest ? 'New best score!' : 'Best  ' + BEST, 24, this.newBest ? '#9ff7ec' : '#e0a860').setOrigin(0.5),
+      this.txt(512, 456, 'Perfect dodges  ' + this.perfects + '     Close calls  ' + this.closes, 20, '#f4e2c0').setOrigin(0.5)
+    ];
+    const prompt = this.txt(512, 528, '…', 26, '#fff1cf', { strokeThickness: 5 }).setOrigin(0.5);
+    items.push(prompt);
+    for (const o of items) { o.setDepth(o === g ? D : D + 1); if (o !== g) o.setAlpha(0); }
+    this.tweens.add({ targets: items, alpha: 1, duration: 320 });
+    this.hBest.setText(String(BEST));
+    this.time.delayedCall(700, () => {
+      this.canRestart = true;
+      prompt.setText('Press any key or tap to try again');
+      this.tweens.add({ targets: prompt, alpha: 0.35, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    });
+  }
+}
+
+// ---------- boot ----------
+const loading = document.getElementById('loading');
+if (!window.Phaser) {
+  if (loading) loading.textContent = 'The game engine could not load. Check your connection and reload the page.';
+} else {
+  const start = data => {
+    BEST = Math.max(Number(store.get('best', 0)) || 0, Number(data && data.best) || 0);
+    new Phaser.Game({
+      type: Phaser.AUTO,
+      parent: 'game',
+      width: W,
+      height: H,
+      backgroundColor: '#14090c',
+      banner: false,
+      autoFocus: !PREVIEW,
+      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+      input: { activePointers: 4 },
+      scene: [Boot, Game]
+    });
+    if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ best: BEST }));
+  };
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+}
+}
+</script>
+</body>
+</html>
