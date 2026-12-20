@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);o
 a{color:inherit}
 .band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-header{padding-bottom:0}
+header.band{padding-bottom:0}
 main.band{padding-top:clamp(12px,2vw,28px)}
 .who{margin:0 0 14px;font-weight:500;color:var(--mute)}
 .who a{text-decoration:none;border-bottom:1px solid var(--line)}
@@ -65,6 +65,7 @@ footer p{margin:0}
 <main class="band"><div class="wrap">
   <ul id="list">
     <li><a href="./sundial/">Sundial survival platformer</a></li>
+    <li><a href="./toaster-strike/">Toaster Strike</a></li>
     <li><a href="./michael-is-the-best/">Michael is the best</a></li>
     <li><a href="./test/">Test stránka</a></li>
   </ul>
@@ -74,7 +75,7 @@ footer p{margin:0}
 {
 const OWNER = 'EsotericGrizzly', REPO = 'public-projects', BRANCH = 'main';
 // Used when the GitHub API can't be reached (offline or rate-limited).
-const KNOWN = [['sundial', '2026-12-20T12:00:00Z'], ['michael-is-the-best', '2026-12-19T19:04:39Z'], ['test', '2026-12-19T19:02:07Z']];
+const KNOWN = [['sundial', '2026-12-20T05:02:05Z'], ['toaster-strike', '2026-12-20T04:27:32Z'], ['michael-is-the-best', '2026-12-19T19:04:39Z'], ['test', '2026-12-19T19:02:07Z']];
 const COLORS = [['--c4', '#0b1433'], ['--c3', '#0b1433'], ['--c2', '#0b1433'], ['--c1', '#ffffff']];
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const list = document.getElementById('list'), status = document.getElementById('status');
