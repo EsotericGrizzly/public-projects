@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Toaster Strike</title>
+<meta name="claude:search" content="An arcade space shooter where a neon toaster fires slices of toast at waves of space birds that swoop down and drop glowing eggs. Move with the arrow keys or by dragging, fire with Space or by holding a tap, grab butter for triple shots, and survive with three lives. Synthwave look with a striped sunset sun and a scrolling pink grid. A breakfast-themed take on Space Invaders and Galaga style shoot-em-ups.">
+
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #07010f; overflow: hidden; touch-action: none; }
+  #game { width: 100%; height: 100%; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/4.3.0/phaser.min.js"></script>
+</head>
+<body>
+<div id="game"></div>
+<script>
+const W = 1024, H = 768;
+const C = { pink: 0xff2bd6, cyan: 0x00f0ff, yellow: 0xfff200, green: 0x39ff14, orange: 0xff8a00, purple: 0xb44dff, white: 0xffffff };
+const FONT = '"Courier New", Courier, monospace';
+const BIRDS = {
+  cyan:   { color: C.cyan,   wing: C.pink,   points: 100, hp: 1 },
+  green:  { color: C.green,  wing: C.yellow, points: 150, hp: 1 },
+  purple: { color: C.purple, wing: C.yellow, points: 250, hp: 2 }
+};
+
+let best = 0;
+try { best = parseInt(localStorage.getItem('toasterStrikeBest') || '0', 10) || 0; } catch (e) {}
+const hot = window.claude && window.claude.hot;
+function saveBest(v) {
+  const isNew = v > best;
+  best = Math.max(best, v);
+  try { localStorage.setItem('toasterStrikeBest', String(best)); } catch (e) {}
+  if (hot && hot.snapshot) hot.snapshot(() => ({ best }));
+  return isNew;
+}
+
+const hex = c => '#' + c.toString(16).padStart(6, '0');
+function lerpColor(a, b, t) {
+  const r = ((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t;
+  const g = ((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t;
+  const bl = (a & 255) + ((b & 255) - (a & 255)) * t;
+  return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(bl);
+}
+
+// Neon text: a wide, faint additive copy behind a crisp copy gives the glow
+function neonText(scene, x, y, str, size, color) {
+  const style = (stroke, w) => ({
+    fontFamily: FONT, fontSize: size + 'px', fontStyle: 'bold', color: '#ffffff', align: 'center',
+    stroke: hex(stroke), strokeThickness: w
+  });
+  const halo = scene.add.text(0, 0, str, style(color, Math.round(size / 3.5))).setOrigin(0.5)
+    .setAlpha(0.28).setBlendMode(Phaser.BlendModes.ADD);
+  const mid = scene.add.text(0, 0, str, style(color, Math.round(size / 6))).setOrigin(0.5)
+    .setAlpha(0.45).setBlendMode(Phaser.BlendModes.ADD);
+  const front = scene.add.text(0, 0, str, style(color, Math.max(2, Math.round(size / 14)))).setOrigin(0.5);
+  return scene.add.container(x, y, [halo, mid, front]);
+}
+
+function smallText(scene, x, y, str, size, color) {
+  return scene.add.text(x, y, str, {
+    fontFamily: FONT, fontSize: size + 'px', fontStyle: 'bold', color: hex(color),
+    stroke: '#07010f', strokeThickness: 4
+  });
+}
+
+// Starfield + synthwave sun + scrolling neon grid
+function makeBackdrop(scene, sunAlpha) {
+  const stars = [];
+  for (let i = 0; i < 130; i++) {
+    const s = scene.add.image(Phaser.Math.Between(0, W), Phaser.Math.Between(0, H), 'star');
+    const d = Phaser.Math.FloatBetween(0.2, 1);
+    s.setAlpha(0.3 + d * 0.7).setScale(0.4 + d * 0.8);
+    s.setTint(Phaser.Utils.Array.GetRandom([C.white, C.white, C.cyan, C.pink]));
+    s.speed = 15 + d * 110;
+    stars.push(s);
+  }
+  const hy = H - 150;
+  const sun = scene.add.graphics().setAlpha(sunAlpha);
+  const R = 140;
+  for (let y = -R; y < 0; y += 4) {
+    const t = (y + R) / R;
+    if (t > 0.45 && Math.floor(y / 4) % 3 === 0) continue;
+    const hw = Math.sqrt(R * R - y * y);
+    sun.fillStyle(lerpColor(C.yellow, C.pink, t), 1);
+    sun.fillRect(W / 2 - hw, hy + y, hw * 2, 4);
+  }
+  const grid = scene.add.graphics();
+  let offset = 0;
+  const drawGrid = () => {
+    grid.clear();
+    grid.fillStyle(0x14002e, 1);
+    grid.fillRect(0, hy, W, H - hy);
+    for (let i = -14; i <= 14; i++) {
+      grid.lineStyle(1.5, C.pink, 0.35);
+      grid.lineBetween(W / 2 + i * 10, hy, W / 2 + i * 120, H);
+    }
+    for (let k = 0; k < 10; k++) {
+      const t = ((k + offset) % 10) / 10;
+      const y = hy + (H - hy) * t * t;
+      grid.lineStyle(1.5, C.pink, 0.15 + 0.55 * t);
+      grid.lineBetween(0, y, W, y);
+    }
+    for (let i = 3; i >= 1; i--) {
+      grid.lineStyle(i * 3, C.pink, 0.12);
+      grid.lineBetween(0, hy, W, hy);
+    }
+    grid.lineStyle(2, C.pink, 1);
+    grid.lineBetween(0, hy, W, hy);
+  };
+  drawGrid();
+  return dt => {
+    for (const s of stars) {
+      s.y += s.speed * dt;
+      if (s.y > H) { s.y = -4; s.x = Phaser.Math.Between(0, W); }
+    }
+    offset = (offset + dt * 1.6) % 10;
+    drawGrid();
+  };
+}
+
+// ---------- Boot: draw every graphic in code ----------
+function tex(scene, key, w, h, draw) {
+  const g = scene.add.graphics();
+  draw(g);
+  g.generateTexture(key, w, h);
+  g.destroy();
+}
+function glow(g, color, strokeFn, width) {
+  for (let i = 4; i >= 1; i--) { g.lineStyle(width + i * 3, color, 0.1); strokeFn(); }
+  g.lineStyle(width, color, 1); strokeFn();
+}
+
+class Boot extends Phaser.Scene {
+  constructor() { super('Boot'); }
+  create() {
+    tex(this, 'toaster', 128, 104, g => {
+      g.fillStyle(0x555566, 1); g.fillRect(104, 36, 4, 34);
+      g.fillStyle(C.yellow, 1); g.fillRoundedRect(106, 40, 16, 9, 3);
+      g.fillStyle(0x2a0a45, 1); g.fillRoundedRect(14, 26, 94, 62, 16);
+      g.fillStyle(0x3d1466, 1); g.fillRoundedRect(20, 32, 82, 18, 9);
+      glow(g, C.pink, () => g.strokeRoundedRect(14, 26, 94, 62, 16), 3);
+      g.fillStyle(0x05000c, 1); g.fillRoundedRect(28, 30, 28, 8, 4); g.fillRoundedRect(66, 30, 28, 8, 4);
+      g.lineStyle(2, C.cyan, 1); g.strokeRoundedRect(28, 30, 28, 8, 4); g.strokeRoundedRect(66, 30, 28, 8, 4);
+      g.lineStyle(3, C.cyan, 0.9); g.lineBetween(24, 64, 98, 64);
+      g.fillStyle(C.yellow, 1); g.fillCircle(40, 76, 5);
+      g.fillStyle(C.green, 1); g.fillCircle(84, 76, 4);
+      g.fillStyle(C.pink, 1); g.fillRoundedRect(24, 88, 16, 8, 3); g.fillRoundedRect(82, 88, 16, 8, 3);
+    });
+    tex(this, 'toast', 40, 44, g => {
+      g.fillStyle(0xb5561a, 1); g.fillRoundedRect(6, 6, 28, 32, 10);
+      g.fillStyle(0xffd88a, 1); g.fillRoundedRect(10, 11, 20, 23, 7);
+      g.fillStyle(0xfff6a0, 1); g.fillRect(15, 18, 10, 7);
+      glow(g, C.orange, () => g.strokeRoundedRect(6, 6, 28, 32, 10), 2);
+    });
+    for (const kind of Object.keys(BIRDS)) {
+      const { color, wing } = BIRDS[kind];
+      for (const up of [true, false]) {
+        tex(this, 'bird_' + kind + (up ? '_a' : '_b'), 84, 64, g => {
+          g.fillStyle(color, 0.9); g.fillTriangle(64, 32, 82, 20, 82, 44);
+          g.fillStyle(0x10021f, 1); g.fillEllipse(44, 34, 48, 32);
+          glow(g, color, () => g.strokeEllipse(44, 34, 48, 32), 3);
+          const wy = up ? [30, 30, 4] : [36, 36, 60];
+          g.fillStyle(wing, 0.85); g.fillTriangle(40, wy[0], 62, wy[1], 56, wy[2]);
+          g.lineStyle(2, wing, 1); g.strokeTriangle(40, wy[0], 62, wy[1], 56, wy[2]);
+          g.fillStyle(C.orange, 1); g.fillTriangle(22, 31, 6, 37, 22, 43);
+          g.fillStyle(0xffffff, 1); g.fillCircle(32, 28, 6);
+          g.fillStyle(0x000000, 1); g.fillCircle(30, 29, 3);
+          g.lineStyle(3, color, 1); g.lineBetween(24, 19, 39, 24);
+        });
+      }
+      this.anims.create({
+        key: 'flap_' + kind,
+        frames: [{ key: 'bird_' + kind + '_a' }, { key: 'bird_' + kind + '_b' }],
+        frameRate: 7, repeat: -1
+      });
+    }
+    tex(this, 'egg', 26, 32, g => {
+      g.fillStyle(0xfffbe0, 1); g.fillEllipse(13, 16, 14, 20);
+      glow(g, C.yellow, () => g.strokeEllipse(13, 16, 14, 20), 2);
+    });
+    tex(this, 'butter', 52, 44, g => {
+      g.fillStyle(0xffe45c, 1); g.fillRoundedRect(10, 12, 32, 22, 5);
+      g.fillStyle(0xfff6b0, 1); g.fillRoundedRect(12, 14, 28, 6, 3);
+      glow(g, C.green, () => g.strokeRoundedRect(10, 12, 32, 22, 5), 2);
+    });
+    tex(this, 'spark', 10, 10, g => { g.fillStyle(0xffffff, 1); g.fillCircle(5, 5, 4); });
+    tex(this, 'star', 4, 4, g => { g.fillStyle(0xffffff, 1); g.fillRect(0, 0, 3, 3); });
+    tex(this, 'ring', 72, 72, g => { g.lineStyle(4, 0xffffff, 1); g.strokeCircle(36, 36, 32); });
+    this.scene.start('Title');
+  }
+}
+
+// ---------- Title ----------
+class Title extends Phaser.Scene {
+  constructor() { super('Title'); }
+  create() {
+    this.bg = makeBackdrop(this, 1);
+    this.starting = false;
+    const t1 = neonText(this, W / 2, 150, 'TOASTER', 112, C.pink);
+    const t2 = neonText(this, W / 2, 262, 'STRIKE', 112, C.cyan);
+    this.tweens.add({ targets: [t1, t2], scale: 1.04, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+
+    const toaster = this.add.image(W / 2, 440, 'toaster').setScale(1.4);
+    this.tweens.add({ targets: toaster, y: 425, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.time.addEvent({
+      delay: 650, loop: true, callback: () => {
+        const t = this.add.image(toaster.x + Phaser.Math.Between(-20, 20), toaster.y - 40, 'toast');
+        this.tweens.add({ targets: t, y: -40, angle: Phaser.Math.Between(-360, 360), duration: 1300, onComplete: () => t.destroy() });
+      }
+    });
+    const kinds = Object.keys(BIRDS);
+    for (let i = 0; i < 3; i++) {
+      const b = this.add.sprite(-80, 360 + i * 40, 'bird_' + kinds[i] + '_a').play('flap_' + kinds[i]).setFlipX(true);
+      this.tweens.add({ targets: b, x: W + 80, duration: 4200 + i * 900, delay: i * 1300, repeat: -1 });
+    }
+
+    const prompt = neonText(this, W / 2, 565, 'PRESS ANY KEY OR TAP TO START', 30, C.yellow);
+    this.tweens.add({ targets: prompt, alpha: 0.25, duration: 550, yoyo: true, repeat: -1 });
+    this.add.text(W / 2, 625, '← → or A D  move     SPACE / ↑  fire toast\nTouch: drag to move, hold to fire', {
+      fontFamily: FONT, fontSize: '18px', color: '#d8c8ff', align: 'center', lineSpacing: 6
+    }).setOrigin(0.5);
+    if (best > 0) smallText(this, W / 2, 50, 'BEST ' + best, 22, C.green).setOrigin(0.5);
+
+    const go = () => {
+      if (this.starting) return;
+      this.starting = true;
+      this.cameras.main.fadeOut(250, 0, 0, 0);
+      this.time.delayedCall(270, () => this.scene.start('Game'));
+    };
+    this.input.keyboard.on('keydown', e => { if (!e.repeat && e.key !== 'Escape') go(); });
+    this.input.on('pointerdown', go);
+  }
+  update(time, delta) { this.bg(delta / 1000); }
+}
+
+// ---------- Game ----------
+class Game extends Phaser.Scene {
+  constructor() { super('Game'); }
+  create() {
+    this.cameras.main.fadeIn(250, 0, 0, 0);
+    this.bg = makeBackdrop(this, 0.45);
+    this.score = 0; this.lives = 3; this.level = 1; this.kills = 0;
+    this.invulnUntil = 0; this.tripleUntil = 0; this.nextFire = 0; this.spawnTimer = 900; this.over = false;
+
+    this.player = this.physics.add.image(W / 2, H - 70, 'toaster').setDepth(5);
+    this.player.body.setSize(92, 62).setOffset(16, 26);
+
+    this.toasts = this.physics.add.group();
+    this.birds = this.physics.add.group();
+    this.eggs = this.physics.add.group();
+    this.powerups = this.physics.add.group();
+    this.physics.add.overlap(this.toasts, this.birds, this.hitBird, null, this);
+    this.physics.add.overlap(this.player, this.birds, (p, b) => { if (this.hurt()) this.killBird(b, false); }, null, this);
+    this.physics.add.overlap(this.player, this.eggs, (p, e) => { if (this.hurt()) e.destroy(); }, null, this);
+    this.physics.add.overlap(this.player, this.powerups, this.grabButter, null, this);
+
+    this.cursors = this.input.keyboard.createCursorKeys();
+    this.keys = this.input.keyboard.addKeys('W,A,D,SPACE');
+
+    this.scoreText = smallText(this, 20, 16, 'SCORE 0', 28, C.cyan).setDepth(10);
+    this.levelText = smallText(this, W / 2, 30, 'WAVE 1', 24, C.yellow).setOrigin(0.5).setDepth(10);
+    this.powerText = smallText(this, 20, 54, '', 20, C.green).setDepth(10);
+    this.lifeIcons = [];
+    for (let i = 0; i < 3; i++) {
+      this.lifeIcons.push(this.add.image(W - 40 - i * 52, 36, 'toaster').setScale(0.38).setDepth(10));
+    }
+    this.banner('WAVE 1', C.yellow);
+  }
+
+  banner(str, color) {
+    const t = neonText(this, W / 2, H / 2 - 60, str, 64, color).setDepth(20).setScale(0.6);
+    this.tweens.add({ targets: t, scale: 1, duration: 300, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: t, alpha: 0, delay: 1000, duration: 400, onComplete: () => t.destroy() });
+  }
+
+  fire(dx, vx) {
+    const t = this.toasts.create(this.player.x + dx, this.player.y - 44, 'toast');
+    t.body.setSize(26, 30).setOffset(7, 7);
+    t.setVelocity(vx, -720);
+    t.setAngularVelocity(Phaser.Math.Between(-400, 400));
+  }
+
+  spawnBird() {
+    const lvl = this.level;
+    const r = Math.random();
+    let kind = 'cyan';
+    if (lvl >= 2 && r < 0.12 + lvl * 0.03) kind = 'purple';
+    else if (r > 0.6) kind = 'green';
+    const def = BIRDS[kind];
+    const amp = Phaser.Math.Between(50, 170) * (kind === 'green' ? 0.6 : 1);
+    const center = Phaser.Math.Between(Math.ceil(amp) + 50, W - Math.ceil(amp) - 50);
+    const phase = Math.random() * Math.PI * 2;
+    const b = this.birds.create(center + amp * Math.sin(phase), -40, 'bird_' + kind + '_a');
+    b.play('flap_' + kind);
+    b.body.setSize(54, 34).setOffset(16, 17);
+    b.kind = kind; b.hp = def.hp; b.points = def.points;
+    b.amp = amp; b.freq = Phaser.Math.FloatBetween(1.2, 2.6); b.phase = phase; b.t = 0;
+    b.vy = (Phaser.Math.Between(70, 115) + lvl * 12) * (kind === 'green' ? 1.4 : 1);
+    b.shootIn = Phaser.Math.Between(900, 2600);
+    b.setVelocityY(b.vy);
+  }
+
+  shootEgg(b) {
+    const e = this.eggs.create(b.x, b.y + 20, 'egg');
+    e.body.setSize(14, 20).setOffset(6, 6);
+    const vx = Phaser.Math.Clamp((this.player.x - b.x) * 0.45, -170, 170);
+    e.setVelocity(vx, 250 + this.level * 15);
+  }
+
+  burst(x, y, color, n) {
+    for (let i = 0; i < n; i++) {
+      const p = this.add.image(x, y, 'spark').setTint(Phaser.Utils.Array.GetRandom([color, color, C.white]))
+        .setBlendMode(Phaser.BlendModes.ADD).setDepth(8);
+      const a = Math.random() * Math.PI * 2, d = Phaser.Math.Between(40, 120);
+      this.tweens.add({
+        targets: p, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, alpha: 0, scale: 0.2,
+        duration: Phaser.Math.Between(350, 650), ease: 'Cubic.easeOut', onComplete: () => p.destroy()
+      });
+    }
+    const ring = this.add.image(x, y, 'ring').setTint(color).setScale(0.3).setBlendMode(Phaser.BlendModes.ADD).setDepth(8);
+    this.tweens.add({ targets: ring, scale: 1.6, alpha: 0, duration: 380, onComplete: () => ring.destroy() });
+  }
+
+  hitBird(toast, bird) {
+    if (!toast.active || !bird.active) return;
+    toast.destroy();
+    bird.hp--;
+    if (bird.hp > 0) {
+      this.tweens.add({ targets: bird, alpha: 0.3, duration: 60, yoyo: true });
+      this.burst(bird.x, bird.y, C.yellow, 5);
+      return;
+    }
+    this.killBird(bird, true);
+  }
+
+  killBird(bird, scored) {
+    if (!bird.active) return;
+    this.burst(bird.x, bird.y, BIRDS[bird.kind].color, 16);
+    if (scored) {
+      const pts = Math.round(bird.points * (1 + (this.level - 1) * 0.25) / 10) * 10;
+      this.score += pts;
+      this.scoreText.setText('SCORE ' + this.score);
+      const ft = smallText(this, bird.x, bird.y, '+' + pts, 22, C.yellow).setOrigin(0.5).setDepth(9);
+      this.tweens.add({ targets: ft, y: bird.y - 50, alpha: 0, duration: 700, onComplete: () => ft.destroy() });
+      if (Math.random() < 0.07 && this.time.now > this.tripleUntil) {
+        const pu = this.powerups.create(bird.x, bird.y, 'butter');
+        pu.setVelocityY(150);
+        pu.setAngularVelocity(90);
+      }
+      this.kills++;
+      if (this.kills >= this.level * 10) {
+        this.kills = 0;
+        this.level++;
+        this.levelText.setText('WAVE ' + this.level);
+        this.banner('WAVE ' + this.level, C.yellow);
+      }
+    }
+    bird.destroy();
+  }
+
+  grabButter(p, pu) {
+    if (!pu.active) return;
+    this.burst(pu.x, pu.y, C.green, 14);
+    pu.destroy();
+    this.tripleUntil = this.time.now + 8000;
+    this.banner('BUTTER BLAST!', C.green);
+  }
+
+  // returns true if a life was lost
+  hurt() {
+    if (this.over || this.time.now < this.invulnUntil) return false;
+    this.lives--;
+    this.lifeIcons.forEach((ic, i) => ic.setAlpha(i < this.lives ? 1 : 0.15));
+    this.cameras.main.shake(250, 0.012);
+    this.cameras.main.flash(150, 255, 40, 200);
+    this.burst(this.player.x, this.player.y, C.pink, 20);
+    if (this.lives <= 0) { this.gameOver(); return true; }
+    this.invulnUntil = this.time.now + 2000;
+    this.tweens.add({
+      targets: this.player, alpha: 0.2, duration: 100, yoyo: true, repeat: 9,
+      onComplete: () => this.player.setAlpha(1)
+    });
+    return true;
+  }
+
+  gameOver() {
+    this.over = true;
+    this.player.setVelocity(0, 0);
+    this.player.body.enable = false;
+    this.player.setVisible(false);
+    for (let i = 0; i < 4; i++) {
+      this.time.delayedCall(i * 150, () => this.burst(
+        this.player.x + Phaser.Math.Between(-40, 40), this.player.y + Phaser.Math.Between(-30, 30),
+        [C.pink, C.cyan, C.yellow, C.orange][i], 18));
+    }
+    this.time.delayedCall(1400, () => this.scene.start('Over', { score: this.score }));
+  }
+
+  update(time, delta) {
+    const dt = delta / 1000;
+    this.bg(dt);
+    for (const grp of [this.toasts, this.eggs, this.powerups]) {
+      for (const o of grp.getChildren().slice()) {
+        if (o.y < -60 || o.y > H + 60 || o.x < -60 || o.x > W + 60) o.destroy();
+      }
+    }
+
+    const now = this.time.now;
+    const triple = now < this.tripleUntil;
+    this.powerText.setText(triple ? 'TRIPLE TOAST ' + Math.ceil((this.tripleUntil - now) / 1000) + 's' : '');
+
+    if (!this.over) {
+      const p = this.input.activePointer;
+      let vx = 0;
+      if (this.cursors.left.isDown || this.keys.A.isDown) vx -= 560;
+      if (this.cursors.right.isDown || this.keys.D.isDown) vx += 560;
+      if (p.isDown) vx = Phaser.Math.Clamp((p.worldX - this.player.x) * 12, -900, 900);
+      if (this.player.x <= 64) { this.player.x = 64; if (vx < 0) vx = 0; }
+      if (this.player.x >= W - 64) { this.player.x = W - 64; if (vx > 0) vx = 0; }
+      this.player.setVelocityX(vx);
+      this.player.setAngle(Phaser.Math.Clamp(vx / 560, -1, 1) * 6);
+
+      const firing = this.keys.SPACE.isDown || this.cursors.up.isDown || this.keys.W.isDown || p.isDown;
+      if (firing && time >= this.nextFire) {
+        this.nextFire = time + 210;
+        this.fire(0, 0);
+        if (triple) { this.fire(-20, -170); this.fire(20, 170); }
+        this.player.setScale(1, 0.9);
+        this.time.delayedCall(60, () => this.player.setScale(1, 1));
+      }
+
+      this.spawnTimer -= delta;
+      if (this.spawnTimer <= 0) {
+        this.spawnBird();
+        if (this.level >= 4 && Math.random() < 0.25) this.spawnBird();
+        this.spawnTimer = Math.max(320, 1100 - (this.level - 1) * 90) * Phaser.Math.FloatBetween(0.7, 1.2);
+      }
+    }
+
+    for (const b of this.birds.getChildren().slice()) {
+      b.t += dt;
+      const vxb = b.amp * b.freq * Math.cos(b.t * b.freq + b.phase);
+      b.setVelocityX(vxb);
+      b.setFlipX(vxb > 0);
+      if (b.x < 30) b.x = 30; else if (b.x > W - 30) b.x = W - 30;
+      if (!this.over) {
+        b.shootIn -= delta;
+        if (b.shootIn <= 0) {
+          if (b.y > 40 && b.y < H - 260) this.shootEgg(b);
+          b.shootIn = Math.max(900, Phaser.Math.Between(1800, 3400) - this.level * 120);
+        }
+      }
+      if (b.y > H + 50) b.destroy();
+    }
+  }
+}
+
+// ---------- Game over ----------
+class Over extends Phaser.Scene {
+  constructor() { super('Over'); }
+  init(data) { this.finalScore = data.score || 0; }
+  create() {
+    this.bg = makeBackdrop(this, 0.6);
+    const isNew = saveBest(this.finalScore);
+    const t = neonText(this, W / 2, 200, 'GAME OVER', 100, C.pink);
+    this.tweens.add({ targets: t, scale: 1.05, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    neonText(this, W / 2, 340, 'SCORE  ' + this.finalScore, 48, C.cyan);
+    neonText(this, W / 2, 410, isNew ? 'NEW BEST!' : 'BEST  ' + best, 34, isNew ? C.green : C.yellow);
+    const prompt = neonText(this, W / 2, 540, 'PRESS ANY KEY OR TAP TO PLAY AGAIN', 28, C.yellow).setAlpha(0);
+    this.ready = false;
+    this.time.delayedCall(700, () => {
+      this.ready = true;
+      prompt.setAlpha(1);
+      this.tweens.add({ targets: prompt, alpha: 0.25, duration: 550, yoyo: true, repeat: -1 });
+    });
+    const go = () => {
+      if (!this.ready) return;
+      this.ready = false;
+      this.scene.start('Game');
+    };
+    this.input.keyboard.on('keydown', e => { if (!e.repeat && e.key !== 'Escape') go(); });
+    this.input.on('pointerdown', go);
+  }
+  update(time, delta) { this.bg(delta / 1000); }
+}
+
+function launch(saved) {
+  if (saved && saved.best > best) best = saved.best;
+  try { window.focus(); } catch (e) {}
+  window.game = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: 'game',
+    width: W,
+    height: H,
+    backgroundColor: '#07010f',
+    physics: { default: 'arcade', arcade: { debug: false } },
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: W, height: H },
+    scene: [Boot, Title, Game, Over]
+  });
+}
+if (hot && hot.snapshot) hot.snapshot(() => ({ best }));
+if (hot && hot.ready) hot.ready(launch); else launch((hot && hot.data) || {});
+</script>
+</body>
+</html>
