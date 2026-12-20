@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Sundial survival platformer</title>
-<meta name="claude:search" content="Sundial is a hardcore 2D survival platformer set in one sun-temple arena. You run, jump and dash to dodge light beams, rolling stone wheels, falling spikes, shockwaves, fire orbs and a sweeping sun ray for as long as you can, with no way to attack. It has a warm terracotta and gold temple look with a glowing sundial idol, and plays with keyboard, mouse or touch. Similar to arena survival and bullet-dodging games.">
-<meta name="description" content="A hardcore one-arena survival platformer: run, jump and dash through sunbeams, stone wheels, spikes and fire for as long as you can.">
+<meta name="claude:search" content="Sundial is a 2D survival platformer set in one sun-temple arena. You run, jump and dash to dodge light beams, rolling stone wheels, falling spikes, shockwaves, fire orbs and a sweeping sun ray for as long as you can, with no way to attack. Pick Easy (10 lives), Normal (5 lives) or Hardcore (1 life) and the hour to start from, to practice the later traps. Warm terracotta and gold temple look; plays with keyboard, mouse or touch. Similar to arena survival and bullet-dodging games.">
+<meta name="description" content="A one-arena survival platformer: run, jump and dash through sunbeams, stone wheels, spikes and fire. Pick 10, 5 or 1 life and the hour to start from.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>
 :root{color-scheme:dark}
@@ -71,7 +71,16 @@ const store = {
   set(k, v) { try { localStorage.setItem('sundial-' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
 };
 const SESSION = { mouse: false, touch: false, muted: PREVIEW || !!store.get('muted', false), hints: {} };
-let BEST = 0, SFX = null;
+// difficulty = how many lives you get; the start hour lets you practice the later traps
+const MODES = [{ key: 'easy', name: 'EASY', lives: 10 }, { key: 'normal', name: 'NORMAL', lives: 5 }, { key: 'hardcore', name: 'HARDCORE', lives: 1 }];
+const MAX_START = 12, MERCY = 2; // MERCY: seconds you can't be hurt after losing a life
+const int = (v, d) => Number.isFinite(Number(v)) ? Math.round(Number(v)) : d;
+const SETTINGS = { mode: clamp(int(store.get('mode', 1), 1), 0, MODES.length - 1), start: clamp(int(store.get('start', 1), 1), 1, MAX_START) };
+const lifeWord = n => n + (n === 1 ? ' life' : ' lives');
+const BESTS = {}; // best score per difficulty and start hour, e.g. 'normal-1'
+const bestKey = () => MODES[SETTINGS.mode].key + '-' + SETTINGS.start;
+const bestNow = () => BESTS[bestKey()] || 0;
+let SFX = null;
 
 // ---------- synthesized sound ----------
 class Synth {
@@ -122,6 +131,8 @@ class Synth {
         case 'start': T(523, 0.12, 'triangle', 0.16); T(784, 0.25, 'triangle', 0.16, 0, 0.1); break;
         case 'ready': T(1760, 0.05, 'sine', 0.03); break;
         case 'click': T(880, 0.04, 'square', 0.04); break;
+        case 'select': T(660, 0.06, 'triangle', 0.09, 990); break;
+        case 'hurt': N(0.32, 0.42, 900, 0.7); T(420, 0.34, 'square', 0.11, 105); break;
       }
     } catch (e) { /* audio is optional */ }
   }
@@ -227,6 +238,14 @@ function makeTextures(s) {
   gen('i_snd', 40, 40, g => { speaker(g); g.lineStyle(3, C.sandL, 1); g.beginPath(); g.arc(24, 20, 7, -0.9, 0.9, false); g.strokePath(); g.beginPath(); g.arc(24, 20, 13, -0.9, 0.9, false); g.strokePath(); });
   gen('i_mute', 40, 40, g => { speaker(g); g.lineStyle(3, C.danger, 1); g.lineBetween(27, 13, 37, 27); g.lineBetween(37, 13, 27, 27); });
   gen('i_pause', 40, 40, g => { g.fillStyle(C.sandL, 1); g.fillRect(10, 9, 7, 22); g.fillRect(23, 9, 7, 22); });
+  // a life: the runner's hooded, masked head (drawn at 2x, shown at half size); i_life0 is a lost one
+  gen('i_life', 32, 32, g => {
+    g.fillStyle(C.tealD, 1); g.fillCircle(15, 16, 13); g.fillTriangle(2, 11, 10, 3, 10, 21);
+    g.fillStyle(C.teal, 1); g.fillCircle(16, 15, 12);
+    g.fillStyle(0xf6efe2, 1); g.fillCircle(19, 17, 8.5);
+    g.fillStyle(C.ink, 1); g.fillRect(18, 13, 3, 6); g.fillRect(23, 13, 3, 6);
+  });
+  gen('i_life0', 32, 32, g => { g.lineStyle(3, 0x8a6a58, 0.8); g.strokeCircle(16, 16, 10); });
 
   gen('bg', W, H, g => drawTemple(g, stops));
 }
@@ -678,11 +697,14 @@ class Game extends Phaser.Scene {
   create() {
     const ADD = Phaser.BlendModes.ADD;
     this.state = this.mode === 'play' ? 'playing' : 'title';
-    this.starting = false; this.canRestart = false; this.newBest = false; this.pauseUi = null; this.tz = null;
-    this.T = 0; this.t = 0; this.score = 0; this.perfects = 0; this.closes = 0;
+    this.starting = false; this.canRestart = false; this.newBest = false; this.pauseUi = null; this.pauseZone = null; this.tz = null; this.hintSlots = []; this.focus = 0;
+    const play = this.state === 'playing';
+    this.maxLives = this.lives = MODES[SETTINGS.mode].lives; this.hurts = 0;
+    this.t0 = play ? (SETTINGS.start - 1) * HOUR : 0; // a practice run starts the sundial at a later hour
+    this.T = 0; this.t = this.t0; this.score = 0; this.perfects = 0; this.closes = 0;
     this.acc = 0; this.ts = 1; this.slowT = 0; this.slowScale = 1; this.paused = false; this.resumeT = 0;
     this.hazards = []; this.attacks = []; this.pool = []; this.ghosts = [];
-    this.dir = { hour: this.state === 'title' ? 3 : 1, next: this.state === 'title' ? 0.6 : 1.6, bigIn: this.state === 'title' ? 7 : 22, pending: null, breather: 0, last: '' };
+    this.dir = { hour: play ? SETTINGS.start : 3, next: play ? 1.6 : 0.6, bigIn: play ? 22 : 7, pending: null, breather: 0, last: '' };
     this.ghost = { x: 512, tx: 512, y: FLOOR - 15, k: 0 };
 
     // world
@@ -700,7 +722,7 @@ class Game extends Phaser.Scene {
     this.gFx = this.add.graphics().setDepth(30).setBlendMode(ADD);
 
     // player
-    this.p = { x: 512, y: FLOOR, vx: 0, vy: 0, face: 1, grounded: true, plat: null, coyote: 0, buf: 0, jumping: false, dashT: 0, cd: 0, inv: 0, air: 1, ddx: 1, ddy: 0, alive: this.state === 'playing', runT: 0, sq: 1, drop: 0, ghostT: 0, readyFlash: 0 };
+    this.p = { x: 512, y: FLOOR, vx: 0, vy: 0, face: 1, grounded: true, plat: null, coyote: 0, buf: 0, jumping: false, dashT: 0, cd: 0, inv: 0, air: 1, ddx: 1, ddy: 0, alive: this.state === 'playing', runT: 0, sq: 1, drop: 0, ghostT: 0, readyFlash: 0, mercy: 0, hurtT: 0 };
     this.pSprite = this.add.image(512, FLOOR, 'p_idle').setOrigin(0.5, 1).setDepth(20).setVisible(this.state === 'playing');
     this.scarf = []; for (let i = 0; i < 7; i++) this.scarf.push({ x: 512 - i * 6, y: FLOOR - 30 });
     this.marker = this.add.image(0, FLOOR - 3, 'px').setBlendMode(ADD).setTint(C.teal).setScale(2.2, 1).setAlpha(0).setDepth(9);
@@ -731,20 +753,40 @@ class Game extends Phaser.Scene {
   onKey(e) {
     if (PREVIEW || e.key === 'Escape' || e.repeat) return;
     if (e.code === 'KeyM') { this.toggleMute(); return; }
+    const quit = String(e.key).toLowerCase() === 'q';
     if (this.state === 'playing') {
+      if (this.paused) {
+        if (quit) this.toMenu();
+        else if (e.code === 'KeyP' || e.code === 'Space' || e.code === 'Enter') this.togglePause();
+        return;
+      }
       if (e.code === 'KeyP') { this.togglePause(); return; }
-      if (this.paused) { if (e.code === 'Space' || e.code === 'Enter') this.togglePause(); return; }
       if (this.mouseMode) { this.mouseMode = SESSION.mouse = false; }
       return;
     }
-    if (this.state === 'title' || (this.state === 'over' && this.canRestart)) this.startGame('key');
+    if (this.state === 'title') this.menuKey(e.code);
+    else if (this.state === 'over' && this.canRestart) { if (quit) this.toMenu(); else this.startGame('key'); }
   }
 
-  onPointer(ptr) {
+  // title menu: row 0 picks the difficulty, row 1 the start hour
+  menuKey(code) {
+    if (code === 'Enter' || code === 'Space' || code === 'KeyZ' || code === 'KeyJ') this.startGame('key');
+    else if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowDown' || code === 'KeyS') this.setFocus(1 - this.focus);
+    else if (code === 'ArrowLeft' || code === 'KeyA') this.menuStep(-1);
+    else if (code === 'ArrowRight' || code === 'KeyD') this.menuStep(1);
+  }
+  menuStep(d) { if (this.focus === 0) this.setMode(SETTINGS.mode + d); else this.setStart(SETTINGS.start + d); }
+  setFocus(f, quiet) { if (f === this.focus) return; this.focus = f; if (!quiet && SFX) SFX.play('click'); this.refreshMenu(); }
+  setMode(m) { m = clamp(m, 0, MODES.length - 1); if (m !== SETTINGS.mode) { SETTINGS.mode = m; store.set('mode', m); if (SFX) SFX.play('select'); } this.refreshMenu(); }
+  setStart(h) { h = clamp(h, 1, MAX_START); if (h !== SETTINGS.start) { SETTINGS.start = h; store.set('start', h); if (SFX) SFX.play('select'); } this.refreshMenu(); }
+
+  onPointer(ptr, over) {
     if (PREVIEW) return;
-    const touch = !!ptr.wasTouch;
+    const touch = !!ptr.wasTouch, by = touch ? 'touch' : 'mouse';
+    const btn = over && over.find(o => o.act);
+    if (btn) { btn.act(by); return; }
     if (ptr.y < CEIL && ptr.x > 892) { if (ptr.x < 943) this.toggleMute(); else if (this.state === 'playing') this.togglePause(); return; }
-    if (this.state === 'title' || (this.state === 'over' && this.canRestart)) { this.startGame(touch ? 'touch' : 'mouse'); return; }
+    if (this.state === 'over' && this.canRestart) { this.startGame(by); return; }
     if (this.state !== 'playing') return;
     if (this.paused) { this.togglePause(); return; }
     if (touch) {
@@ -862,7 +904,7 @@ class Game extends Phaser.Scene {
     if (!mx && this.mouseMode && h.mouseIn) { const d = h.mx - p.x; mx = Math.abs(d) < 5 ? 0 : clamp(d / 36, -1, 1); }
     p.coyote = p.grounded ? P.coyote : Math.max(0, p.coyote - dt);
     p.buf = L.jump ? P.buffer : Math.max(0, p.buf - dt);
-    p.cd = Math.max(0, p.cd - dt); p.inv = Math.max(0, p.inv - dt); p.drop = Math.max(0, p.drop - dt);
+    p.cd = Math.max(0, p.cd - dt); p.inv = Math.max(0, p.inv - dt); p.drop = Math.max(0, p.drop - dt); p.mercy = Math.max(0, p.mercy - dt); p.hurtT = Math.max(0, p.hurtT - dt);
     if (p.cd <= 0 && p.wasCd) { p.wasCd = false; if (p.grounded || p.air > 0) { p.readyFlash = 1; this.sfx('ready'); } }
 
     if (L.dash && p.cd <= 0 && p.dashT <= 0 && (p.grounded || p.air > 0)) {
@@ -921,11 +963,12 @@ class Game extends Phaser.Scene {
   hurtbox() { const p = this.p; return { x: p.x - 7, y: p.y - 28, w: 14, h: 26 }; }
 
   checkHits() {
-    const p = this.p, b = this.hurtbox(), inv = p.inv > 0, gb = grow(b, 8);
+    const p = this.p; if (p.mercy > 0) return; // just lost a life: nothing hurts, nothing scores
+    const b = this.hurtbox(), inv = p.inv > 0, gb = grow(b, 8);
     for (const h of this.hazards) {
       if (!h.on || h.dead) continue;
       if (inv) { if (!h.dodged && h.hits(gb)) { h.dodged = true; this.perfect(); } continue; }
-      if (h.hits(b)) { this.die(); return; }
+      if (h.hits(b)) { this.hurt(); return; }
       if (!h.closed && !h.dodged && h.near(b, 14)) { h.closed = true; this.closeCall(); }
     }
   }
@@ -946,6 +989,22 @@ class Game extends Phaser.Scene {
     this.sfx('close');
   }
 
+  hurt() {
+    if (this.state !== 'playing') return;
+    this.lives--; this.hurts++;
+    this.updateLives(true);
+    if (this.lives <= 0) { this.die(); return; }
+    const p = this.p;
+    p.mercy = MERCY; p.hurtT = 0.3; p.dashT = 0; p.cd = 0; p.wasCd = false; p.air = 1;
+    p.vy = -600; p.vx = -p.face * 180; p.grounded = false; p.plat = null; p.jumping = false;
+    for (let i = 0; i < 12; i++) { const a = rnd(0, Math.PI * 2), v = rnd(100, 300); this.part(i % 2 ? 'chip' : 'shard', p.x, p.y - 20, { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, g: 1200, life: rnd(0.4, 0.7), tint: i % 3 ? C.teal : 0xf6efe2, rot: rnd(0, 6), vr: rnd(-10, 10), s0: rnd(0.6, 1), s1: 0.3 }); }
+    this.burst(p.x, p.y - 20, 12, C.danger);
+    this.sfx('hurt'); this.shake(260, 0.009); this.slow(0.3, 0.45);
+    const last = this.lives === 1;
+    this.popup(p.x, p.y - 76, last ? 'LAST LIFE!' : lifeWord(this.lives) + ' left', last ? '#ff8a5c' : '#ffd6c2', last ? 28 : 22);
+    this.dir.next = Math.max(this.dir.next, 0.9); // a breath before the next trap
+  }
+
   die() {
     if (this.state !== 'playing') return;
     const p = this.p;
@@ -955,9 +1014,9 @@ class Game extends Phaser.Scene {
     this.burst(p.x, p.y - 20, 16, C.sun);
     this.sfx('death'); this.shake(380, 0.012); this.cameras.main.flash(200, 255, 210, 170);
     this.slow(0.2, 0.7);
-    const sc = Math.floor(this.score);
-    this.newBest = sc > BEST;
-    if (this.newBest) { BEST = sc; store.set('best', BEST); }
+    const sc = Math.floor(this.score), key = bestKey();
+    this.newBest = sc > (BESTS[key] || 0);
+    if (this.newBest) { BESTS[key] = sc; store.set('bests', BESTS); }
     this.time.delayedCall(950, () => this.showOver());
   }
 
@@ -990,9 +1049,11 @@ class Game extends Phaser.Scene {
   }
   hint(key, str) {
     if (this.state !== 'playing' || SESSION.hints[key]) return;
-    SESSION.hints[key] = true;
-    const t = this.txt(512, 246, str, 24, '#fff1cf').setOrigin(0.5).setDepth(61).setAlpha(0);
-    this.tweens.add({ targets: t, alpha: 1, duration: 200, yoyo: true, hold: 2400, onComplete: () => t.destroy() });
+    let slot = 0; while (this.hintSlots[slot]) slot++;
+    if (slot >= 3) return;
+    SESSION.hints[key] = true; this.hintSlots[slot] = true;
+    const t = this.txt(512, 246 - slot * 32, str, 24, '#fff1cf').setOrigin(0.5).setDepth(61).setAlpha(0);
+    this.tweens.add({ targets: t, alpha: 1, duration: 200, yoyo: true, hold: 2400, onComplete: () => { t.destroy(); this.hintSlots[slot] = false; } });
   }
   announce(hour) {
     this.sfx('hour');
@@ -1057,7 +1118,7 @@ class Game extends Phaser.Scene {
     // HUD
     if (this.state !== 'title') {
       const sc = String(Math.floor(this.score)); if (sc !== this.hud.s) { this.hud.s = sc; this.hScore.setText(sc); }
-      const tm = fmt(this.t); if (tm !== this.hud.t) { this.hud.t = tm; this.hTime.setText(tm); }
+      const tm = fmt(this.t - this.t0); if (tm !== this.hud.t) { this.hud.t = tm; this.hTime.setText(tm); }
       const hrS = roman(hr); if (hrS !== this.hud.h) { this.hud.h = hrS; this.hHour.setText(hrS); }
     }
   }
@@ -1071,7 +1132,8 @@ class Game extends Phaser.Scene {
     if (spr.texture.key !== tex) spr.setTexture(tex);
     p.sq += (1 - p.sq) * Math.min(1, dt * 14);
     const sy = p.dashT > 0 ? 0.8 : p.sq, sx = p.dashT > 0 ? 1.3 : 1 / Math.sqrt(p.sq);
-    spr.setPosition(p.x, p.y).setFlipX(p.face < 0).setScale(sx * RS, sy * RS).setAlpha(p.inv > 0 ? 0.6 + 0.4 * Math.sin(this.T * 60) : 1);
+    const alpha = p.mercy > 0 ? (REDUCED ? 0.45 : Math.floor(this.T * 16) % 2 ? 0.3 : 0.9) : p.inv > 0 ? 0.6 + 0.4 * Math.sin(this.T * 60) : 1;
+    spr.setPosition(p.x, p.y).setFlipX(p.face < 0).setScale(sx * RS, sy * RS).setAlpha(alpha).setTint(p.hurtT > 0 ? 0xff9080 : 0xffffff);
     p.readyFlash = Math.max(0, p.readyFlash - dt * 3);
 
     // scarf: colour shows whether the dash is ready
@@ -1086,7 +1148,7 @@ class Game extends Phaser.Scene {
       if (d > seg) { sc[i].x = sc[i - 1].x + dx * seg / d; sc[i].y = sc[i - 1].y + dy * seg / d; }
     }
     const ready = p.cd <= 0 && (p.grounded || p.air > 0), col = p.readyFlash > 0.2 ? 0xffffff : ready ? C.gold : 0x6d5a55;
-    const g = this.gScarf; g.clear();
+    const g = this.gScarf; g.clear(); g.setAlpha(alpha);
     for (let i = 1; i < sc.length; i++) { g.lineStyle(Math.max(2, 6 - i * 0.7), col, 1); g.lineBetween(sc[i - 1].x, sc[i - 1].y, sc[i].x, sc[i].y); }
   }
 
@@ -1098,13 +1160,21 @@ class Game extends Phaser.Scene {
   buildHud() {
     const show = this.state !== 'title', lab = (x, s) => this.txt(x, 5, s, 14, '#e0a860', { strokeThickness: 3 }).setDepth(100).setVisible(show);
     this.hud = { s: '', t: '', h: '' };
-    lab(64, 'SCORE'); lab(236, 'TIME'); lab(676, 'HOUR'); lab(770, 'BEST');
+    lab(64, 'SCORE'); lab(222, 'TIME'); lab(350, 'LIVES'); lab(676, 'HOUR'); lab(770, 'BEST');
     this.hScore = this.txt(64, 20, '0', 26, '#fff1cf').setDepth(100).setVisible(show);
-    this.hTime = this.txt(236, 20, '00:00.00', 26, '#fff1cf').setDepth(100).setVisible(show);
+    this.hTime = this.txt(222, 20, '00:00.00', 26, '#fff1cf').setDepth(100).setVisible(show);
     this.hHour = this.txt(676, 20, 'I', 26, '#ffd27a').setDepth(100).setVisible(show);
-    this.hBest = this.txt(770, 20, String(BEST), 26, '#fff1cf').setDepth(100).setVisible(show);
+    this.hBest = this.txt(770, 20, String(bestNow()), 26, '#fff1cf').setDepth(100).setVisible(show);
+    this.lifeIcons = [];
+    const two = this.maxLives > 5; // up to five a row
+    for (let i = 0; i < this.maxLives; i++) this.lifeIcons.push(this.add.image(358 + (i % 5) * 16, two ? 29 + Math.floor(i / 5) * 15 : 36, 'i_life').setScale(0.5).setDepth(100).setVisible(show));
     this.icoSnd = this.add.image(918, 28, SESSION.muted ? 'i_mute' : 'i_snd').setDepth(100);
     this.icoPause = this.add.image(968, 28, 'i_pause').setDepth(100).setVisible(show);
+  }
+  updateLives(lost) {
+    this.lifeIcons.forEach((im, i) => im.setTexture(i < this.lives ? 'i_life' : 'i_life0'));
+    const im = lost && this.lifeIcons[this.lives];
+    if (im) { const fx = this.add.image(im.x, im.y, 'i_life').setScale(0.5).setDepth(101); this.tweens.add({ targets: fx, scale: 1.7, alpha: 0, duration: 500, ease: 'Cubic.easeOut', onComplete: () => fx.destroy() }); }
   }
 
   buildTouch() {
@@ -1138,45 +1208,118 @@ class Game extends Phaser.Scene {
   showPause(mode) {
     if (!this.pauseUi) {
       this.pauseDim = this.add.graphics().setDepth(150); this.pauseDim.fillStyle(0x12070a, 0.6); this.pauseDim.fillRect(0, 0, W, H);
-      this.pauseTxt = this.txt(512, 330, 'PAUSED', 64, '#ffd27a', { strokeThickness: 8 }).setOrigin(0.5).setDepth(151);
-      this.pauseSub = this.txt(512, 400, 'Press P, Space or tap to carry on', 24, '#f4cf8e').setOrigin(0.5).setDepth(151);
-      this.pauseUi = [this.pauseDim, this.pauseTxt, this.pauseSub];
+      this.pauseTxt = this.txt(512, 316, 'PAUSED', 64, '#ffd27a', { strokeThickness: 8 }).setOrigin(0.5).setDepth(151);
+      this.pauseSub = this.txt(512, 384, 'Press P, Space or tap to carry on', 24, '#f4cf8e').setOrigin(0.5).setDepth(151);
+      this.pauseBtn = this.add.graphics().setDepth(151); this.drawBtn(this.pauseBtn, 512, 458, 232, 54, false);
+      this.pauseBtnT = this.txt(512, 458, 'QUIT TO MENU', 20, '#f4cf8e', { strokeThickness: 3 }).setOrigin(0.5).setDepth(152);
+      this.pauseKey = this.txt(512, 506, 'or press Q', 16, '#c9a982', { strokeThickness: 3 }).setOrigin(0.5).setDepth(152);
+      this.pauseUi = [this.pauseDim, this.pauseTxt, this.pauseSub, this.pauseBtn, this.pauseBtnT, this.pauseKey];
     }
+    const on = mode === 'paused';
     this.pauseDim.setVisible(mode !== 'off');
     this.pauseTxt.setVisible(mode !== 'off').setText(mode === 'resume' ? 'Ready…' : 'PAUSED');
-    this.pauseSub.setVisible(mode === 'paused');
+    for (const o of [this.pauseSub, this.pauseBtn, this.pauseBtnT, this.pauseKey]) o.setVisible(on);
+    if (on && !this.pauseZone) this.pauseZone = this.button(512, 458, 232, 54, () => this.toMenu());
+    if (!on && this.pauseZone) { this.pauseZone.destroy(); this.pauseZone = null; }
   }
 
   beginRun() {
     const t = this.txt(512, 300, 'SURVIVE', 72, '#ffd27a', { strokeThickness: 9 }).setOrigin(0.5).setDepth(62).setScale(1.5).setAlpha(0);
+    const sub = this.txt(512, 366, lifeWord(this.maxLives) + (SETTINGS.start > 1 ? '  ·  from hour ' + roman(SETTINGS.start) : ''), 24, '#f4cf8e').setOrigin(0.5).setDepth(62).setAlpha(0);
     this.tweens.add({ targets: t, alpha: 1, scale: 1, duration: 240, ease: 'Back.easeOut' });
-    this.tweens.add({ targets: t, alpha: 0, delay: 900, duration: 400, onComplete: () => t.destroy() });
+    this.tweens.add({ targets: sub, alpha: 1, duration: 240, delay: 120 });
+    this.tweens.add({ targets: [t, sub], alpha: 0, delay: 1000, duration: 400, onComplete: () => { t.destroy(); sub.destroy(); } });
     if (SESSION.touch) this.setTouch(true);
   }
 
   buildTitle() {
     const D = 200, g = this.add.graphics().setDepth(D);
+    const panel = (x, y, w, h) => { g.fillStyle(0x000000, 0.35); g.fillRoundedRect(x + 8, y + 10, w, h, 18); g.fillStyle(0x2a120e, 0.94); g.fillRoundedRect(x, y, w, h, 18); g.lineStyle(2, 0xd99a4e, 0.85); g.strokeRoundedRect(x, y, w, h, 18); };
     g.fillStyle(0x12070a, 0.5); g.fillRect(0, 0, W, H);
-    g.fillStyle(0x000000, 0.35); g.fillRoundedRect(190, 372, 660, 262, 18);
-    g.fillStyle(0x2a120e, 0.94); g.fillRoundedRect(182, 362, 660, 262, 18);
-    g.lineStyle(2, 0xd99a4e, 0.85); g.strokeRoundedRect(182, 362, 660, 262, 18);
-    const title = this.txt(512, 196, 'SUNDIAL', 124, '#ffd27a', { strokeThickness: 12 }).setOrigin(0.5).setDepth(D + 1);
+    panel(172, 226, 680, 180);
+    panel(172, 520, 680, 140);
+    const title = this.txt(512, 122, 'SUNDIAL', 100, '#ffd27a', { strokeThickness: 11 }).setOrigin(0.5).setDepth(D + 1);
     try { const gr = title.context.createLinearGradient(0, 0, 0, title.height); gr.addColorStop(0, '#fff6d6'); gr.addColorStop(0.5, '#ffc94d'); gr.addColorStop(1, '#d9672a'); title.setFill(gr); } catch (e) { /* plain colour */ }
     title.setShadow(0, 8, '#000000', 16, true, true);
-    this.txt(512, 292, 'One arena. No weapons. Dodge the sun’s traps for as long as you can.', 24, '#f4e2c0').setOrigin(0.5).setDepth(D + 1);
+    this.txt(512, 200, 'One arena. No weapons. Dodge the sun’s traps for as long as you can.', 22, '#f4e2c0').setOrigin(0.5).setDepth(D + 1);
+
+    // menu: difficulty (how many lives) and the hour to start from
+    this.menuG = this.add.graphics().setDepth(D + 1);
+    const lab = (y, str) => this.txt(340, y, str, 16, '#e0a860', { strokeThickness: 3 }).setOrigin(1, 0.5).setDepth(D + 2);
+    this.rowLab = [lab(276, 'DIFFICULTY'), lab(356, 'START AT HOUR')];
+    this.modeBtn = MODES.map((m, i) => {
+      const x = 434 + i * 162, y = 276;
+      if (!PREVIEW) this.button(x, y, 150, 60, () => { this.setFocus(0, true); this.setMode(i); });
+      return { x, y, name: this.txt(x, y - 10, m.name, 22, '#fff1cf', { strokeThickness: 3 }).setOrigin(0.5).setDepth(D + 2), sub: this.txt(x, y + 15, lifeWord(m.lives), 15, '#f4cf8e', { strokeThickness: 3 }).setOrigin(0.5).setDepth(D + 2) };
+    });
+    this.hourVal = this.txt(440, 356, 'I', 34, '#ffd27a', { strokeThickness: 5 }).setOrigin(0.5).setDepth(D + 2);
+    if (!PREVIEW) {
+      this.button(386, 356, 48, 48, () => { this.setFocus(1, true); this.setStart(SETTINGS.start - 1); });
+      this.button(494, 356, 48, 48, () => { this.setFocus(1, true); this.setStart(SETTINGS.start + 1); });
+    }
+    this.hourNote = this.txt(536, 344, '', 17, '#f4e2c0', { strokeThickness: 3 }).setOrigin(0, 0.5).setDepth(D + 2);
+    this.bestNote = this.txt(536, 369, '', 17, '#e0a860', { strokeThickness: 3 }).setOrigin(0, 0.5).setDepth(D + 2);
+    this.refreshMenu();
+
+    // start button
+    const sb = this.add.graphics({ x: 512, y: 448 }).setDepth(D + 1);
+    this.drawBtn(sb, 0, 0, 260, 58, true);
+    const st = this.txt(512, 448, 'START', 32, '#2a120e', { stroke: '#ffe2a0', strokeThickness: 2 }).setOrigin(0.5).setDepth(D + 2);
+    this.tweens.add({ targets: [sb, st], scale: 1.05, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (!PREVIEW) this.button(512, 448, 260, 58, by => this.startGame(by));
+    this.txt(512, 497, PREVIEW ? 'Survive the sundial' : '↑ ↓ ← →  choose      Enter or Space  start', 16, '#d9b98a', { strokeThickness: 3 }).setOrigin(0.5).setDepth(D + 1);
+
+    // controls
     const cols = [
       [304, 'KEYBOARD', '← → or A D   move\nSpace Z W ↑   jump\nShift X K   dash\n↓   drop · P pause'],
       [512, 'MOUSE', 'point to run\nleft click   jump\nright click   dash\ntoward the pointer'],
       [720, 'TOUCH', 'left and right\nbuttons to run\nJUMP and DASH\nbuttons on the right']
     ];
     for (const [x, h, body] of cols) {
-      this.txt(x, 392, h, 20, '#ffc94d', { strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(D + 1);
-      this.txt(x, 424, body, 18, '#f4e2c0', { strokeThickness: 3, lineSpacing: 6 }).setOrigin(0.5, 0).setDepth(D + 1);
+      this.txt(x, 534, h, 18, '#ffc94d', { strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(D + 1);
+      this.txt(x, 560, body, 15, '#f4e2c0', { strokeThickness: 3, lineSpacing: 3 }).setOrigin(0.5, 0).setDepth(D + 1);
     }
-    this.txt(512, 566, 'Dashing makes you untouchable for a split second — time it right.', 19, '#9ff7ec', { strokeThickness: 3 }).setOrigin(0.5).setDepth(D + 1);
-    const prompt = this.txt(512, 668, PREVIEW ? 'Survive the sundial' : 'Press any key, click or tap to start', 30, '#fff1cf', { strokeThickness: 5 }).setOrigin(0.5).setDepth(D + 1);
-    this.tweens.add({ targets: prompt, alpha: 0.35, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    if (BEST > 0) this.txt(512, 718, 'Best score  ' + BEST, 22, '#e0a860').setOrigin(0.5).setDepth(D + 1);
+    this.txt(512, 690, 'Dashing makes you untouchable for a split second — time it right.', 18, '#9ff7ec', { strokeThickness: 3 }).setOrigin(0.5).setDepth(D + 1);
+  }
+
+  refreshMenu() {
+    const g = this.menuG; if (!g) return;
+    g.clear();
+    const fy = this.focus === 0 ? 276 : 356;
+    g.fillStyle(C.gold, 0.08); g.fillRoundedRect(184, fy - 37, 656, 74, 12);
+    g.fillStyle(C.gold, 0.9); g.fillRoundedRect(186, fy - 22, 4, 44, 2);
+    this.modeBtn.forEach((b, i) => {
+      const sel = i === SETTINGS.mode;
+      g.fillStyle(sel ? 0x5c2c16 : 0x1c0b09, 1); g.fillRoundedRect(b.x - 75, b.y - 30, 150, 60, 12);
+      g.lineStyle(sel ? 3 : 2, sel ? C.gold : 0x7a4a2e, 1); g.strokeRoundedRect(b.x - 75, b.y - 30, 150, 60, 12);
+      b.name.setColor(sel ? '#ffd27a' : '#bfa080'); b.sub.setColor(sel ? '#fff1cf' : '#9c8064');
+    });
+    const s = SETTINGS.start, arrow = (x, d, on) => {
+      g.fillStyle(0x1c0b09, 1); g.fillRoundedRect(x - 22, 334, 44, 44, 10);
+      g.lineStyle(2, on ? 0xd99a4e : 0x5a3a2a, 1); g.strokeRoundedRect(x - 22, 334, 44, 44, 10);
+      g.fillStyle(on ? C.sandL : 0x5a3a2a, 1); g.fillTriangle(x + d * 9, 356, x - d * 7, 345, x - d * 7, 367);
+    };
+    arrow(386, -1, s > 1); arrow(494, 1, s < MAX_START);
+    this.hourVal.setText(roman(s));
+    this.hourNote.setText(s === 1 ? 'from the very beginning' : 'skip ahead to practice hour ' + roman(s));
+    const b = bestNow();
+    this.bestNote.setText(b > 0 ? 'Best with these settings  ' + b : 'No best score with these settings yet');
+    this.rowLab.forEach((t, i) => t.setColor(i === this.focus ? '#ffd27a' : '#e0a860'));
+  }
+
+  // an invisible hit area; onPointer runs its act(by) when it is pressed
+  button(x, y, w, h, act) { const z = this.add.zone(x, y, w, h).setDepth(400).setInteractive({ useHandCursor: true }); z.act = act; return z; }
+  drawBtn(g, x, y, w, h, primary) {
+    g.fillStyle(0x000000, 0.35); g.fillRoundedRect(x - w / 2 + 4, y - h / 2 + 5, w, h, 14);
+    g.fillStyle(primary ? C.gold : 0x1c0b09, 1); g.fillRoundedRect(x - w / 2, y - h / 2, w, h, 14);
+    g.lineStyle(2, primary ? 0xfff1cf : 0xd99a4e, 0.9); g.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 14);
+  }
+  toMenu() {
+    if (this.starting) return;
+    this.starting = true;
+    if (SFX) SFX.play('click');
+    this.cameras.main.fadeOut(170, 20, 9, 12);
+    this.time.delayedCall(180, () => this.scene.restart({ mode: 'title' }));
   }
 
   startGame(by) {
@@ -1196,27 +1339,32 @@ class Game extends Phaser.Scene {
     this.icoPause.setVisible(false);
     const D = 200, g = this.add.graphics().setDepth(D).setAlpha(0);
     g.fillStyle(0x12070a, 0.55); g.fillRect(0, 0, W, H);
-    g.fillStyle(0x000000, 0.35); g.fillRoundedRect(240, 186, 560, 404, 18);
-    g.fillStyle(0x2a120e, 0.95); g.fillRoundedRect(232, 176, 560, 404, 18);
-    g.lineStyle(2, 0xd99a4e, 0.85); g.strokeRoundedRect(232, 176, 560, 404, 18);
-    const sc = Math.floor(this.score), hr = this.hour();
+    g.fillStyle(0x000000, 0.35); g.fillRoundedRect(240, 160, 560, 456, 18);
+    g.fillStyle(0x2a120e, 0.95); g.fillRoundedRect(232, 150, 560, 456, 18);
+    g.lineStyle(2, 0xd99a4e, 0.85); g.strokeRoundedRect(232, 150, 560, 456, 18);
+    this.drawBtn(g, 420, 516, 196, 56, true); this.drawBtn(g, 620, 516, 172, 56, false);
+    const sc = Math.floor(this.score), hr = this.hour(), m = MODES[SETTINGS.mode];
     const items = [g,
-      this.txt(512, 224, 'GAME OVER', 58, '#ff8a5c', { strokeThickness: 8 }).setOrigin(0.5),
-      this.txt(512, 280, 'The sundial stopped at ' + fmt(this.t) + ' in hour ' + roman(hr), 21, '#f4e2c0').setOrigin(0.5),
-      this.txt(512, 318, 'SCORE', 18, '#e0a860', { strokeThickness: 3 }).setOrigin(0.5),
-      this.txt(512, 362, String(sc), 60, '#fff1cf', { strokeThickness: 7 }).setOrigin(0.5),
-      this.txt(512, 414, this.newBest ? 'New best score!' : 'Best  ' + BEST, 24, this.newBest ? '#9ff7ec' : '#e0a860').setOrigin(0.5),
-      this.txt(512, 456, 'Perfect dodges  ' + this.perfects + '     Close calls  ' + this.closes, 20, '#f4e2c0').setOrigin(0.5)
+      this.txt(512, 196, 'GAME OVER', 54, '#ff8a5c', { strokeThickness: 8 }).setOrigin(0.5),
+      this.txt(512, 248, 'You survived ' + fmt(this.t - this.t0) + ' and reached hour ' + roman(hr), 21, '#f4e2c0').setOrigin(0.5),
+      this.txt(512, 278, m.name + '  ·  ' + lifeWord(m.lives) + '  ·  from hour ' + roman(SETTINGS.start), 17, '#c9a982', { strokeThickness: 3 }).setOrigin(0.5),
+      this.txt(512, 314, 'SCORE', 18, '#e0a860', { strokeThickness: 3 }).setOrigin(0.5),
+      this.txt(512, 356, String(sc), 58, '#fff1cf', { strokeThickness: 7 }).setOrigin(0.5),
+      this.txt(512, 406, this.newBest ? 'New best for these settings!' : 'Best  ' + bestNow(), 22, this.newBest ? '#9ff7ec' : '#e0a860').setOrigin(0.5),
+      this.txt(512, 444, 'Perfect dodges  ' + this.perfects + '     Close calls  ' + this.closes, 19, '#f4e2c0').setOrigin(0.5),
+      this.txt(420, 516, 'TRY AGAIN', 24, '#2a120e', { stroke: '#ffe2a0', strokeThickness: 2 }).setOrigin(0.5),
+      this.txt(620, 516, 'MENU', 24, '#f4cf8e', { strokeThickness: 3 }).setOrigin(0.5)
     ];
-    const prompt = this.txt(512, 528, '…', 26, '#fff1cf', { strokeThickness: 5 }).setOrigin(0.5);
+    const prompt = this.txt(512, 572, '', 17, '#d9b98a', { strokeThickness: 3 }).setOrigin(0.5);
     items.push(prompt);
     for (const o of items) { o.setDepth(o === g ? D : D + 1); if (o !== g) o.setAlpha(0); }
     this.tweens.add({ targets: items, alpha: 1, duration: 320 });
-    this.hBest.setText(String(BEST));
+    this.hBest.setText(String(bestNow()));
+    this.button(420, 516, 196, 56, by => { if (this.canRestart) this.startGame(by); });
+    this.button(620, 516, 172, 56, () => { if (this.canRestart) this.toMenu(); });
     this.time.delayedCall(700, () => {
       this.canRestart = true;
-      prompt.setText('Press any key or tap to try again');
-      this.tweens.add({ targets: prompt, alpha: 0.35, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      prompt.setText('Any key or tap to try again  ·  Q for the menu');
     });
   }
 }
@@ -1227,7 +1375,12 @@ if (!window.Phaser) {
   if (loading) loading.textContent = 'The game engine could not load. Check your connection and reload the page.';
 } else {
   const start = data => {
-    BEST = Math.max(Number(store.get('best', 0)) || 0, Number(data && data.best) || 0);
+    const keep = (k, v) => { v = int(v, 0); if (v > (BESTS[k] || 0)) BESTS[k] = v; };
+    const saved = store.get('bests', null);
+    if (saved && typeof saved === 'object') for (const k in saved) keep(k, saved[k]);
+    keep('hardcore-1', store.get('best', 0));
+    if (data && data.bests && typeof data.bests === 'object') for (const k in data.bests) keep(k, data.bests[k]);
+    if (data && data.best) keep('hardcore-1', data.best);
     new Phaser.Game({
       type: Phaser.AUTO,
       parent: 'game',
@@ -1240,7 +1393,7 @@ if (!window.Phaser) {
       input: { activePointers: 4 },
       scene: [Boot, Game]
     });
-    if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ best: BEST }));
+    if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ bests: BESTS }));
   };
   const hot = window.claude && window.claude.hot;
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
