@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Sundial survival platformer</title>
-<meta name="claude:search" content="Sundial is a 2D survival platformer set in one sun-temple arena. You run, jump and dash to dodge light beams, rolling stone wheels, falling spikes, shockwaves, fire orbs and a sweeping sun ray for as long as you can, with no way to attack. Pick Easy (10 lives), Normal (5 lives) or Hardcore (1 life) and the hour to start from, to practice the later traps. Warm terracotta and gold temple look; plays with keyboard, mouse or touch. Similar to arena survival and bullet-dodging games.">
-<meta name="description" content="A one-arena survival platformer: run, jump and dash through sunbeams, stone wheels, spikes and fire. Pick 10, 5 or 1 life and the hour to start from.">
+<meta name="claude:search" content="Sundial is a 2D survival platformer set in one sun-temple arena. You run, jump and dash to dodge light beams, rolling stone wheels, falling spikes, shockwaves, fire orbs and a sweeping sun ray for as long as you can, with no way to attack. You get 10 lives, and each new kind of trap is explained on screen just before it first strikes. Warm terracotta and gold temple look; plays with keyboard, mouse or touch. Similar to arena survival and bullet-dodging games.">
+<meta name="description" content="A one-arena survival platformer: run, jump and dash through sunbeams, stone wheels, spikes and fire. 10 lives, and every new trap is explained before it strikes.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>
 :root{color-scheme:dark}
@@ -70,17 +70,11 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('sundial-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('sundial-' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
 };
-const SESSION = { mouse: false, touch: false, muted: PREVIEW || !!store.get('muted', false), hints: {} };
-// difficulty = how many lives you get; the start hour lets you practice the later traps
-const MODES = [{ key: 'easy', name: 'EASY', lives: 10 }, { key: 'normal', name: 'NORMAL', lives: 5 }, { key: 'hardcore', name: 'HARDCORE', lives: 1 }];
-const MAX_START = 12, MERCY = 2; // MERCY: seconds you can't be hurt after losing a life
+const SESSION = { mouse: false, touch: false, muted: PREVIEW || !!store.get('muted', false), taught: {} };
+const LIVES = 10, MERCY = 2; // MERCY: seconds you can't be hurt after losing a life
 const int = (v, d) => Number.isFinite(Number(v)) ? Math.round(Number(v)) : d;
-const SETTINGS = { mode: clamp(int(store.get('mode', 1), 1), 0, MODES.length - 1), start: clamp(int(store.get('start', 1), 1), 1, MAX_START) };
 const lifeWord = n => n + (n === 1 ? ' life' : ' lives');
-const BESTS = {}; // best score per difficulty and start hour, e.g. 'normal-1'
-const bestKey = () => MODES[SETTINGS.mode].key + '-' + SETTINGS.start;
-const bestNow = () => BESTS[bestKey()] || 0;
-let SFX = null;
+let BEST = 0, SFX = null;
 
 // ---------- synthesized sound ----------
 class Synth {
@@ -131,8 +125,8 @@ class Synth {
         case 'start': T(523, 0.12, 'triangle', 0.16); T(784, 0.25, 'triangle', 0.16, 0, 0.1); break;
         case 'ready': T(1760, 0.05, 'sine', 0.03); break;
         case 'click': T(880, 0.04, 'square', 0.04); break;
-        case 'select': T(660, 0.06, 'triangle', 0.09, 990); break;
         case 'hurt': N(0.32, 0.42, 900, 0.7); T(420, 0.34, 'square', 0.11, 105); break;
+        case 'tip': T(784, 0.14, 'triangle', 0.08); T(1175, 0.24, 'triangle', 0.07, 0, 0.1); break;
       }
     } catch (e) { /* audio is optional */ }
   }
@@ -615,8 +609,8 @@ const moteXY = s => { let x = 512, y = 300; for (let i = 0; i < 20; i++) { x = r
 const ATTACKS = [
   { name: 'beamLow', min: 1, weight: 2, freq: 3, tags: ['floor'], make: (s, k) => [new HBeam(s, FLOOR - 14, 1.0 * k.tf, 0.42)] },
   { name: 'beamHigh', min: 1, weight: 1, freq: 1.4, tags: ['high'], make: (s, k) => [new HBeam(s, 364, 1.0 * k.tf, 0.42)] },
-  { name: 'beamMid', min: 2, weight: 2, freq: 2, tags: ['mid'], hint: 'Stay low — the beam is at jump height', make: (s, k) => [new HBeam(s, 486, 1.05 * k.tf, 0.42)] },
-  { name: 'beamPair', min: 3, weight: 3, freq: 1.6, tags: ['floor', 'high'], hint: 'Stand on a side ledge, or jump through the gap', make: (s, k) => [new HBeam(s, FLOOR - 14, 1.15 * k.tf, 0.42), new HBeam(s, 364, 1.15 * k.tf, 0.42)] },
+  { name: 'beamMid', min: 2, weight: 2, freq: 2, tags: ['mid'], make: (s, k) => [new HBeam(s, 486, 1.05 * k.tf, 0.42)] },
+  { name: 'beamPair', min: 3, weight: 3, freq: 1.6, tags: ['floor', 'high'], make: (s, k) => [new HBeam(s, FLOOR - 14, 1.15 * k.tf, 0.42), new HBeam(s, 364, 1.15 * k.tf, 0.42)] },
   { name: 'pillar', min: 1, weight: 1, freq: 3, tags: ['col'], make: (s, k) => [new VBeam(s, k.tx, 0.95 * k.tf, 0.45)] },
   { name: 'pillarBars', min: 2, weight: 2, freq: 2, tags: ['col'], make: (s, k) => {
     const xs = [], n = k.hour >= 5 ? 4 : 3;
@@ -630,12 +624,12 @@ const ATTACKS = [
   } },
   { name: 'wheel', min: 1, weight: 1, freq: 3, tags: ['floor'], make: (s, k) => [new Wheel(s, side(), 340 * k.sp, 0.85 * k.tf, false)] },
   { name: 'wheelPair', min: 3, weight: 2, freq: 1.5, tags: ['floor'], make: (s, k) => [new Wheel(s, 1, 300 * k.sp, 0.9 * k.tf, false), new Wheel(s, -1, 300 * k.sp, 0.9 * k.tf, false)] },
-  { name: 'wheelHop', min: 4, weight: 2, freq: 1.4, tags: ['floor', 'mid'], hint: 'Run under the hopping wheel', make: (s, k) => [new Wheel(s, side(), 250 * k.sp, 0.9 * k.tf, true)] },
+  { name: 'wheelHop', min: 4, weight: 2, freq: 1.4, tags: ['floor', 'mid'], make: (s, k) => [new Wheel(s, side(), 250 * k.sp, 0.9 * k.tf, true)] },
   { name: 'spikes', min: 1, weight: 1, freq: 3, tags: ['drop'], make: (s, k) => {
     const o = [0, -70, 70].sort(() => Math.random() - 0.5);
     return o.map((dx, i) => new Spike(s, k.tx + dx, 0.75 * k.tf, i * 0.12));
   } },
-  { name: 'curtain', min: 2, weight: 2, freq: 1.5, tags: ['drop'], hint: 'Hide under a ledge!', make: (s, k) => {
+  { name: 'curtain', min: 2, weight: 2, freq: 1.5, tags: ['drop'], make: (s, k) => {
     const d = side(), out = [];
     for (let i = 0; i < 15; i++) out.push(new Spike(s, d > 0 ? WALL_L + 30 + i * 62 : WALL_R - 30 - i * 62, 0.9 * k.tf, i * 0.07));
     return out;
@@ -645,7 +639,7 @@ const ATTACKS = [
     for (let i = 0; i < 400 && xs.length < 14; i++) { const x = rnd(WALL_L + 16, WALL_R - 16); if (xs.every(o => Math.abs(o - x) > 44)) xs.push(x); }
     return xs.map(x => new Spike(s, x, 0.6 * k.tf, rnd(0, 2.4)));
   } },
-  { name: 'quake', min: 2, weight: 2, freq: 2.4, tags: ['floor'], hint: 'Jump the shockwave!', make: (s, k) => [new Quake(s, rnd(WALL_L + 80, WALL_R - 80), 0.9 * k.tf, 480 * k.sp)] },
+  { name: 'quake', min: 2, weight: 2, freq: 2.4, tags: ['floor'], make: (s, k) => [new Quake(s, rnd(WALL_L + 80, WALL_R - 80), 0.9 * k.tf, 480 * k.sp)] },
   { name: 'quakeTwin', min: 5, weight: 3, freq: 1.2, tags: ['floor'], make: (s, k) => [new Quake(s, rnd(WALL_L + 80, 480), 0.9 * k.tf, 460 * k.sp), new Quake(s, rnd(544, WALL_R - 80), 0.9 * k.tf, 460 * k.sp, 0.65)] },
   { name: 'orbAim', min: 2, weight: 1, freq: 2.4, tags: ['orb'], make: (s, k) => {
     const t = 0.7 * k.tf, out = [new Charge(s, IDOL.x, IDOL.y + 10, t, 0)];
@@ -670,9 +664,27 @@ const ATTACKS = [
   } }
 ];
 const BIGS = [
-  { name: 'sweep', min: 3, weight: 6, freq: 1, tags: ['sweep'], hint: 'Dash THROUGH the sun hand — dashing makes you untouchable', make: (s, k) => [new Sweep(s, side(), Math.max(0.9, 1.3 * k.tf), Math.max(1.5, 2.8 / k.sp))] },
-  { name: 'scorch', min: 2, weight: 2, freq: 1, tags: ['scorch'], hint: 'The floor ignites — get onto a ledge!', make: (s, k) => [new Scorch(s, Math.max(1.1, 1.5 * k.tf), 1.8)] }
+  { name: 'sweep', min: 3, weight: 6, freq: 1, tags: ['sweep'], make: (s, k) => [new Sweep(s, side(), Math.max(0.9, 1.3 * k.tf), Math.max(1.5, 2.8 / k.sp))] },
+  { name: 'scorch', min: 2, weight: 2, freq: 1, tags: ['scorch'], make: (s, k) => [new Scorch(s, Math.max(1.1, 1.5 * k.tf), 1.8)] }
 ];
+// What to do, shown once before a trap's first appearance. Variants that need the same move share a lesson.
+const TIPS = {
+  beamLow: 'Floor beam: jump over it, or stand on a ledge!',
+  beamHigh: 'High beam: keep off the top ledge!',
+  beamMid: 'Beam at jump height: stay on the floor, don’t jump!',
+  beamPair: 'Two beams: stand on a side ledge!',
+  pillar: 'Light pillars: step out of the red lines!',
+  wheel: 'Rolling wheel: jump over it!',
+  wheelHop: 'Hopping wheel: run under it when it jumps!',
+  spikes: 'Falling spikes: move away from the red marks!',
+  curtain: 'Wall of spikes: hide under a ledge!',
+  quake: 'Shockwave: jump over it, or get on a ledge!',
+  orb: 'Fire orbs: dodge them, or dash through!',
+  sweep: 'Sun hand: dash THROUGH it — dashing makes you untouchable!',
+  scorch: 'The floor will burn: get onto a ledge!'
+};
+const LESSON = { pillarBars: 'pillar', pillarMarch: 'pillar', wheelPair: 'wheel', rain: 'spikes', quakeTwin: 'quake', orbAim: 'orb', orbFan: 'orb', orbRing: 'orb', orbSpiral: 'orb' };
+for (const a of ATTACKS.concat(BIGS)) { a.teach = LESSON[a.name] || a.name; a.tip = TIPS[a.teach]; }
 const CONFLICT = {
   floor: ['floor', 'mid', 'scorch', 'sweep'], mid: ['floor', 'mid', 'scorch', 'sweep'], high: ['high', 'scorch', 'sweep'],
   col: ['col', 'sweep'], drop: ['drop', 'sweep'], orb: ['orb', 'sweep'],
@@ -697,14 +709,13 @@ class Game extends Phaser.Scene {
   create() {
     const ADD = Phaser.BlendModes.ADD;
     this.state = this.mode === 'play' ? 'playing' : 'title';
-    this.starting = false; this.canRestart = false; this.newBest = false; this.pauseUi = null; this.pauseZone = null; this.tz = null; this.hintSlots = []; this.focus = 0;
+    this.starting = false; this.canRestart = false; this.newBest = false; this.pauseUi = null; this.tz = null; this.tipUi = null; this.bannerUi = null;
     const play = this.state === 'playing';
-    this.maxLives = this.lives = MODES[SETTINGS.mode].lives; this.hurts = 0;
-    this.t0 = play ? (SETTINGS.start - 1) * HOUR : 0; // a practice run starts the sundial at a later hour
-    this.T = 0; this.t = this.t0; this.score = 0; this.perfects = 0; this.closes = 0;
+    this.lives = LIVES; this.hurts = 0;
+    this.T = 0; this.t = 0; this.score = 0; this.perfects = 0; this.closes = 0;
     this.acc = 0; this.ts = 1; this.slowT = 0; this.slowScale = 1; this.paused = false; this.resumeT = 0;
     this.hazards = []; this.attacks = []; this.pool = []; this.ghosts = [];
-    this.dir = { hour: play ? SETTINGS.start : 3, next: play ? 1.6 : 0.6, bigIn: play ? 22 : 7, pending: null, breather: 0, last: '' };
+    this.dir = { hour: play ? 1 : 3, next: play ? 1.6 : 0.6, bigIn: play ? 22 : 7, pending: null, teach: null, breather: 0, last: '' };
     this.ghost = { x: 512, tx: 512, y: FLOOR - 15, k: 0 };
 
     // world
@@ -753,40 +764,20 @@ class Game extends Phaser.Scene {
   onKey(e) {
     if (PREVIEW || e.key === 'Escape' || e.repeat) return;
     if (e.code === 'KeyM') { this.toggleMute(); return; }
-    const quit = String(e.key).toLowerCase() === 'q';
     if (this.state === 'playing') {
-      if (this.paused) {
-        if (quit) this.toMenu();
-        else if (e.code === 'KeyP' || e.code === 'Space' || e.code === 'Enter') this.togglePause();
-        return;
-      }
       if (e.code === 'KeyP') { this.togglePause(); return; }
+      if (this.paused) { if (e.code === 'Space' || e.code === 'Enter') this.togglePause(); return; }
       if (this.mouseMode) { this.mouseMode = SESSION.mouse = false; }
       return;
     }
-    if (this.state === 'title') this.menuKey(e.code);
-    else if (this.state === 'over' && this.canRestart) { if (quit) this.toMenu(); else this.startGame('key'); }
+    if (this.state === 'title' || (this.state === 'over' && this.canRestart)) this.startGame('key');
   }
 
-  // title menu: row 0 picks the difficulty, row 1 the start hour
-  menuKey(code) {
-    if (code === 'Enter' || code === 'Space' || code === 'KeyZ' || code === 'KeyJ') this.startGame('key');
-    else if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowDown' || code === 'KeyS') this.setFocus(1 - this.focus);
-    else if (code === 'ArrowLeft' || code === 'KeyA') this.menuStep(-1);
-    else if (code === 'ArrowRight' || code === 'KeyD') this.menuStep(1);
-  }
-  menuStep(d) { if (this.focus === 0) this.setMode(SETTINGS.mode + d); else this.setStart(SETTINGS.start + d); }
-  setFocus(f, quiet) { if (f === this.focus) return; this.focus = f; if (!quiet && SFX) SFX.play('click'); this.refreshMenu(); }
-  setMode(m) { m = clamp(m, 0, MODES.length - 1); if (m !== SETTINGS.mode) { SETTINGS.mode = m; store.set('mode', m); if (SFX) SFX.play('select'); } this.refreshMenu(); }
-  setStart(h) { h = clamp(h, 1, MAX_START); if (h !== SETTINGS.start) { SETTINGS.start = h; store.set('start', h); if (SFX) SFX.play('select'); } this.refreshMenu(); }
-
-  onPointer(ptr, over) {
+  onPointer(ptr) {
     if (PREVIEW) return;
-    const touch = !!ptr.wasTouch, by = touch ? 'touch' : 'mouse';
-    const btn = over && over.find(o => o.act);
-    if (btn) { btn.act(by); return; }
+    const touch = !!ptr.wasTouch;
     if (ptr.y < CEIL && ptr.x > 892) { if (ptr.x < 943) this.toggleMute(); else if (this.state === 'playing') this.togglePause(); return; }
-    if (this.state === 'over' && this.canRestart) { this.startGame(by); return; }
+    if (this.state === 'title' || (this.state === 'over' && this.canRestart)) { this.startGame(touch ? 'touch' : 'mouse'); return; }
     if (this.state !== 'playing') return;
     if (this.paused) { this.togglePause(); return; }
     if (touch) {
@@ -865,20 +856,32 @@ class Game extends Phaser.Scene {
     const L = this.latch; L.jump = L.dash = L.down = false; L.vec = null;
   }
 
-  hour() { return this.state === 'title' ? 3 : 1 + Math.floor(this.t / HOUR); }
+  hour() { if (this.state === 'title') return 3; const h = 1 + Math.floor(this.t / HOUR); return h > 1 ? h + 2 : h; } // I, then straight to IV, V, VI…
   targetX() { return this.state === 'title' || !this.p.alive ? this.ghost.x : this.p.x; }
   targetY() { return this.state === 'title' || !this.p.alive ? this.ghost.y : this.p.y - 20; }
   moveGhost(dt) { const g = this.ghost; g.k -= dt; if (g.k <= 0) { g.k = rnd(1, 2.5); g.tx = rnd(WALL_L + 60, WALL_R - 60); } g.x = approach(g.x, g.tx, 260 * dt); }
 
-  // ---------- the director: picks attacks, ramps the difficulty ----------
+  // ---------- the director: picks attacks, ramps the difficulty, explains each new kind of trap first ----------
   direct(dt) {
     const D = this.dir, hour = this.hour();
-    if (this.state === 'playing' && hour !== D.hour) { D.hour = hour; this.announce(hour); D.breather = 1.4; }
+    // a new hour is announced at once, unless a trap tip is still being read: then right after that trap strikes
+    if (this.state === 'playing' && hour !== D.hour && !D.teach) { const from = D.hour; D.hour = hour; this.announce(hour, from); D.breather = 1.4; }
     if (D.breather > 0) { D.breather -= dt; return; }
     const k = { hour, tf: Math.max(0.6, 1 - 0.045 * (hour - 1)), sp: Math.min(1.45, 1 + 0.045 * (hour - 1)), tx: this.targetX(), ty: this.targetY() };
+    // a new kind of trap: its tip is on screen and nothing new starts; it strikes once there was time to read and the arena is clear
+    if (D.teach) {
+      D.teach.t -= dt;
+      if (D.teach.t > 0 || this.attacks.length) return;
+      const { def, big } = D.teach; D.teach = null;
+      this.launch(def, k); this.hideTip(2.2, 0.35);
+      if (big) D.bigIn = rnd(15, 21); else D.last = def.name;
+      D.next = 1.5; // and it gets a moment to itself
+      return;
+    }
     D.bigIn -= dt;
     if (!D.pending && D.bigIn <= 0) { const bigs = BIGS.filter(a => hour >= a.min); if (bigs.length) D.pending = pick(bigs); else D.bigIn = 5; }
     if (D.pending) {
+      if (this.isNew(D.pending)) { this.teach(D.pending, true); D.pending = null; return; }
       if (this.attacks.length === 0) { this.launch(D.pending, k); D.pending = null; D.bigIn = rnd(15, 21); D.next = 1.2; }
       return;
     }
@@ -890,10 +893,17 @@ class Game extends Phaser.Scene {
     const wt = a => a.freq * (a.name === D.last ? 0.25 : 1);
     let r = Math.random() * pool.reduce((a, x) => a + wt(x), 0), sel = pool[0];
     for (const a of pool) { r -= wt(a); if (r <= 0) { sel = a; break; } }
+    if (this.isNew(sel)) { this.teach(sel, false); return; }
     this.launch(sel, k); D.last = sel.name;
     D.next = Math.max(0.5, 1.7 - 0.1 * (hour - 1)) * rnd(0.85, 1.2);
   }
-  launch(def, k) { const hz = def.make(this, k); for (const h of hz) this.hazards.push(h); this.attacks.push({ def, hz }); if (def.hint) this.hint(def.name, def.hint); }
+  launch(def, k) { const hz = def.make(this, k); for (const h of hz) this.hazards.push(h); this.attacks.push({ def, hz }); }
+  isNew(def) { return this.state === 'playing' && !SESSION.taught[def.teach]; }
+  teach(def, big) {
+    SESSION.taught[def.teach] = true;
+    this.dir.teach = { def, big, t: clamp(1 + 0.13 * def.tip.split(' ').length, 1.6, 2.4) }; // reading time
+    this.showTip(def.tip);
+  }
   conflict(a) { for (const at of this.attacks) for (const t of a.tags) for (const u of at.def.tags) if (CONFLICT[t].includes(u)) return true; return false; }
 
   // ---------- the runner ----------
@@ -1014,9 +1024,10 @@ class Game extends Phaser.Scene {
     this.burst(p.x, p.y - 20, 16, C.sun);
     this.sfx('death'); this.shake(380, 0.012); this.cameras.main.flash(200, 255, 210, 170);
     this.slow(0.2, 0.7);
-    const sc = Math.floor(this.score), key = bestKey();
-    this.newBest = sc > (BESTS[key] || 0);
-    if (this.newBest) { BESTS[key] = sc; store.set('bests', BESTS); }
+    const sc = Math.floor(this.score);
+    this.newBest = sc > BEST;
+    if (this.newBest) { BEST = sc; store.set('best10', BEST); }
+    this.hideTip(); this.clearBanner();
     this.time.delayedCall(950, () => this.showOver());
   }
 
@@ -1047,20 +1058,38 @@ class Game extends Phaser.Scene {
     const t = this.txt(clamp(x, 120, W - 120), y, str, size, color).setOrigin(0.5).setDepth(60);
     this.tweens.add({ targets: t, y: y - 46, alpha: 0, duration: 900, ease: 'Cubic.easeOut', onComplete: () => t.destroy() });
   }
-  hint(key, str) {
-    if (this.state !== 'playing' || SESSION.hints[key]) return;
-    let slot = 0; while (this.hintSlots[slot]) slot++;
-    if (slot >= 3) return;
-    SESSION.hints[key] = true; this.hintSlots[slot] = true;
-    const t = this.txt(512, 246 - slot * 32, str, 24, '#fff1cf').setOrigin(0.5).setDepth(61).setAlpha(0);
-    this.tweens.add({ targets: t, alpha: 1, duration: 200, yoyo: true, hold: 2400, onComplete: () => { t.destroy(); this.hintSlots[slot] = false; } });
+  // the banner spot under the idol holds one message at a time: a trap tip wins over the hour banner
+  showTip(str) {
+    this.hideTip(); this.clearBanner();
+    const a = this.txt(512, 212, 'NEW TRAP', 18, '#ffc94d', { strokeThickness: 4 }).setOrigin(0.5).setDepth(61);
+    const b = this.txt(512, 246, str, 28, '#fff1cf', { strokeThickness: 5 }).setOrigin(0.5).setDepth(61).setScale(0.9);
+    this.tipUi = [a, b];
+    for (const o of this.tipUi) o.setAlpha(0);
+    this.tweens.add({ targets: this.tipUi, alpha: 1, duration: 200 });
+    this.tweens.add({ targets: b, scale: 1, duration: 280, ease: 'Back.easeOut' });
+    this.sfx('tip');
   }
-  announce(hour) {
+  hideTip(delay = 0, fade = 0) { // seconds; no delay and no fade: gone at once
+    const ui = this.tipUi; if (!ui) return;
+    this.tweens.killTweensOf(ui);
+    const gone = () => { for (const o of ui) o.destroy(); if (this.tipUi === ui) this.tipUi = null; };
+    if (!delay && !fade) return gone();
+    this.tweens.add({ targets: ui, alpha: 0, delay: delay * 1000, duration: fade * 1000, onComplete: gone });
+  }
+  clearBanner() {
+    const ui = this.bannerUi; if (!ui) return;
+    this.bannerUi = null;
+    this.tweens.killTweensOf(ui);
+    this.tweens.add({ targets: ui, alpha: 0, duration: 140, onComplete: () => { for (const o of ui) o.destroy(); } });
+  }
+  announce(hour, from) {
+    this.hideTip(0, 0.15); // only a tip whose trap has already struck can be up now: it makes way
     this.sfx('hour');
     const a = this.txt(512, 290, 'HOUR ' + roman(hour), 64, '#ffd27a', { strokeThickness: 8 }).setOrigin(0.5).setDepth(62).setAlpha(0).setScale(1.4);
-    const b = this.txt(512, 344, 'the sun burns hotter · score ×' + hour, 22, '#f4cf8e').setOrigin(0.5).setDepth(62).setAlpha(0);
+    const b = this.txt(512, 344, (hour - from > 1 ? 'the sun leaps ahead' : 'the sun burns hotter') + ' · score ×' + hour, 22, '#f4cf8e').setOrigin(0.5).setDepth(62).setAlpha(0);
+    const ui = this.bannerUi = [a, b];
     this.tweens.add({ targets: a, alpha: 1, scale: 1, duration: 260, ease: 'Back.easeOut' });
-    this.tweens.add({ targets: [a, b], alpha: { from: 1, to: 0 }, delay: 1300, duration: 450, onComplete: () => { a.destroy(); b.destroy(); } });
+    this.tweens.add({ targets: ui, alpha: { from: 1, to: 0 }, delay: 1300, duration: 450, onComplete: () => { a.destroy(); b.destroy(); if (this.bannerUi === ui) this.bannerUi = null; } });
     this.tweens.add({ targets: b, alpha: 1, duration: 300, delay: 120 });
     this.idolGlow.setAlpha(1);
   }
@@ -1081,7 +1110,7 @@ class Game extends Phaser.Scene {
 
     // sundial: completed hours light up, the shadow hand marks progress
     const gd = this.gDial; gd.clear();
-    const hr = this.hour(), prog = this.state === 'title' ? (T / 40) % 1 : Math.min(1, this.t / (12 * HOUR));
+    const hr = this.hour(), prog = this.state === 'title' ? (T / 40) % 1 : Math.min(1, (hr - 1 + (this.t % HOUR) / HOUR) / 12);
     const ha = Math.PI - Math.PI * prog, hc = Math.cos(ha), hs = Math.sin(ha);
     gd.fillStyle(0x000000, 0.28); gd.fillTriangle(IDOL.x + hs * 10, IDOL.y - hc * 10, IDOL.x - hs * 10, IDOL.y + hc * 10, IDOL.x + hc * 290, IDOL.y + hs * 290);
     gd.lineStyle(2, C.gold, 0.5); gd.lineBetween(IDOL.x + hc * 70, IDOL.y + hs * 70, IDOL.x + hc * 290, IDOL.y + hs * 290);
@@ -1118,7 +1147,7 @@ class Game extends Phaser.Scene {
     // HUD
     if (this.state !== 'title') {
       const sc = String(Math.floor(this.score)); if (sc !== this.hud.s) { this.hud.s = sc; this.hScore.setText(sc); }
-      const tm = fmt(this.t - this.t0); if (tm !== this.hud.t) { this.hud.t = tm; this.hTime.setText(tm); }
+      const tm = fmt(this.t); if (tm !== this.hud.t) { this.hud.t = tm; this.hTime.setText(tm); }
       const hrS = roman(hr); if (hrS !== this.hud.h) { this.hud.h = hrS; this.hHour.setText(hrS); }
     }
   }
@@ -1164,10 +1193,10 @@ class Game extends Phaser.Scene {
     this.hScore = this.txt(64, 20, '0', 26, '#fff1cf').setDepth(100).setVisible(show);
     this.hTime = this.txt(222, 20, '00:00.00', 26, '#fff1cf').setDepth(100).setVisible(show);
     this.hHour = this.txt(676, 20, 'I', 26, '#ffd27a').setDepth(100).setVisible(show);
-    this.hBest = this.txt(770, 20, String(bestNow()), 26, '#fff1cf').setDepth(100).setVisible(show);
+    this.hBest = this.txt(770, 20, String(BEST), 26, '#fff1cf').setDepth(100).setVisible(show);
     this.lifeIcons = [];
-    const two = this.maxLives > 5; // up to five a row
-    for (let i = 0; i < this.maxLives; i++) this.lifeIcons.push(this.add.image(358 + (i % 5) * 16, two ? 29 + Math.floor(i / 5) * 15 : 36, 'i_life').setScale(0.5).setDepth(100).setVisible(show));
+    const two = LIVES > 5; // up to five a row
+    for (let i = 0; i < LIVES; i++) this.lifeIcons.push(this.add.image(358 + (i % 5) * 16, two ? 29 + Math.floor(i / 5) * 15 : 36, 'i_life').setScale(0.5).setDepth(100).setVisible(show));
     this.icoSnd = this.add.image(918, 28, SESSION.muted ? 'i_mute' : 'i_snd').setDepth(100);
     this.icoPause = this.add.image(968, 28, 'i_pause').setDepth(100).setVisible(show);
   }
@@ -1208,118 +1237,59 @@ class Game extends Phaser.Scene {
   showPause(mode) {
     if (!this.pauseUi) {
       this.pauseDim = this.add.graphics().setDepth(150); this.pauseDim.fillStyle(0x12070a, 0.6); this.pauseDim.fillRect(0, 0, W, H);
-      this.pauseTxt = this.txt(512, 316, 'PAUSED', 64, '#ffd27a', { strokeThickness: 8 }).setOrigin(0.5).setDepth(151);
-      this.pauseSub = this.txt(512, 384, 'Press P, Space or tap to carry on', 24, '#f4cf8e').setOrigin(0.5).setDepth(151);
-      this.pauseBtn = this.add.graphics().setDepth(151); this.drawBtn(this.pauseBtn, 512, 458, 232, 54, false);
-      this.pauseBtnT = this.txt(512, 458, 'QUIT TO MENU', 20, '#f4cf8e', { strokeThickness: 3 }).setOrigin(0.5).setDepth(152);
-      this.pauseKey = this.txt(512, 506, 'or press Q', 16, '#c9a982', { strokeThickness: 3 }).setOrigin(0.5).setDepth(152);
-      this.pauseUi = [this.pauseDim, this.pauseTxt, this.pauseSub, this.pauseBtn, this.pauseBtnT, this.pauseKey];
+      this.pauseTxt = this.txt(512, 330, 'PAUSED', 64, '#ffd27a', { strokeThickness: 8 }).setOrigin(0.5).setDepth(151);
+      this.pauseSub = this.txt(512, 400, 'Press P, Space or tap to carry on', 24, '#f4cf8e').setOrigin(0.5).setDepth(151);
+      this.pauseUi = [this.pauseDim, this.pauseTxt, this.pauseSub];
     }
-    const on = mode === 'paused';
     this.pauseDim.setVisible(mode !== 'off');
     this.pauseTxt.setVisible(mode !== 'off').setText(mode === 'resume' ? 'Ready…' : 'PAUSED');
-    for (const o of [this.pauseSub, this.pauseBtn, this.pauseBtnT, this.pauseKey]) o.setVisible(on);
-    if (on && !this.pauseZone) this.pauseZone = this.button(512, 458, 232, 54, () => this.toMenu());
-    if (!on && this.pauseZone) { this.pauseZone.destroy(); this.pauseZone = null; }
+    this.pauseSub.setVisible(mode === 'paused');
   }
 
   beginRun() {
     const t = this.txt(512, 300, 'SURVIVE', 72, '#ffd27a', { strokeThickness: 9 }).setOrigin(0.5).setDepth(62).setScale(1.5).setAlpha(0);
-    const sub = this.txt(512, 366, lifeWord(this.maxLives) + (SETTINGS.start > 1 ? '  ·  from hour ' + roman(SETTINGS.start) : ''), 24, '#f4cf8e').setOrigin(0.5).setDepth(62).setAlpha(0);
+    const sub = this.txt(512, 366, lifeWord(LIVES), 24, '#f4cf8e').setOrigin(0.5).setDepth(62).setAlpha(0);
     this.tweens.add({ targets: t, alpha: 1, scale: 1, duration: 240, ease: 'Back.easeOut' });
     this.tweens.add({ targets: sub, alpha: 1, duration: 240, delay: 120 });
-    this.tweens.add({ targets: [t, sub], alpha: 0, delay: 1000, duration: 400, onComplete: () => { t.destroy(); sub.destroy(); } });
+    const ui = this.bannerUi = [t, sub];
+    this.tweens.add({ targets: ui, alpha: 0, delay: 1000, duration: 400, onComplete: () => { t.destroy(); sub.destroy(); if (this.bannerUi === ui) this.bannerUi = null; } });
     if (SESSION.touch) this.setTouch(true);
   }
 
   buildTitle() {
     const D = 200, g = this.add.graphics().setDepth(D);
-    const panel = (x, y, w, h) => { g.fillStyle(0x000000, 0.35); g.fillRoundedRect(x + 8, y + 10, w, h, 18); g.fillStyle(0x2a120e, 0.94); g.fillRoundedRect(x, y, w, h, 18); g.lineStyle(2, 0xd99a4e, 0.85); g.strokeRoundedRect(x, y, w, h, 18); };
     g.fillStyle(0x12070a, 0.5); g.fillRect(0, 0, W, H);
-    panel(172, 226, 680, 180);
-    panel(172, 520, 680, 140);
-    const title = this.txt(512, 122, 'SUNDIAL', 100, '#ffd27a', { strokeThickness: 11 }).setOrigin(0.5).setDepth(D + 1);
+    g.fillStyle(0x000000, 0.35); g.fillRoundedRect(190, 466, 660, 150, 18);
+    g.fillStyle(0x2a120e, 0.94); g.fillRoundedRect(182, 456, 660, 150, 18);
+    g.lineStyle(2, 0xd99a4e, 0.85); g.strokeRoundedRect(182, 456, 660, 150, 18);
+    const title = this.txt(512, 150, 'SUNDIAL', 116, '#ffd27a', { strokeThickness: 12 }).setOrigin(0.5).setDepth(D + 1);
     try { const gr = title.context.createLinearGradient(0, 0, 0, title.height); gr.addColorStop(0, '#fff6d6'); gr.addColorStop(0.5, '#ffc94d'); gr.addColorStop(1, '#d9672a'); title.setFill(gr); } catch (e) { /* plain colour */ }
     title.setShadow(0, 8, '#000000', 16, true, true);
-    this.txt(512, 200, 'One arena. No weapons. Dodge the sun’s traps for as long as you can.', 22, '#f4e2c0').setOrigin(0.5).setDepth(D + 1);
-
-    // menu: difficulty (how many lives) and the hour to start from
-    this.menuG = this.add.graphics().setDepth(D + 1);
-    const lab = (y, str) => this.txt(340, y, str, 16, '#e0a860', { strokeThickness: 3 }).setOrigin(1, 0.5).setDepth(D + 2);
-    this.rowLab = [lab(276, 'DIFFICULTY'), lab(356, 'START AT HOUR')];
-    this.modeBtn = MODES.map((m, i) => {
-      const x = 434 + i * 162, y = 276;
-      if (!PREVIEW) this.button(x, y, 150, 60, () => { this.setFocus(0, true); this.setMode(i); });
-      return { x, y, name: this.txt(x, y - 10, m.name, 22, '#fff1cf', { strokeThickness: 3 }).setOrigin(0.5).setDepth(D + 2), sub: this.txt(x, y + 15, lifeWord(m.lives), 15, '#f4cf8e', { strokeThickness: 3 }).setOrigin(0.5).setDepth(D + 2) };
-    });
-    this.hourVal = this.txt(440, 356, 'I', 34, '#ffd27a', { strokeThickness: 5 }).setOrigin(0.5).setDepth(D + 2);
-    if (!PREVIEW) {
-      this.button(386, 356, 48, 48, () => { this.setFocus(1, true); this.setStart(SETTINGS.start - 1); });
-      this.button(494, 356, 48, 48, () => { this.setFocus(1, true); this.setStart(SETTINGS.start + 1); });
-    }
-    this.hourNote = this.txt(536, 344, '', 17, '#f4e2c0', { strokeThickness: 3 }).setOrigin(0, 0.5).setDepth(D + 2);
-    this.bestNote = this.txt(536, 369, '', 17, '#e0a860', { strokeThickness: 3 }).setOrigin(0, 0.5).setDepth(D + 2);
-    this.refreshMenu();
-
-    // start button
-    const sb = this.add.graphics({ x: 512, y: 448 }).setDepth(D + 1);
-    this.drawBtn(sb, 0, 0, 260, 58, true);
-    const st = this.txt(512, 448, 'START', 32, '#2a120e', { stroke: '#ffe2a0', strokeThickness: 2 }).setOrigin(0.5).setDepth(D + 2);
+    this.txt(512, 244, 'One arena. No weapons. Dodge the sun’s traps for as long as you can.', 24, '#f4e2c0').setOrigin(0.5).setDepth(D + 1);
+    for (let i = 0; i < LIVES; i++) this.add.image(512 + (i - (LIVES - 1) / 2) * 24, 292, 'i_life').setScale(0.62).setDepth(D + 1);
+    this.txt(512, 320, lifeWord(LIVES).toUpperCase() + '  ·  NEW TRAPS ARE EXPLAINED FIRST', 15, '#e0a860', { strokeThickness: 3 }).setOrigin(0.5).setDepth(D + 1);
+    const sb = this.add.graphics({ x: 512, y: 382 }).setDepth(D + 1);
+    this.drawBtn(sb, 0, 0, 260, 62, true);
+    const st = this.txt(512, 382, 'START', 34, '#2a120e', { stroke: '#ffe2a0', strokeThickness: 2 }).setOrigin(0.5).setDepth(D + 2);
     this.tweens.add({ targets: [sb, st], scale: 1.05, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    if (!PREVIEW) this.button(512, 448, 260, 58, by => this.startGame(by));
-    this.txt(512, 497, PREVIEW ? 'Survive the sundial' : '↑ ↓ ← →  choose      Enter or Space  start', 16, '#d9b98a', { strokeThickness: 3 }).setOrigin(0.5).setDepth(D + 1);
-
-    // controls
+    this.txt(512, 434, PREVIEW ? 'Survive the sundial' : 'Press any key, click or tap to start', 18, '#d9b98a', { strokeThickness: 3 }).setOrigin(0.5).setDepth(D + 1);
     const cols = [
       [304, 'KEYBOARD', '← → or A D   move\nSpace Z W ↑   jump\nShift X K   dash\n↓   drop · P pause'],
       [512, 'MOUSE', 'point to run\nleft click   jump\nright click   dash\ntoward the pointer'],
       [720, 'TOUCH', 'left and right\nbuttons to run\nJUMP and DASH\nbuttons on the right']
     ];
     for (const [x, h, body] of cols) {
-      this.txt(x, 534, h, 18, '#ffc94d', { strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(D + 1);
-      this.txt(x, 560, body, 15, '#f4e2c0', { strokeThickness: 3, lineSpacing: 3 }).setOrigin(0.5, 0).setDepth(D + 1);
+      this.txt(x, 472, h, 18, '#ffc94d', { strokeThickness: 3 }).setOrigin(0.5, 0).setDepth(D + 1);
+      this.txt(x, 498, body, 15, '#f4e2c0', { strokeThickness: 3, lineSpacing: 3 }).setOrigin(0.5, 0).setDepth(D + 1);
     }
-    this.txt(512, 690, 'Dashing makes you untouchable for a split second — time it right.', 18, '#9ff7ec', { strokeThickness: 3 }).setOrigin(0.5).setDepth(D + 1);
+    this.txt(512, 640, 'Dashing makes you untouchable for a split second — time it right.', 18, '#9ff7ec', { strokeThickness: 3 }).setOrigin(0.5).setDepth(D + 1);
+    if (BEST > 0) this.txt(512, 684, 'Best score  ' + BEST, 20, '#e0a860').setOrigin(0.5).setDepth(D + 1);
   }
 
-  refreshMenu() {
-    const g = this.menuG; if (!g) return;
-    g.clear();
-    const fy = this.focus === 0 ? 276 : 356;
-    g.fillStyle(C.gold, 0.08); g.fillRoundedRect(184, fy - 37, 656, 74, 12);
-    g.fillStyle(C.gold, 0.9); g.fillRoundedRect(186, fy - 22, 4, 44, 2);
-    this.modeBtn.forEach((b, i) => {
-      const sel = i === SETTINGS.mode;
-      g.fillStyle(sel ? 0x5c2c16 : 0x1c0b09, 1); g.fillRoundedRect(b.x - 75, b.y - 30, 150, 60, 12);
-      g.lineStyle(sel ? 3 : 2, sel ? C.gold : 0x7a4a2e, 1); g.strokeRoundedRect(b.x - 75, b.y - 30, 150, 60, 12);
-      b.name.setColor(sel ? '#ffd27a' : '#bfa080'); b.sub.setColor(sel ? '#fff1cf' : '#9c8064');
-    });
-    const s = SETTINGS.start, arrow = (x, d, on) => {
-      g.fillStyle(0x1c0b09, 1); g.fillRoundedRect(x - 22, 334, 44, 44, 10);
-      g.lineStyle(2, on ? 0xd99a4e : 0x5a3a2a, 1); g.strokeRoundedRect(x - 22, 334, 44, 44, 10);
-      g.fillStyle(on ? C.sandL : 0x5a3a2a, 1); g.fillTriangle(x + d * 9, 356, x - d * 7, 345, x - d * 7, 367);
-    };
-    arrow(386, -1, s > 1); arrow(494, 1, s < MAX_START);
-    this.hourVal.setText(roman(s));
-    this.hourNote.setText(s === 1 ? 'from the very beginning' : 'skip ahead to practice hour ' + roman(s));
-    const b = bestNow();
-    this.bestNote.setText(b > 0 ? 'Best with these settings  ' + b : 'No best score with these settings yet');
-    this.rowLab.forEach((t, i) => t.setColor(i === this.focus ? '#ffd27a' : '#e0a860'));
-  }
-
-  // an invisible hit area; onPointer runs its act(by) when it is pressed
-  button(x, y, w, h, act) { const z = this.add.zone(x, y, w, h).setDepth(400).setInteractive({ useHandCursor: true }); z.act = act; return z; }
   drawBtn(g, x, y, w, h, primary) {
     g.fillStyle(0x000000, 0.35); g.fillRoundedRect(x - w / 2 + 4, y - h / 2 + 5, w, h, 14);
     g.fillStyle(primary ? C.gold : 0x1c0b09, 1); g.fillRoundedRect(x - w / 2, y - h / 2, w, h, 14);
     g.lineStyle(2, primary ? 0xfff1cf : 0xd99a4e, 0.9); g.strokeRoundedRect(x - w / 2, y - h / 2, w, h, 14);
-  }
-  toMenu() {
-    if (this.starting) return;
-    this.starting = true;
-    if (SFX) SFX.play('click');
-    this.cameras.main.fadeOut(170, 20, 9, 12);
-    this.time.delayedCall(180, () => this.scene.restart({ mode: 'title' }));
   }
 
   startGame(by) {
@@ -1339,32 +1309,28 @@ class Game extends Phaser.Scene {
     this.icoPause.setVisible(false);
     const D = 200, g = this.add.graphics().setDepth(D).setAlpha(0);
     g.fillStyle(0x12070a, 0.55); g.fillRect(0, 0, W, H);
-    g.fillStyle(0x000000, 0.35); g.fillRoundedRect(240, 160, 560, 456, 18);
-    g.fillStyle(0x2a120e, 0.95); g.fillRoundedRect(232, 150, 560, 456, 18);
-    g.lineStyle(2, 0xd99a4e, 0.85); g.strokeRoundedRect(232, 150, 560, 456, 18);
-    this.drawBtn(g, 420, 516, 196, 56, true); this.drawBtn(g, 620, 516, 172, 56, false);
-    const sc = Math.floor(this.score), hr = this.hour(), m = MODES[SETTINGS.mode];
+    g.fillStyle(0x000000, 0.35); g.fillRoundedRect(240, 186, 560, 420, 18);
+    g.fillStyle(0x2a120e, 0.95); g.fillRoundedRect(232, 176, 560, 420, 18);
+    g.lineStyle(2, 0xd99a4e, 0.85); g.strokeRoundedRect(232, 176, 560, 420, 18);
+    this.drawBtn(g, 512, 514, 240, 56, true);
+    const sc = Math.floor(this.score), hr = this.hour();
     const items = [g,
-      this.txt(512, 196, 'GAME OVER', 54, '#ff8a5c', { strokeThickness: 8 }).setOrigin(0.5),
-      this.txt(512, 248, 'You survived ' + fmt(this.t - this.t0) + ' and reached hour ' + roman(hr), 21, '#f4e2c0').setOrigin(0.5),
-      this.txt(512, 278, m.name + '  ·  ' + lifeWord(m.lives) + '  ·  from hour ' + roman(SETTINGS.start), 17, '#c9a982', { strokeThickness: 3 }).setOrigin(0.5),
-      this.txt(512, 314, 'SCORE', 18, '#e0a860', { strokeThickness: 3 }).setOrigin(0.5),
-      this.txt(512, 356, String(sc), 58, '#fff1cf', { strokeThickness: 7 }).setOrigin(0.5),
-      this.txt(512, 406, this.newBest ? 'New best for these settings!' : 'Best  ' + bestNow(), 22, this.newBest ? '#9ff7ec' : '#e0a860').setOrigin(0.5),
-      this.txt(512, 444, 'Perfect dodges  ' + this.perfects + '     Close calls  ' + this.closes, 19, '#f4e2c0').setOrigin(0.5),
-      this.txt(420, 516, 'TRY AGAIN', 24, '#2a120e', { stroke: '#ffe2a0', strokeThickness: 2 }).setOrigin(0.5),
-      this.txt(620, 516, 'MENU', 24, '#f4cf8e', { strokeThickness: 3 }).setOrigin(0.5)
+      this.txt(512, 224, 'GAME OVER', 58, '#ff8a5c', { strokeThickness: 8 }).setOrigin(0.5),
+      this.txt(512, 280, 'You survived ' + fmt(this.t) + ' and reached hour ' + roman(hr), 21, '#f4e2c0').setOrigin(0.5),
+      this.txt(512, 318, 'SCORE', 18, '#e0a860', { strokeThickness: 3 }).setOrigin(0.5),
+      this.txt(512, 362, String(sc), 60, '#fff1cf', { strokeThickness: 7 }).setOrigin(0.5),
+      this.txt(512, 414, this.newBest ? 'New best score!' : 'Best  ' + BEST, 24, this.newBest ? '#9ff7ec' : '#e0a860').setOrigin(0.5),
+      this.txt(512, 452, 'Perfect dodges  ' + this.perfects + '     Close calls  ' + this.closes, 20, '#f4e2c0').setOrigin(0.5),
+      this.txt(512, 514, 'TRY AGAIN', 26, '#2a120e', { stroke: '#ffe2a0', strokeThickness: 2 }).setOrigin(0.5)
     ];
-    const prompt = this.txt(512, 572, '', 17, '#d9b98a', { strokeThickness: 3 }).setOrigin(0.5);
+    const prompt = this.txt(512, 566, '', 18, '#d9b98a', { strokeThickness: 3 }).setOrigin(0.5);
     items.push(prompt);
     for (const o of items) { o.setDepth(o === g ? D : D + 1); if (o !== g) o.setAlpha(0); }
     this.tweens.add({ targets: items, alpha: 1, duration: 320 });
-    this.hBest.setText(String(bestNow()));
-    this.button(420, 516, 196, 56, by => { if (this.canRestart) this.startGame(by); });
-    this.button(620, 516, 172, 56, () => { if (this.canRestart) this.toMenu(); });
+    this.hBest.setText(String(BEST));
     this.time.delayedCall(700, () => {
       this.canRestart = true;
-      prompt.setText('Any key or tap to try again  ·  Q for the menu');
+      prompt.setText('Press any key or tap to try again');
     });
   }
 }
@@ -1375,12 +1341,7 @@ if (!window.Phaser) {
   if (loading) loading.textContent = 'The game engine could not load. Check your connection and reload the page.';
 } else {
   const start = data => {
-    const keep = (k, v) => { v = int(v, 0); if (v > (BESTS[k] || 0)) BESTS[k] = v; };
-    const saved = store.get('bests', null);
-    if (saved && typeof saved === 'object') for (const k in saved) keep(k, saved[k]);
-    keep('hardcore-1', store.get('best', 0));
-    if (data && data.bests && typeof data.bests === 'object') for (const k in data.bests) keep(k, data.bests[k]);
-    if (data && data.best) keep('hardcore-1', data.best);
+    BEST = Math.max(0, int(store.get('best10', 0), 0), int(data && data.best10, 0)); // rules changed with 10 lives, so a fresh best
     new Phaser.Game({
       type: Phaser.AUTO,
       parent: 'game',
@@ -1393,7 +1354,7 @@ if (!window.Phaser) {
       input: { activePointers: 4 },
       scene: [Boot, Game]
     });
-    if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ bests: BESTS }));
+    if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ best10: BEST }));
   };
   const hot = window.claude && window.claude.hot;
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
