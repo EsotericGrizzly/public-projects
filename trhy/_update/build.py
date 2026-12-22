@@ -591,7 +591,7 @@ def fmt_pct(x):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--cache', help='directory for downloads (reused when present)')
+    ap.add_argument('--cache', help='directory for downloads, reused on the same day (one subfolder per date)')
     ap.add_argument('--no-write', action='store_true')
     ap.add_argument('--today', help='override the build date (YYYY-MM-DD)')
     args = ap.parse_args()
@@ -608,7 +608,8 @@ def main():
     prev_ipos = {i['name']: i for i in prev.get('ipos', [])}
     prev_stocks = {s['tv']: s for s in prev.get('stocks', [])}
 
-    f = Fetcher(args.cache)
+    # downloads are reused only within the same build date, never from an earlier run
+    f = Fetcher(os.path.join(args.cache, today.isoformat()) if args.cache else None)
     log('Downloading market data ...')
     mk, problems = market_data(f, today, log)
 

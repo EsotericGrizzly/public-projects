@@ -17,8 +17,11 @@ Nic jiného v `index.html` při běžné aktualizaci neměň (vzhled a texty „
 
 ## Postup
 
-1. **Aktuální stav.** `python3 -I trhy/_update/build.py --no-write --cache /tmp/trhy-cache`
-   Vypíše dnešní čísla se stávajícími prognózami a varování (např. stárnoucí prognózy).
+1. **Aktuální stav.** Začni vždy z aktuální `main`: `git fetch origin main && git checkout -B main origin/main`
+   (co z dřívějšího běhu nedošlo na `main`, je stejně zastaralé). Pak
+   `python3 -I trhy/_update/build.py --no-write --cache /tmp/trhy-cache` – vypíše dnešní čísla
+   se stávajícími prognózami a varování (např. stárnoucí prognózy). Stažená data se v `--cache`
+   ukládají do podsložky s dnešním datem, takže se nikdy nepoužijí data z minulého běhu.
 2. **Výzkum (web).** Hledej zprávy z posledních ~6 týdnů, přednostně Reuters, Bloomberg,
    CNBC, FT, Kitco, The Block, poznámky bank. U každého aktiva:
    - **S&P 500** – cíle velkých bank na konec příštího roku (Reuters je pravidelně sčítá).
