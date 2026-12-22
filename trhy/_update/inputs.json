@@ -1,166 +1,510 @@
 {
   "updated": "2026-12-22",
-  "method": { "shrink": 0.5, "cap": 0.5, "horizonMonths": 12 },
+  "method": {
+    "shrink": 0.5,
+    "cap": 0.5,
+    "horizonMonths": 12
+  },
   "headline": "Po bouřlivém roce banky čekají spíš mírný růst. Akcie i zlato se nejspíš zvednou o jednotky až nízké desítky procent, dluhopisy vydělají hlavně kupón a bitcoin má po pádu o polovinu obrovský rozptyl.",
   "techIntro": "AI je dál hlavní motor trhu, letos ale ukázala i druhou stranu: prudké výprodeje. Kde je teď co k vidění:",
   "assets": {
     "spx": {
       "summary": "Banky čekají další růst díky ziskům firem, hlavně z AI. Akcie jsou po podzimním propadu levnější než v průměru posledních let, brzdou jsou ale rostoucí sazby.",
       "drivers": [
-        { "s": "+", "t": "Zisky firem dál rostou, táhne je AI" },
-        { "s": "+", "t": "Akcie jsou levnější než v průměru posledních 5 let" },
-        { "s": "-", "t": "Fed letos dvakrát zvýšil sazby a čekají se další" }
+        {
+          "s": "+",
+          "t": "Zisky firem dál rostou, táhne je AI"
+        },
+        {
+          "s": "+",
+          "t": "Akcie jsou levnější než v průměru posledních 5 let"
+        },
+        {
+          "s": "-",
+          "t": "Fed letos dvakrát zvýšil sazby a čekají se další"
+        }
       ],
       "forecasts": [
-        { "who": "J.P. Morgan", "value": 8200, "horizon": "konec 2027", "date": "2026-12-01", "source": "Reuters / BNN Bloomberg", "url": "https://www.bnnbloomberg.ca/markets/s-p-500/2026/12/01/major-brokerages-see-sp-500-index-extending-gains-in-2027/" },
-        { "who": "UBS Global Wealth Management", "value": 8200, "horizon": "konec 2027", "date": "2026-12-01", "source": "Reuters / BNN Bloomberg", "url": "https://www.bnnbloomberg.ca/markets/s-p-500/2026/12/01/major-brokerages-see-sp-500-index-extending-gains-in-2027/" },
-        { "who": "Wells Fargo", "value": 8200, "horizon": "konec 2027", "date": "2026-12-01", "source": "Reuters / BNN Bloomberg", "url": "https://www.bnnbloomberg.ca/markets/s-p-500/2026/12/01/major-brokerages-see-sp-500-index-extending-gains-in-2027/" },
-        { "who": "Seaport Research", "value": 8400, "horizon": "konec 2027", "date": "2026-12-01", "source": "Reuters / BNN Bloomberg", "url": "https://www.bnnbloomberg.ca/markets/s-p-500/2026/12/01/major-brokerages-see-sp-500-index-extending-gains-in-2027/" },
-        { "who": "Société Générale", "value": 8500, "horizon": "konec 2027", "date": "2026-12-01", "source": "Reuters / BNN Bloomberg", "url": "https://www.bnnbloomberg.ca/markets/s-p-500/2026/12/01/major-brokerages-see-sp-500-index-extending-gains-in-2027/" },
-        { "who": "Goldman Sachs", "value": 8700, "horizon": "konec 2027", "date": "2026-12-01", "source": "Reuters / BNN Bloomberg", "url": "https://www.bnnbloomberg.ca/markets/s-p-500/2026/12/01/major-brokerages-see-sp-500-index-extending-gains-in-2027/" },
-        { "who": "Morgan Stanley", "value": 8700, "horizon": "konec 2027", "date": "2026-12-01", "source": "Reuters / BNN Bloomberg", "url": "https://www.bnnbloomberg.ca/markets/s-p-500/2026/12/01/major-brokerages-see-sp-500-index-extending-gains-in-2027/" },
-        { "who": "Barclays", "value": 8700, "horizon": "konec 2027", "date": "2026-12-01", "source": "Reuters / BNN Bloomberg", "url": "https://www.bnnbloomberg.ca/markets/s-p-500/2026/12/01/major-brokerages-see-sp-500-index-extending-gains-in-2027/" },
-        { "who": "UBS Global Research", "value": 8900, "horizon": "konec 2027", "date": "2026-12-01", "source": "Reuters / BNN Bloomberg", "url": "https://www.bnnbloomberg.ca/markets/s-p-500/2026/12/01/major-brokerages-see-sp-500-index-extending-gains-in-2027/" },
-        { "who": "Deutsche Bank", "value": 9000, "horizon": "konec 2027", "date": "2026-12-01", "source": "Reuters / BNN Bloomberg", "url": "https://www.bnnbloomberg.ca/markets/s-p-500/2026/12/01/major-brokerages-see-sp-500-index-extending-gains-in-2027/" },
-        { "who": "Jefferies", "value": 9000, "horizon": "konec 2027", "date": "2026-12-01", "source": "Reuters / BNN Bloomberg", "url": "https://www.bnnbloomberg.ca/markets/s-p-500/2026/12/01/major-brokerages-see-sp-500-index-extending-gains-in-2027/" }
+        {
+          "who": "J.P. Morgan",
+          "value": 7700,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "BofA Global Research",
+          "value": 7800,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "UBS Global Wealth Management",
+          "value": 8200,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "Wells Fargo",
+          "value": 8200,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "Jefferies",
+          "value": 8200,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "Citigroup",
+          "value": 8300,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "Wells Fargo Investment Institute (střed pásma 8 200–8 400)",
+          "value": 8300,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "Seaport Research",
+          "value": 8400,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "Société Générale",
+          "value": 8500,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "HSBC",
+          "value": 8500,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "Oppenheimer",
+          "value": 8550,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "Goldman Sachs",
+          "value": 8700,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "Morgan Stanley",
+          "value": 8700,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "Barclays",
+          "value": 8700,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "UBS Global Research",
+          "value": 8900,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        },
+        {
+          "who": "Deutsche Bank",
+          "value": 9000,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "Reuters / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"
+        }
       ]
     },
     "tech": {
       "summary": "U technologií čekají analytici nejvyšší růst ze všech sektorů. Po listopadovém výprodeji kvůli obavám ze škrtů investic do AI je ale rozkmit velký.",
       "note": "Prognózy jsou tu velmi optimistické, proto střed drží strop (víc v části Jak to číst).",
       "drivers": [
-        { "s": "+", "t": "Analytici vidí u IT sektoru nejvyšší potenciál ze všech sektorů" },
-        { "s": "+", "t": "Poptávka po AI čipech a cloudu dál roste" },
-        { "s": "-", "t": "Trh se bojí, že velké firmy zbrzdí investice do AI (napoví výsledky koncem ledna)" }
+        {
+          "s": "+",
+          "t": "Analytici vidí u IT sektoru nejvyšší potenciál ze všech sektorů"
+        },
+        {
+          "s": "+",
+          "t": "Poptávka po AI čipech a cloudu dál roste"
+        },
+        {
+          "s": "-",
+          "t": "Trh se bojí, že velké firmy zbrzdí investice do AI (napoví výsledky koncem ledna)"
+        }
       ],
       "forecasts": [
-        { "who": "FactSet – cíle analytiků pro IT sektor (+43,8 %)", "pct": 0.438, "refDate": "2026-12-10", "horizon": "12 měsíců", "date": "2026-12-11", "source": "FactSet Earnings Insight", "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121126.pdf" },
-        { "who": "Standard Chartered – Nasdaq 100 na 32 400 (+17 %)", "pct": 0.17, "refDate": "2026-12-03", "horizon": "12 měsíců", "date": "2026-12-03", "source": "Beinsure", "url": "https://beinsure.com/news/nasdaq-rebounds-as-investors-returned-to-large-cap-ai-technology-stocks/" }
+        {
+          "who": "FactSet – cíle analytiků pro IT sektor (+34,1 %)",
+          "pct": 0.341,
+          "refDate": "2026-12-17",
+          "horizon": "12 měsíců",
+          "date": "2026-12-18",
+          "source": "FactSet Earnings Insight",
+          "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121826.pdf"
+        },
+        {
+          "who": "Standard Chartered – Nasdaq 100 na 32 400 (+17 %)",
+          "pct": 0.17,
+          "refDate": "2026-12-03",
+          "horizon": "12 měsíců",
+          "date": "2026-12-03",
+          "source": "Beinsure",
+          "url": "https://beinsure.com/news/nasdaq-rebounds-as-investors-returned-to-large-cap-ai-technology-stocks/"
+        }
       ]
     },
     "bonds": {
       "summary": "Výnos 10letého dluhopisu USA je kolem 5 % a za rok vzrostl skoro o celý procentní bod. Banky čekají, že zhruba tam zůstane, takže dluhopis by měl vydělat hlavně svůj kupón.",
       "note": "Graf ukazuje výnos (úrok). Když výnos klesá, cena dluhopisu roste – a naopak.",
       "drivers": [
-        { "s": "+", "t": "Vysoký kupón kolem 5 % ročně" },
-        { "s": "+", "t": "Při zpomalení ekonomiky výnosy klesnou a cena dluhopisů vzroste" },
-        { "s": "-", "t": "Fed kvůli inflaci zvyšuje sazby a velké zadlužení USA drží výnosy nahoře" }
+        {
+          "s": "+",
+          "t": "Vysoký kupón kolem 5 % ročně"
+        },
+        {
+          "s": "+",
+          "t": "Při zpomalení ekonomiky výnosy klesnou a cena dluhopisů vzroste"
+        },
+        {
+          "s": "-",
+          "t": "Fed kvůli inflaci zvyšuje sazby a velké zadlužení USA drží výnosy nahoře"
+        }
       ],
       "forecasts": [
-        { "who": "Goldman Sachs", "value": 4.6, "horizon": "konec 2027", "date": "2026-12-09", "source": "investingLive", "url": "https://investinglive.com/central-banks/goldman-sachs-sees-a-shallow-fed-hiking-cycle-and-10-year-treasuries-easing-to-4-6-by-end-2027" },
-        { "who": "JPMorgan (blíž k 5 %)", "value": 5.0, "horizon": "konec 2027", "date": "2026-12-03", "source": "Briefs / Bloomberg", "url": "https://www.briefs.co/news/wall-street-banks-see-10-year-treasury-yields-easing-by-end/" },
-        { "who": "Morgan Stanley (blíž k 5 %)", "value": 5.0, "horizon": "konec 2027", "date": "2026-12-03", "source": "Briefs / Bloomberg", "url": "https://www.briefs.co/news/wall-street-banks-see-10-year-treasury-yields-easing-by-end/" }
+        {
+          "who": "Goldman Sachs",
+          "value": 4.6,
+          "horizon": "konec 2027",
+          "date": "2026-12-09",
+          "source": "investingLive",
+          "url": "https://investinglive.com/central-banks/goldman-sachs-sees-a-shallow-fed-hiking-cycle-and-10-year-treasuries-easing-to-4-6-by-end-2027"
+        },
+        {
+          "who": "JPMorgan (blíž k 5 %)",
+          "value": 5.0,
+          "horizon": "konec 2027",
+          "date": "2026-12-03",
+          "source": "Briefs / Bloomberg",
+          "url": "https://www.briefs.co/news/wall-street-banks-see-10-year-treasury-yields-easing-by-end/"
+        },
+        {
+          "who": "Morgan Stanley (blíž k 5 %)",
+          "value": 5.0,
+          "horizon": "konec 2027",
+          "date": "2026-12-03",
+          "source": "Briefs / Bloomberg",
+          "url": "https://www.briefs.co/news/wall-street-banks-see-10-year-treasury-yields-easing-by-end/"
+        }
       ]
     },
     "gold": {
       "summary": "Zlato spadlo z lednového rekordu zhruba o třetinu kvůli vysokým sazbám a silnému dolaru. Banky čekají postupné zotavení, hlavně díky nákupům centrálních bank.",
       "drivers": [
-        { "s": "+", "t": "Centrální banky dál nakupují zlato" },
-        { "s": "+", "t": "Snížení sazeb později v roce 2027 by zlatu pomohlo" },
-        { "s": "-", "t": "Vysoké úroky a silný dolar dělají zlato méně lákavým" }
+        {
+          "s": "+",
+          "t": "Centrální banky dál nakupují zlato"
+        },
+        {
+          "s": "+",
+          "t": "Snížení sazeb později v roce 2027 by zlatu pomohlo"
+        },
+        {
+          "s": "-",
+          "t": "Vysoké úroky a silný dolar dělají zlato méně lákavým"
+        }
       ],
       "forecasts": [
-        { "who": "Goldman Sachs", "value": 4650, "horizon": "konec 2027", "date": "2026-11-24", "source": "investingLive", "url": "https://investinglive.com/commodities/gold-s-road-back-to-5-000-four-big-banks-bet-on-recovery-but-the-fed-sets-the-pace/" },
-        { "who": "UBS", "value": 5000, "horizon": "konec 2027", "date": "2026-11-24", "source": "investingLive", "url": "https://investinglive.com/commodities/gold-s-road-back-to-5-000-four-big-banks-bet-on-recovery-but-the-fed-sets-the-pace/" },
-        { "who": "Société Générale", "value": 5000, "horizon": "konec 2027", "date": "2026-11-24", "source": "investingLive", "url": "https://investinglive.com/commodities/gold-s-road-back-to-5-000-four-big-banks-bet-on-recovery-but-the-fed-sets-the-pace/" },
-        { "who": "Bank of America (průměr 2027)", "value": 4438, "horizon": "průměr 2027", "date": "2026-12-03", "source": "Kitco", "url": "https://www.kitco.com/news/article/2026-12-03/gold-faces-challenging-road-back-5000-bofas-michael-widmer" },
-        { "who": "Citi", "value": 4200, "horizon": "6–12 měsíců", "date": "2026-12-03", "source": "Skillings (cituje Citi)", "url": "https://skillings.net/gold-price-forecast-stabilization-as-iran-reopens-strait-of-hormuz/" }
+        {
+          "who": "Goldman Sachs",
+          "value": 4650,
+          "horizon": "konec 2027",
+          "date": "2026-11-24",
+          "source": "investingLive",
+          "url": "https://investinglive.com/commodities/gold-s-road-back-to-5-000-four-big-banks-bet-on-recovery-but-the-fed-sets-the-pace/"
+        },
+        {
+          "who": "UBS",
+          "value": 5000,
+          "horizon": "konec 2027",
+          "date": "2026-11-24",
+          "source": "investingLive",
+          "url": "https://investinglive.com/commodities/gold-s-road-back-to-5-000-four-big-banks-bet-on-recovery-but-the-fed-sets-the-pace/"
+        },
+        {
+          "who": "Société Générale",
+          "value": 5000,
+          "horizon": "konec 2027",
+          "date": "2026-11-24",
+          "source": "investingLive",
+          "url": "https://investinglive.com/commodities/gold-s-road-back-to-5-000-four-big-banks-bet-on-recovery-but-the-fed-sets-the-pace/"
+        },
+        {
+          "who": "Bank of America (průměr 2027)",
+          "value": 4438,
+          "horizon": "průměr 2027",
+          "date": "2026-12-03",
+          "source": "Kitco",
+          "url": "https://www.kitco.com/news/article/2026-12-03/gold-faces-challenging-road-back-5000-bofas-michael-widmer"
+        },
+        {
+          "who": "Citi",
+          "value": 4200,
+          "horizon": "6–12 měsíců",
+          "date": "2026-12-03",
+          "source": "Skillings (cituje Citi)",
+          "url": "https://skillings.net/gold-price-forecast-stabilization-as-iran-reopens-strait-of-hormuz/"
+        }
       ]
     },
     "btc": {
       "summary": "Bitcoin letos spadl zhruba o polovinu – kvůli zvyšování sazeb, odlivu peněz z ETF a obavám z kvantových počítačů. Banky snížily cíle, většina ale čeká odraz.",
       "note": "Za rok se může klidně zdvojnásobit i znovu spadnout o polovinu.",
       "drivers": [
-        { "s": "+", "t": "Po propadu je cena hluboko pod cíli bank" },
-        { "s": "-", "t": "Fed zvyšuje sazby a z bitcoinových ETF odtékají peníze" },
-        { "s": "-", "t": "Obavy, že kvantové počítače a AI ohrozí šifrování" }
+        {
+          "s": "+",
+          "t": "Po propadu je cena hluboko pod cíli bank"
+        },
+        {
+          "s": "-",
+          "t": "Fed zvyšuje sazby a z bitcoinových ETF odtékají peníze"
+        },
+        {
+          "s": "-",
+          "t": "Obavy, že kvantové počítače a AI ohrozí šifrování"
+        }
       ],
       "forecasts": [
-        { "who": "Standard Chartered", "value": 100000, "horizon": "konec 2027", "date": "2026-12-04", "source": "The Block", "url": "https://theblock.co/news/markets/2026-12-04-standard-chartered-bitcoin-price-targets-revised-ai-quantum-risks-450663" },
-        { "who": "CoinShares (střed pásma 60–90 tis.)", "value": 75000, "horizon": "rok 2027", "date": "2026-12-02", "source": "The Block", "url": "https://theblock.co/news/markets/2026-12-02-bitcoin-could-trade-between-60000-and-90000-in-2027-coinshares-says-as-analysts-flag-recovery-hurdles-449016" },
-        { "who": "Citi", "value": 72597, "horizon": "12 měsíců", "date": "2026-12-17", "source": "Reuters / Zawya", "url": "https://www.zawya.com/en/special-coverage/crypto-etfs-could-struggle-for-inflows-in-2027-as-encryption-risks-loom-citi-says-3043975" }
+        {
+          "who": "TD Cowen",
+          "value": 104000,
+          "horizon": "konec 2027",
+          "date": "2026-12-15",
+          "source": "The Independent / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/crypto/articles/bitcoin-forecast-2027-crypto-analysts-202846066.html"
+        },
+        {
+          "who": "Standard Chartered",
+          "value": 100000,
+          "horizon": "konec 2027",
+          "date": "2026-12-04",
+          "source": "The Block",
+          "url": "https://theblock.co/news/markets/2026-12-04-standard-chartered-bitcoin-price-targets-revised-ai-quantum-risks-450663"
+        },
+        {
+          "who": "CoinShares (střed pásma 60–90 tis.)",
+          "value": 75000,
+          "horizon": "rok 2027",
+          "date": "2026-12-02",
+          "source": "The Block",
+          "url": "https://theblock.co/news/markets/2026-12-02-bitcoin-could-trade-between-60000-and-90000-in-2027-coinshares-says-as-analysts-flag-recovery-hurdles-449016"
+        },
+        {
+          "who": "Citi",
+          "value": 72597,
+          "horizon": "12 měsíců",
+          "date": "2026-12-17",
+          "source": "Reuters / Zawya",
+          "url": "https://www.zawya.com/en/special-coverage/crypto-etfs-could-struggle-for-inflows-in-2027-as-encryption-risks-loom-citi-says-3043975"
+        }
       ]
     }
   },
   "themes": [
     {
-      "id": "xsd", "ticker": "XSD", "name": "Čipy", "sub": "polovodiče · ETF XSD",
+      "id": "xsd",
+      "ticker": "XSD",
+      "name": "Čipy",
+      "sub": "polovodiče · ETF XSD",
       "tag": "Příležitost s rizikem",
       "note": "Po listopadovém výprodeji hluboko pod vrcholem. Firmy dál rostou, trh se ale bojí škrtů investic do AI – napoví výsledky velkých firem koncem ledna.",
       "sources": [
-        { "label": "The Star: AI stocks slide on fears over infrastructure buildout costs", "url": "https://www.thestar.com.my/tech/tech-news/2026/11/25/ai-stocks-slide-on-fears-over-infrastructure-buildout-costs" },
-        { "label": "Trefis: Is the AI trade officially in trouble?", "url": "https://www.trefis.com/articles/623117/is-the-ai-trade-officially-in-trouble/2026-11-06" }
+        {
+          "label": "The Star: AI stocks slide on fears over infrastructure buildout costs",
+          "url": "https://www.thestar.com.my/tech/tech-news/2026/11/25/ai-stocks-slide-on-fears-over-infrastructure-buildout-costs"
+        },
+        {
+          "label": "Trefis: Is the AI trade officially in trouble?",
+          "url": "https://www.trefis.com/articles/623117/is-the-ai-trade-officially-in-trouble/2026-11-06"
+        }
       ]
     },
     {
-      "id": "xsw", "ticker": "XSW", "name": "Software", "sub": "software a služby · ETF XSW",
+      "id": "xsw",
+      "ticker": "XSW",
+      "name": "Software",
+      "sub": "software a služby · ETF XSW",
       "tag": "Pod tlakem AI",
       "note": "AI ohrožuje model předplatného za uživatele a sektor zaostává. Vybírat firmy, které AI dokážou samy zpeněžit.",
       "sources": [
-        { "label": "Bain: Why SaaS stocks have dropped", "url": "https://bain.com/insights/why-saas-stocks-have-dropped-and-what-it-signals-for-softwares-next-chapter" },
-        { "label": "Bloomberg: Traders dump software stocks as AI fears erupt", "url": "https://www.bloomberg.com/news/articles/2026-02-03/-get-me-out-traders-dump-software-stocks-as-ai-fears-take-hold" }
+        {
+          "label": "Bain: Why SaaS stocks have dropped",
+          "url": "https://bain.com/insights/why-saas-stocks-have-dropped-and-what-it-signals-for-softwares-next-chapter"
+        },
+        {
+          "label": "Bloomberg: Traders dump software stocks as AI fears erupt",
+          "url": "https://www.bloomberg.com/news/articles/2026-02-03/-get-me-out-traders-dump-software-stocks-as-ai-fears-take-hold"
+        }
       ]
     },
     {
-      "id": "xlc", "ticker": "XLC", "name": "Platformy", "sub": "Google, Meta, Netflix… · ETF XLC",
+      "id": "xlc",
+      "ticker": "XLC",
+      "name": "Platformy",
+      "sub": "Google, Meta, Netflix… · ETF XLC",
       "tag": "Analytici optimističtí",
-      "note": "Analytici tu čekají druhý nejvyšší růst ze všech sektorů (FactSet +33 %), akcie ale za poslední rok spíš stály.",
+      "note": "Analytici tu čekají druhý nejvyšší růst ze všech sektorů (FactSet +29 %), akcie ale za poslední rok spíš stály.",
       "sources": [
-        { "label": "FactSet Earnings Insight (11. 12. 2026)", "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121126.pdf" }
+        {
+          "label": "FactSet Earnings Insight (18. 12. 2026)",
+          "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121826.pdf"
+        }
       ]
     },
     {
-      "id": "xlu", "ticker": "XLU", "name": "Energie pro AI", "sub": "elektrárny a sítě · ETF XLU",
+      "id": "xlu",
+      "ticker": "XLU",
+      "name": "Energie pro AI",
+      "sub": "elektrárny a sítě · ETF XLU",
       "tag": "Klidnější sázka na AI",
       "note": "Datacentra spotřebují stále víc elektřiny a energetické firmy zvyšují investice. Brzdou jsou vysoké sazby.",
       "sources": [
-        { "label": "Morningstar: Utilities market trends", "url": "https://www.morningstar.com/business/insights/blog/utilities-market-trends" }
+        {
+          "label": "Morningstar: Utilities market trends",
+          "url": "https://www.morningstar.com/business/insights/blog/utilities-market-trends"
+        }
       ]
     }
   ],
   "stocks": [
     {
-      "tv": "NASDAQ:NVDA", "name": "Nvidia", "sub": "největší výrobce AI čipů",
+      "tv": "NASDAQ:NVDA",
+      "name": "Nvidia",
+      "sub": "největší výrobce AI čipů",
       "note": "Měřítko celé AI vlny: když velké firmy přidávají investice do AI, roste; když se trh bojí škrtů, padá.",
       "sources": [
-        { "label": "Stock Analysis: Nvidia falls as the chip selloff spreads", "url": "https://stockanalysis.com/news/nvidia-gives-back-half-huang-rally/" }
+        {
+          "label": "Stock Analysis: Nvidia falls as the chip selloff spreads",
+          "url": "https://stockanalysis.com/news/nvidia-gives-back-half-huang-rally/"
+        }
       ]
     }
   ],
   "ipos": [
     {
-      "name": "Anthropic", "tv": "NASDAQ:ANT", "ticker": "ANT", "status": "listed", "date": "2026-11-19",
-      "ipoPrice": 83, "raised": "≈ 81 mld. USD",
+      "name": "Anthropic",
+      "tv": "NASDAQ:ANT",
+      "ticker": "ANT",
+      "status": "listed",
+      "date": "2026-11-19",
+      "ipoPrice": 83,
+      "raised": "≈ 81 mld. USD",
       "note": "Tvůrce AI asistenta Claude. Listopadové IPO překonalo rekord SpaceX.",
-      "source": "The Korea Herald", "url": "https://www.koreaherald.com/article/10944733"
+      "source": "The Korea Herald",
+      "url": "https://www.koreaherald.com/article/10944733"
     },
     {
-      "name": "SpaceX", "tv": "NASDAQ:SPCX", "ticker": "SPCX", "status": "listed", "date": "2026-06-12",
-      "ipoPrice": 135, "raised": "≈ 75 mld. USD",
+      "name": "SpaceX",
+      "tv": "NASDAQ:SPCX",
+      "ticker": "SPCX",
+      "status": "listed",
+      "date": "2026-06-12",
+      "ipoPrice": 135,
+      "raised": "≈ 75 mld. USD",
       "note": "Rakety a satelitní internet Starlink. Po červnovém IPO akcie prudce kolísá.",
-      "source": "NPR", "url": "https://www.npr.org/2026/06/12/nx-s1-5855004/stock-ai-spacex-ipo-elon-musk"
+      "source": "NPR",
+      "url": "https://www.npr.org/2026/06/12/nx-s1-5855004/stock-ai-spacex-ipo-elon-musk"
     },
     {
-      "name": "OpenAI", "status": "filed", "when": "nejdřív 2027",
-      "note": "Tvůrce ChatGPT podal v červnu důvěrnou žádost o IPO; na burzu by mohl jít v roce 2027.",
-      "source": "TechCrunch", "url": "https://techcrunch.com/2026/06/08/following-anthropic-openai-files-confidentially-for-ipo/"
+      "name": "OpenAI",
+      "status": "filed",
+      "when": "možná jaro 2027",
+      "note": "Tvůrce ChatGPT podal v červnu důvěrnou žádost o IPO. Podle The Information by ji mohl zveřejnit koncem února a na burzu jít na jaře 2027.",
+      "source": "PYMNTS (cituje The Information)",
+      "url": "https://www.pymnts.com/news/investment-tracker/ipo/2026/openai-weighs-february-filing-launch-spring-ipo/"
     },
     {
-      "name": "Databricks", "status": "expected", "when": "možná 2027",
+      "name": "Databricks",
+      "status": "expected",
+      "when": "možná 2027",
       "note": "Datová a AI platforma pro firmy. Šéf označil rok 2026 za špatný na IPO, mluví se o roce 2027.",
-      "source": "The Next Web", "url": "https://thenextweb.com/news/databricks-ceo-calls-2026-a-terrible-year-to-go-public-as-spacex-anthropic-and-openai-prepare-to-absorb-200-billion-in-ipo-capital"
+      "source": "The Next Web",
+      "url": "https://thenextweb.com/news/databricks-ceo-calls-2026-a-terrible-year-to-go-public-as-spacex-anthropic-and-openai-prepare-to-absorb-200-billion-in-ipo-capital"
     }
   ],
   "extraSources": [
-    { "label": "Jak přesné jsou cíle analytiků: FactSet Earnings Insight (11. 12. 2026)", "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121126.pdf" }
+    {
+      "label": "Jak přesné jsou cíle analytiků: FactSet Earnings Insight (18. 12. 2026)",
+      "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121826.pdf"
+    }
   ],
   "dataSources": [
-    { "label": "Cboe – S&P 500 a indexy volatility VIX1Y, VXN, GVZ", "url": "https://www.cboe.com/us/indices/" },
-    { "label": "U.S. Treasury – denní výnosy státních dluhopisů", "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates" },
-    { "label": "Kraken – ceny bitcoinu a tokenu PAXG (zlato)", "url": "https://www.kraken.com/" },
-    { "label": "gold-api.com – spotová cena zlata", "url": "https://gold-api.com/" },
-    { "label": "Deribit – index volatility bitcoinu DVOL", "url": "https://www.deribit.com/statistics/BTC/volatility-index" },
-    { "label": "State Street SPDR – historie ETF XLK, XSD, XSW, XLC, XLU", "url": "https://www.ssga.com/us/en/intermediary/etfs" },
-    { "label": "TradingView – kurzy akcií Nvidia, Anthropic, SpaceX", "url": "https://www.tradingview.com/" }
+    {
+      "label": "Cboe – S&P 500 a indexy volatility VIX1Y, VXN, GVZ",
+      "url": "https://www.cboe.com/us/indices/"
+    },
+    {
+      "label": "U.S. Treasury – denní výnosy státních dluhopisů",
+      "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates"
+    },
+    {
+      "label": "Kraken – ceny bitcoinu a tokenu PAXG (zlato)",
+      "url": "https://www.kraken.com/"
+    },
+    {
+      "label": "gold-api.com – spotová cena zlata",
+      "url": "https://gold-api.com/"
+    },
+    {
+      "label": "Deribit – index volatility bitcoinu DVOL",
+      "url": "https://www.deribit.com/statistics/BTC/volatility-index"
+    },
+    {
+      "label": "State Street SPDR – historie ETF XLK, XSD, XSW, XLC, XLU",
+      "url": "https://www.ssga.com/us/en/intermediary/etfs"
+    },
+    {
+      "label": "TradingView – kurzy akcií Nvidia, Anthropic, SpaceX",
+      "url": "https://www.tradingview.com/"
+    }
   ]
 }
