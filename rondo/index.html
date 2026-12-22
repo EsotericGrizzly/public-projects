@@ -1898,7 +1898,7 @@ class UI {
       this.pads = [-1, 1].map(k => { const p = w.project([k * LANE_X, -R * Math.cos(PAD), -R * Math.sin(PAD)]); return [p[0] * W, p[1] * H]; }); document.querySelectorAll('.key').forEach((k, i) => set('key' + i, k, `transform:translate(${this.pads[i][0].toFixed(0)}px,${(this.pads[i][1] + 92).toFixed(0)}px)`)); this.progress(g.t || 0);
     }
   }
-  fail(text) { document.body.innerHTML = '<p style="position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:21px;background:#5ccbe0">' + text + '</p>'; }
+  fail(text) { document.body.innerHTML = '<p style="position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:30px;font-size:21px;background:#5ccbe0"><span style="max-width:28em">' + text + '</span></p>'; }
 }
 
 // ───────────────────────────── Sync check ─────────────────────────────
@@ -1933,7 +1933,10 @@ const PREVIEW = /[?&]preview\b/.test(location.search);
 
 (function main() {
   const canvas = $('#world'), ui = new UI(); let world;
-  try { world = new World(canvas); } catch (e) { console.error(e); ui.fail('Rondo needs WebGL 2. Please open it in an up-to-date Safari, Chrome, Edge or Firefox.'); return; }
+  try { world = new World(canvas); } catch (e) {
+    console.error(e); if (PREVIEW) { document.body.innerHTML = '<img src="cover.jpg" alt="" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover">'; return; }
+    ui.fail('Rondo draws with WebGL 2, which is missing or switched off in this browser. Try turning on graphics acceleration in its settings, or open the page in an up-to-date Safari, Chrome, Edge or Firefox.'); return;
+  }
   const game = new Game(world, ui); let slow = 0, frames = 0, gave = 0, before = 0;
   const fit = () => { const w = ui.W = canvas.clientWidth || innerWidth, h = ui.H = canvas.clientHeight || innerHeight; world.resize(w, h, Math.min(PREVIEW ? 1 : 2, devicePixelRatio || 1, Math.sqrt(3.2e6 / (w * h)))); game.asp = w / h; ui.cache = {}; ui.layout(); };
   addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); fit();
