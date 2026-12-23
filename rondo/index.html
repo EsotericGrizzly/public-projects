@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Rondo</title>
-<meta name="description" content="A rhythm game in a blacked-out city on black water. Hit the beat and a piece of the city rises. Everything you raise keeps playing, until the city is the song.">
+<meta name="description" content="A six-key rhythm game in a blacked-out city on black water. Hit the beat and a piece of the city rises. Everything you raise keeps playing, until the city is the song.">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -142,7 +142,6 @@ dt{font-size:15px;line-height:1.2;color:var(--dim)}
   <button id="pause" type="button" aria-label="Pause"><i></i><i></i></button>
   <div id="act" aria-live="polite"><b></b><span></span></div>
   <p id="hint"></p>
-  <div class="key" aria-hidden="true">F</div><div class="key" aria-hidden="true">J</div>
 </div>
 <div id="says" aria-hidden="true"></div>
 <div id="number" aria-hidden="true"></div>
@@ -150,7 +149,7 @@ dt{font-size:15px;line-height:1.2;color:var(--dim)}
 <main id="title" class="screen">
   <h1 class="sr">Rondo</h1>
   <div class="panel">
-    <p class="lede">Hit the beat and the city rises. Everything you raise keeps playing.</p>
+    <p class="lede">Hit the beat and the city rises. Everything you raise keeps playing.<span id="how"></span></p>
     <div class="levels" role="radiogroup" aria-label="Level"></div>
     <p class="about" id="about"></p>
     <button id="play" class="block" type="button">Play</button>
@@ -199,7 +198,7 @@ dt{font-size:15px;line-height:1.2;color:var(--dim)}
     helpers and instruments (also run in background workers) | the song, the notes you play and the acts |
     sound bank, mixer and conductor | WebGL plumbing | light and shaders | the city | the game | screens |
     sync check | start-up
-  Good places to start changing things: THEME (the tune), CHARTS (what you tap), ACTS (order and mix),
+  Good places to start changing things: THEME (the tune), CHARTS (what you play; the digits are the six keys), ACTS (order and mix),
   LOOKS (the light of each act), LEVELS (how strict the timing is), World.raise (what each sound builds).
   The camera never moves, on purpose: a turning view made people feel sick. Keep it that way.
 -->
@@ -566,67 +565,69 @@ const PARTS = {
 };
 
 // ───────────────────────────── What you play ─────────────────────────────
-// Two lanes, left and right. x = tap, h--- = hold, both lanes at once = press both sides.
+// Six keys. The first line of each part is the left hand (keys 1 2 3), the second the right (4 5 6).
+// A digit is a tap on that key, 3---- a hold, and digits above each other are pressed together.
+// Low sounds sit on the left and high ones on the right, so a tune always lies under the same fingers.
 // Every hit also switches on the sounds that follow it, up to your next note, so the music is
 // complete on every level even though the easier levels ask for fewer taps.
-const rep = (s, n = 4) => Array(n).fill(s).join(' ');
+const KEYS = 6, handOf = lane => lane < KEYS / 2 ? 0 : 1;
 const CHARTS = {
   calm: {
-    kick:   [rep('x...............'), rep('........x.......')],
-    ticks:   [rep('x...............'), rep('........x.......')],
-    claps:  [rep('....x...........'), rep('............x...')],
-    shaker: [rep('x...............'), rep('........x.......')],
-    bass:  ['h----------..... ................ h----------..... ................', '................ h----------..... ................ h----------.....'],
-    pings:  [rep('....x...........'), rep('............x...')],
-    theme:  ['x...........x... ........x....... x...........x... ........x.......', '........x....... h-----......x... ........x....... h-----......x...'],
-    arps:   [rep('x...............'), rep('....x...........')],
-    chords:  [rep('x.......x.......'), rep('x.......x.......')],
-    harmony:  ['........x....... h-----......x... ........x....... h-----......x...', 'x...........x... ........x....... x...........x... ........x.......'],
-    night1: ['h------......... h----------..... ........h------. ................', '........h------. ................ h------......... h------------...'],
-    night2: ['h------......... ........h------. ................ h------.........', '........h------. h------......... h------------... ........h------.'],
-    rise:   ['x............... x.......x....... x.......x....... x.......x.......', '........x....... ....x.......x... ....x.......x... ....x...........'],
-    lead1: ['x...........x... ........x....... x...........x... ........x.......', 'x.......x....... h-----......x... x.......x....... h-----......x...'],
-    lead2: ['x.......x....... h-----......x... x.......x....... h-----......x...', 'x...........x... ........x....... x...........x... ........x.......'],
-    lead3: ['x...........x... ........x....... x...........x... x.......h------.', 'x.......x....... h-----......x... x.......x....... ........h------.'],
-    final:  ['x............... ................ ................ ................', 'x............... ................ ................ ................']
+    kick:    ['3............... 2............... 1............... 3...............', '........4....... ........5....... ........6....... ........4.......'],
+    ticks:   ['2............... 3............... 1............... 2...............', '........5....... ........4....... ........6....... ........5.......'],
+    claps:   ['....2........... ....3........... ....1........... ....2...........', '............5... ............4... ............6... ............5...'],
+    shaker:  ['1............... 2............... 3............... 2...............', '........4....... ........5....... ........6....... ........5.......'],
+    bass:    ['3----------..... ................ 1----------..... ................', '................ 5----------..... ................ 4----------.....'],
+    pings:   ['....2........... ....3........... ....1........... ....2...........', '............5... ............6... ............4... ............5...'],
+    theme:   ['................ ............1... ........2....... 3----...1...3...', '5.......6...5... 4----...4....... 6...........4... ................'],
+    arps:    ['2............... 3............... 1............... 2...............', '....5........... ....6........... ....4........... ....5...........'],
+    chords:  ['3.......3....... 2.......2....... 1.......1....... 2.......2.......', '6.......6....... 5.......5....... 4.......4....... 5.......5.......'],
+    harmony: ['................ ............2... ........2....... 3----...1...3...', '5.......6...5... 6----...4....... 6...........4... ................'],
+    night1:  ['1------......... 2----------..... ................ 3------------...', '........5------. ................ 4-----..6------. ................'],
+    night2:  ['1-----..3------. ........3------. ................ ................', '................ 4------......... 6------------... 4-----..5------.'],
+    rise:    ['1............... 1.......2....... 2.......3....... 2.......3.......', '........4....... ....4.......5... ....5.......6... ....5...........'],
+    lead1:   ['2............... ............1... 3.......2....... 3----...1...3...', '5.......6...5... 4----...4....... 6...........4... ................'],
+    lead2:   ['2............... ............2... 3.......2....... 3----...1...3...', '5.......6...5... 6----...4....... 6...........4... ................'],
+    lead3:   ['1............... ................ 3.......1...3... 3.......3------.', '4.......4...6... 5----...5...6... 6............... ........6------.'],
+    final:   ['2............... ................ ................ ................', '5............... ................ ................ ................']
   },
   groove: {
-    kick:   [rep('x.......x.......'), rep('....x.......x...')],
-    ticks:   ['......x......... ......x......... ......x......... ......x.....x...', '..............x. ..............x. ..............x. ...........x..x.'],
-    claps:  [rep('....x.......x...'), rep('......x.......x.')],
-    shaker: ['x.......x....... x...x...x...x... x.......x....... x...x...x...x...', '....x.......x... ..x...x...x...x. ....x.......x... ..x...x...x...x.'],
-    bass:  ['h----........... h----........... ........h----... ........h----...', '........h----... ........h----... h----........... h----...........'],
-    pings:  ['....x.....x...x. ..x...x.....x... ....x.....x...x. ..x...x.....x...', '..x...x.....x... ....x.....x...x. ..x...x.....x... ....x.....x...x.'],
-    theme:  ['...x....x....... h----...x....... ...x....x....... h----...x.....x.', 'x.....x.x...x... ......x.....x... x.....x.x...x... ......x.....x...'],
-    arps:   ['x...x.........x. ..x.......x..... x...x.........x. ..x.......x.....', '..x.......x..... x...x.........x. ..x.......x..... x...x.........x.'],
-    chords:  [rep('x.....x.x.......'), rep('x.......x.....x.')],
-    harmony:  ['x.....x.x...x... ......x.....x... x.....x.x...x... ......x.....x...', '...x....x....... h----...x....... ...x....x....... h----...x.....x.'],
-    night1: ['h------.......x. ............h--. ........h----... h------------...', '........h----... h----------..... h------.......x. h------------...'],
-    night2: ['h--.....h------. ........h--..... h------......... h------.........', '....h--......... h------.....h--. h------.h------. h------.h-----..'],
-    rise:   ['x.......x....... x...x...x...x... x...x...x...x... x...x...x.......', '....x.......x... ..x...x...x...x. ..x...x...x...x. ..x...x...x.....'],
-    lead1: ['x..x....x....... h----...x....... x..x....x....... h----...x.....x.', 'x.....x.x...x... ......x.....x... x.....x.x...x... ......x.....x...'],
-    lead2: ['x.....x.x...x... ......x.x...x... x.....x.x...x... ......x.x...x...', 'x..x....x....... h----...x....... x..x....x....... h----...x.....x.'],
-    lead3: ['x..x....x...x... ......x.....x... x..x....x....... x.....x.h-----..', 'x.....x.x...x... h----...x...x... x.....x.x...x... x..x....h-----..'],
-    final:  ['x............... ................ ................ ................', 'x............... ................ ................ ................']
+    kick:    ['3.......3....... 2.......2....... 1.......1....... 2.......3.......', '....4.......4... ....5.......5... ....6.......6... ....5.......4...'],
+    ticks:   ['......3......... ......2......... ......1......... ......2.....3...', '..............4. ..............5. ..............6. ...........5..4.'],
+    claps:   ['....2.......3... ....2.......3... ....1.......2... ....3.......2...', '......4.......5. ......4.......6. ......5.......6. ......5.......4.'],
+    shaker:  ['1.......2....... 1...2...3...2... 3.......2....... 3...2...1...2...', '....4.......5... ..4...5...6...5. ....6.......5... ..6...5...4...5.'],
+    bass:    ['3----........... 2----........... ........1----... ........2----...', '........4----... ........5----... 6----........... 5----...........'],
+    pings:   ['..2.3.....3..... ..3.......3..... ..1.2.....2..... ..2.3.....3.....', '......4.....4.5. ....4.5.....5.6. ......4.....4.5. ......4.....5.6.'],
+    theme:   ['......3......... ......3.....1... ........2....... 3----.2.1...3...', '5..4....6...5... 4----...4....... 6..5..4.....4... ..............4.'],
+    arps:    ['2.........3..... 3.........3..... 1.2.......2..... 2.........3.....', '..4.5.........5. ..5.6.........6. ....4.........4. ..4.5.........5.'],
+    chords:  ['3.....2.3....... 2.....1.2....... 1.....2.1....... 2.....3.2.......', '6.......6.....5. 5.......5.....4. 4.......4.....5. 5.......5.....6.'],
+    harmony: ['......3.3....... ............2... ........2....... 3----.2.1...3...', '5..4....6...5... 6----.5.4....... 6..5..4.5...4... ..............4.'],
+    night1:  ['1------......... 2----------.3--. ................ 3------------...', '........5----.4. ................ 4-----..6----.5. 6------------...'],
+    night2:  ['1--.2--.3------. ........3--.2--. 3-----..3------. 2------.........', '................ 4------......... 6------......... 4-----..5-----..'],
+    rise:    ['1.......2....... 1...1...2...2... 2...2...3...3... 1...2...3.......', '....4.......5... ..4...4...5...5. ..5...5...6...6. ..4...5...6.....'],
+    lead1:   ['2.....3.3....... ......3.....1... 3.......2....... 3----.2.1...3...', '5..4....6...5... 4----...4....... 6..5..4.5...4... ..............4.'],
+    lead2:   ['2.....3.3....... ........1...2... 3.......2....... 3----.2.1...3...', '5..4....6...5... 6----.5.4....... 6..5..4.5...4... ........4.....4.'],
+    lead3:   ['1..2..3.2...3... ............3... 3.......1...3... 3.......3-----..', '4.......4...6... 5----.4.5...6... 6..5..4.4....... 5..4..5.6-----..'],
+    final:   ['2............... ................ ................ ................', '5............... ................ ................ ................']
   },
   wild: {
-    kick:   [rep('x.......x.......'), rep('x...x...x...x...')],
-    ticks:   ['......x.......x. ......x.......x. ......x.......x. ......x.....x.x.', '...x.......x.... ...x.......x.... ...x.......x.... ...x.......x.x.x'],
-    claps:  [rep('....x.....x.x...'), rep('..x...x.......x.')],
-    shaker: ['x...x...x...x... x.x.x...x.x.x... x...x...x...x... x.x.x...x.x.x.x.', '..x...x...x...x. .x.x..x..x.x..x. ..x...x...x...x. .x.x..x..x.x.x.x'],
-    bass:  ['h----...h----... ......x.......x. h----...h----... ......x.......x.', '......x.......x. h----...h----... ......x.......x. h----...h----...'],
-    pings:  ['..x.x......x..x. ...x..x...x.x... ..x.x......x..x. ...x..x...x.x...', '...x..x...x.x... ..x.x......x..x. ...x..x...x.x... ..x.x......x..x.'],
-    theme:  ['x..x....x...x... h----...x....... x..x....x...x... h----...x...x.x.', 'x.....x.x....... x.....x.x...x... x.....x.x....... x.....x.x...x...'],
-    arps:   ['x..x...x......x. ..x.x.....x..... x..x...x......x. ..x.x.....x.....', '..x.x.....x..... x..x...x......x. ..x.x.....x..... x..x...x......x.'],
-    chords:  [rep('x..x..x.x.....x.'), rep('x.....x.x..x..x.')],
-    harmony:  ['x.....x.x....... x.....x.x...x... x.....x.x....... x.....x.x...x...', 'x..x....x...x... h----...x....... x..x....x...x... h----...x...x.x.'],
-    night1: ['h------...x...x. ..x...x.....h--. ..x...x.h----... h------------...', '..x...x.h----... h----------..... h------...x...x. h------------...'],
-    night2: ['h--...x.h------. ..x...x.h--...x. h------.h------. h------.h-----..', '..x.h--...x...x. h------...x.h--. h------...x...x. h------.h-----..'],
-    rise:   ['x...x...x...x... x...x...x...x... x...x...x...x... x.x.x.x.x.x.....', '..x...x...x...x. ..x...x...x...x. ..x...x...x...x. .x.x.x.x.x.x....'],
-    lead1: ['x..x....x...x... h----...x...x... x..x....x...x... h----...x...x.x.', 'x.....x.x...x... x.....x.x...x... x.....x.x...x... x.....x.x...x...'],
-    lead2: ['x.....x.x...x... x.....x.x...x... x.....x.x...x... x.....x.x...x...', 'x..x....x...x... h----...x...x... x..x....x...x... h----...x...x.x.'],
-    lead3: ['x..x....x...x... x.....x.x...x... x..x....x...x... x..x....h-----..', 'x.....x.x...x... h----...x...x... x.....x.x...x... x.....x.h-----..'],
-    final:  ['x............... ................ ................ ................', 'x............... ................ ................ ................']
+    kick:    ['3.......2....... 1...2...2...3... 3.......2....... 1...2...2...3...', '4...5...5...6... 6.......5....... 4...5...5...6... 6.......5.......'],
+    ticks:   ['......2.......3. ......1.......2. ......2.......3. ......1.....3.2.', '...5.......4.... ...6.......5.... ...5.......4.... ...6.......4.5.6'],
+    claps:   ['....2.....3.2... ....1.....2.3... ....2.....3.2... ....1.....2.1...', '..5...4.......6. ..5...4.......5. ..5...4.......6. ..6...5.......4.'],
+    shaker:  ['1...2...3...2... 1.2.3...1.2.3... 3...2...1...2... 3.2.1...3.2.1.2.', '..4...5...6...5. .4.5..6..4.5..6. ..6...5...4...5. .6.5..4..6.5.4.5'],
+    bass:    ['3----...2----... ......2.......1. 1----...2----... ......3.......2.', '......5.......4. 5----...4----... ......5.......6. 6----...5----...'],
+    pings:   ['..2.3......2.... ..1.2......3.... ..2.3......2.... ..1.2......1....', '...4..5...4.5.6. ...5..6...4.5.6. ...4..5...5.4.5. ...4..5...4.5.6.'],
+    theme:   ['2.....3.3....... 1.....3.2...1... 3.......2....... 3----.2.1...3...', '5..4....6...5... 4----...4....... 6..5..4.5...4... 6.......4...5.4.'],
+    arps:    ['1..2...3........ 2..3...3........ 1..2...3........ 2..3...3........', '..5.6.....4...5. ..5.6.....4...6. ..4.5.....4...5. ..5.6.....5...6.'],
+    chords:  ['3..2..3.3.....2. 2..1..2.2.....1. 1..2..1.1.....2. 2..3..2.2.....3.', '6.....6.6..5..5. 5.....5.5..4..4. 4.....4.4..5..5. 5.....5.5..6..6.'],
+    harmony: ['2.....3.3....... 3.......1...2... 3.......2....... 3----.2.1...3...', '5..4....6...5... 6----.5.4....... 6..5..4.5...4... 6.......4...5.4.'],
+    night1:  ['1------...2...3. 2----------.3--. ..2...3...2...1. 3------------...', '..4...5.5----... ..5...4......... 4-----..6----... 6------------...'],
+    night2:  ['1--.2--.3------. ..1...2.3--.2--. 3-----..3------. 2------.2-----..', '..4...5...4...5. 4------...5...5. 6------...5...5. 4------.5-----..'],
+    rise:    ['1...1...2...2... 1...2...3...2... 3...2...1...2... 1.1.2.2.3.3.....', '..4...4...5...5. ..4...5...6...5. ..6...5...4...5. .4.4.5.5.6.6....'],
+    lead1:   ['2.....3.3...2... 1.....3.2...1... 3.......2...1... 3----.2.1...3...', '5..4....6...5... 4----...4...4... 6..5..4.5...4... 6.......4...5.4.'],
+    lead2:   ['2.....3.3...2... 3.......1...2... 3.......2...1... 3----.2.1...3...', '5..4....6...5... 6----.5.4...5... 6..5..4.5...4... 6.......4...5.4.'],
+    lead3:   ['1..2..3.2...3... 2.......2...3... 3.......1...3... 3.......3-----..', '4.......4...6... 5----.4.5...6... 6..5..4.4...6... 5..4..5.6-----..'],
+    final:   ['2............... ................ ................ ................', '5............... ................ ................ ................']
   }
 };
 // "rise" on the lower levels starts slower: bar one is quarter notes on every level except wild,
@@ -645,7 +646,7 @@ const ACTS = [
   { id: 'arcs',     name: 'Arcs',       sub: 'claps and hats',                 turns: 2, prog: ['A', 'A2'],       parts: ['claps', 'shaker'],         look: 'sodium', vol: .84, mix: { pad: .85, box: .95, kick: 1, ticks: .9, claps: 1, shaker: 1 } },
   { id: 'current',  name: 'Current',    sub: 'the bass. Hold to feed it',      turns: 2, prog: ['A', 'A2'],       parts: ['bass', 'pings'],           look: 'volt',   vol: .9, mix: { pad: .85, box: .6, kick: 1, ticks: .8, claps: .95, shaker: .8, bass: 1, pings: 1 } },
   { id: 'blades',   name: 'Blades',     sub: 'the tune',                       turns: 2, prog: ['A', 'A2'],       parts: ['theme', 'arps'],           look: 'violet', vol: .95, mix: { pad: .8, kick: 1, ticks: .7, claps: .95, shaker: .8, bass: 1, pings: .55, theme: 1, arps: 1 } },
-  { id: 'towers',   name: 'Towers',     sub: 'the chords. Press both sides',   turns: 2, prog: ['A', 'A2'],       parts: ['chords', 'harmony'],       look: 'red',    vol: 1, mix: { pad: .85, kick: 1, ticks: .7, claps: 1, shaker: .85, bass: 1, pings: .3, theme: .8, arps: .6, chords: 1, harmony: 1 } },
+  { id: 'towers',   name: 'Towers',     sub: 'the chords. Two keys at once',   turns: 2, prog: ['A', 'A2'],       parts: ['chords', 'harmony'],       look: 'red',    vol: 1, mix: { pad: .85, kick: 1, ticks: .7, claps: 1, shaker: .85, bass: 1, pings: .3, theme: .8, arps: .6, chords: 1, harmony: 1 } },
   { id: 'blackout', name: 'Blackout',   sub: 'hold the long notes',            turns: 2, prog: ['N', 'N'],        parts: ['night1', 'night2'],        look: 'night',  once: true, vol: .74, mix: { pad: 1.15, arps: .5, pings: .3, night1: 1, night2: 1 } },
   { id: 'surge',    name: 'Surge',      sub: 'faster and faster',              turns: 1, prog: ['C'],             parts: ['rise'],                    look: 'surge',  once: true, vol: .9, mix: { pad: 1.1, arps: .6, shaker: .5, rise: 1 } },
   { id: 'power',    name: 'Full power', sub: 'everything together',            turns: 3, prog: ['A', 'A2', 'F'],  parts: ['lead1', 'lead2', 'lead3'], look: 'full',   once: true, vol: 1.12, mix: { pad: .85, kick: 1.05, ticks: .75, claps: 1, shaker: .9, bass: 1, pings: .3, theme: .42, arps: .5, chords: .95, harmony: .5, lead1: 1, lead2: 1, lead3: 1 } },
@@ -675,16 +676,13 @@ function pitch(ev, prog) {
 // The progressions each tune was written for. Over any other one its notes move to the nearest that fits.
 for (const [k, home] of Object.entries({ theme: ['A', 'A2'], harmony: ['A', 'A2'], night1: ['N'], night2: ['N'], lead1: ['A', 'A2'], lead2: ['A', 'A2'], lead3: ['F'] })) for (const e of PARTS[k]) e.home = home;
 
-// Turn one lane of chart text into notes.
-function readLane(text, lane) {
+// Turn a line of chart text into notes. Lanes count from 0, keys from 1.
+function readHand(text) {
   const t = text.replace(/ /g, ''), out = [];
-  for (let i = 0; i < t.length; i++) {
-    if (t[i] === 'x') out.push({ step: i, lane, len: 0 });
-    if (t[i] === 'h') { let j = i + 1; while (t[j] === '-') j++; out.push({ step: i, lane, len: j - i }); }
-  }
+  for (let i = 0; i < t.length; i++) if (t[i] >= '1' && t[i] <= '9') { let j = i + 1; while (t[j] === '-') j++; out.push({ step: i, lane: +t[i] - 1, len: j - i > 1 ? j - i : 0 }); }
   return out;
 }
-const readChart = (level, part) => { const c = CHARTS[level][part]; return [...readLane(c[0], 0), ...readLane(c[1], 1)].sort((a, b) => a.step - b.step || a.lane - b.lane); };
+const readChart = (level, part) => CHARTS[level][part].flatMap(readHand).sort((a, b) => a.step - b.step || a.lane - b.lane);
 
 // ───────────────────────────── Sound bank ─────────────────────────────
 // The list of every one-shot the song needs, worked out from the song itself.
@@ -1122,7 +1120,7 @@ void main(){ float zr=mix(1./iA.z,1./iA.w,aQ.y), z=1./zr; vZ=z; vU=vec2(aQ.x,z);
 in vec2 vU; in vec4 vC; flat in vec4 vK; in float vZ; out vec4 o;
 void main(){
   int k=int(vK.x+.5); float a=fwidth(vU.x)*1.1, e=1.-abs(vU.x), far=exp(-max(vZ-4.,0.)*.055); vec3 c=vC.rgb; float al=0.;
-  if(k==0){ float ln=smoothstep(a*1.1,0.,e-.004)*min(1.,.02/a+.35); al=(max(mix(.62,.34,far),.30)*far+ln*.62*far)*smoothstep(vK.z,vK.z*1.28,vZ); c=mix(vec3(0.),c,ln); }              // lane
+  if(k==0){ float ln=smoothstep(a*1.1,0.,e-.004)*min(1.,.02/a+.35); float lit=vK.y*.34*exp(-max(vZ-vK.z*1.25,0.)*.15)*smoothstep(vK.z*1.02,vK.z*1.22,vZ); al=(max(mix(.62,.34,far),.30)*far+ln*.42*far+lit)*smoothstep(vK.z,vK.z*1.28,vZ); c=mix(vec3(0.),c,max(ln,min(1.,lit*2.2))); }              // lane
   else if(k==1){ float ed=smoothstep(.10+a,.10-a,e); float run=.5+.5*sin(vZ*2.2-uT.x*mix(3.,14.,vK.y)); al=mix(.20+.10*run,.55+.25*run,vK.y)+ed*.6; c=mix(c,vec3(1.),ed*.6+vK.y*.35); al*=mix(1.,far,.6); }  // held note
   o=vec4(c,al*vC.a);
 }`],
@@ -1135,8 +1133,8 @@ void main(){ vec2 pad=vec2(.09); vec2 s=vec2(iA.w,iB.x); vU=aQ*(s+pad); vS=s; vB
 in vec2 vU; in vec2 vS; flat in vec4 vB; flat in vec4 vC; in float vY; out vec4 o;
 void main(){
   vec2 q=abs(vU)-vS+.035; float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.035, a=length(vec2(dFdx(d),dFdy(d)))*.9+1e-5; int k=int(vB.y+.5); vec3 c=vC.rgb; float al=0.;
-  if(k==0){ float in_=smoothstep(a,-a,d), core=smoothstep(.0,.075,-d); c=mix(c,vec3(1.),core*.92); al=in_; }                                      // note
-  else if(k==1){ float ln=smoothstep(a*1.2,-a*.2,abs(d+.022)-.022), in_=smoothstep(a,-a,d); al=max(ln,in_*(.07+.8*vB.z)); c=mix(c,vec3(1.),max(ln*.35,vB.z)); }     // frame
+  if(k==0){ float in_=smoothstep(a,-a,d), core=smoothstep(.0,.075,-d); c=mix(c,vec3(1.),core*vB.z); al=in_; }                                     // note
+  else if(k==1){ float ln=smoothstep(a*1.2,-a*.2,abs(d+.013)-.013), in_=smoothstep(a,-a,d); al=max(ln,in_*(.09+.8*vB.z)); c=mix(c,vec3(1.),max(ln*.35,vB.z)); }     // frame
   else if(k==2){ float ln=smoothstep(a*1.2,-a*.2,abs(d+.03)-.030), in_=smoothstep(a,-a,d); al=max(ln,in_*.12); c=mix(c,vec3(1.),ln*.5); }        // second chance: outline only
   else { al=smoothstep(a,-a,d)*.8; }                                                                                                                 // spent
   if(vB.w>.5) al*=.34*smoothstep(-.75,.0,vY); o=vec4(c,al*vC.a);
@@ -1184,8 +1182,9 @@ void main(){
 // ───────────────────────────── City ─────────────────────────────
 // It stands completely still. Pieces rise once, where you put them; after that only light moves.
 const PYLON = 0, BLADE = 1, TOWER = 2, SLAB = 3, POST = 4, FAR = 5, STRIP = 6, LETTER = 10;   // kinds of block
-const TRAVEL = 1.3;                                 // beats a note takes to cover the distance between you and the frames
-const PLATE = 0.17;                                 // half the height of a note
+const TRAVEL = 1.6;                                 // beats a note takes to cover the distance between you and the frames
+const PLATE = 0.115;                                // half the height of a note
+const SHADE = [4, 3, 4, 4, 3, 4];                   // which colour of the act each lane's notes take
 const NIGHT_PITCH = [71, 74, 76, 78, 79, 81, 83, 85, 86];
 const REDUCED = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const settle = k => 1 - Math.pow(1 - clamp(k), 3.2);
@@ -1213,7 +1212,7 @@ class World {
       return { vao, copies, cap, n: 0, data: new Float32Array(cap * 12), count: verts.length / size };
     };
     const strip = [-1, 0, 1, 0, -1, 1, 1, 0, 1, 1, -1, 1], square = [-1, -1, 1, -1, -1, 1, 1, -1, 1, 1, -1, 1], face = f => [f, 0, 0, f, 1, 0, f, 0, 1, f, 1, 0, f, 1, 1, f, 0, 1];
-    this.boxes = batch([...face(0), ...face(1), ...face(2)], 3, 420); this.plates = batch(square, 2, 160); this.flats = batch(strip, 2, 80); this.rays = batch(strip, 2, 760); this.spots = batch(square, 2, 700);
+    this.boxes = batch([...face(0), ...face(1), ...face(2)], 3, 420); this.plates = batch(square, 2, 240); this.flats = batch(strip, 2, 90); this.rays = batch(strip, 2, 760); this.spots = batch(square, 2, 700);
     this.batches = [this.boxes, this.plates, this.flats, this.rays, this.spots]; this.none = gl.createVertexArray(); gl.bindVertexArray(null); this.rt = null;
   }
 
@@ -1231,13 +1230,18 @@ class World {
   layout() {
     const a = this.asp, wide = smooth(.7, 1.7, a), half = this.w / 2, g = this.g = { eye: 3, far: 40, deep: 21 };
     g.zoom = lerp(1, 1.16, wide); g.horizon = lerp(.12, .06, wide); g.pad = lerp(-.60, -.62, wide);
-    g.zp = g.zoom * g.eye / (g.horizon - g.pad); const unit = a * g.zp / g.zoom; g.lane = Math.min(half * .37, 104) / half * unit; g.wide = g.lane * .74;
     g.bank = lerp(2.95, 5.6, smooth(.55, 1.8, a)); g.near = g.zoom * g.bank / a * 1.07;
+    g.zp = g.zoom * g.eye / (g.horizon - g.pad); const unit = a * g.zp / g.zoom / half;
+    // Six lanes, three for each hand with a gap between: as wide as a phone allows, never wider than a hand,
+    // and always between the pylons, which on a phone held sideways stand right beside you.
+    const room = Math.min(this.w - 14, 2 * (g.bank - .62) / unit); g.gap = Math.min(26, this.w * .03); g.key = Math.min(94, (room - g.gap) / KEYS); g.lanes = Array.from({ length: KEYS }, (_, l) => ((l - (KEYS - 1) / 2) * g.key + (handOf(l) - .5) * g.gap) * unit); g.wide = (g.key / 2 - 2.5) * unit; g.half = g.key / 2 * unit;
     g.slab = Math.min(half * .19, 62) / half * a * g.far / g.zoom * 2; g.slabH = (lerp(.70, .74, wide) - g.horizon) * g.far / g.zoom + g.eye;
     const port = a < 1, z = g.titleZ = 15, span = a * z / g.zoom * 2 * (port ? .885 : Math.min(.62, 1.02 / a)); g.letterGap = span * .021; g.letterW = (span - g.letterGap * 4) / 5; g.letterH = g.letterW * (port ? 2.95 : 2.62); g.span = span;
   }
   // Where a point lands on the page, in 0..1.
   project(x, y, z) { const g = this.g; return [g.zoom * x / z / this.asp * .5 + .5, .5 - (g.zoom * (y - g.eye) / z + g.horizon) * .5]; }
+  // Which lane is under a finger: 0 to 6, where 2.5 is the middle of the third lane.
+  laneAt(px) { const g = this.g, x = px - this.w / 2, mid = KEYS / 2; return x < 0 ? clamp(mid + (x + g.gap / 2) / g.key, 0, mid - .001) : clamp(mid + (x - g.gap / 2) / g.key, mid, KEYS - .001); }
   // The loop runs away from you: step 0 stands closest, step 63 furthest.
   depth(step) { return this.g.near + step / LOOP * this.g.deep; }
 
@@ -1246,7 +1250,7 @@ class World {
   add(key, o) { const thing = { kind: 'box', seed: this.r(), flash: 0, until: 0, fall: 5, rise: 0, level: 1, u: 0, dz: 0, y: 0, ...o }; this.things.push(thing); (this.by[key] = this.by[key] || []).push(thing); }
   // You won a sound: put up whatever stands for it.
   raise(part, ev, lane, prog, born) {
-    const r = this.r, s = ev.s, key = part + s, beat = s >> 2, side = lane ? 1 : -1, turns = beat % 2 ? 1 : -1, hop = (s >> 1) % 2 ? 1 : -1, n = pitch(ev, prog), base = { s, born }; if (this.by[key]) return;
+    const r = this.r, s = ev.s, key = part + s, beat = s >> 2, side = handOf(lane) ? 1 : -1, turns = beat % 2 ? 1 : -1, hop = (s >> 1) % 2 ? 1 : -1, n = pitch(ev, prog), base = { s, born }; if (this.by[key]) return;
     switch (part) {
       case 'kick': this.add(key, { ...base, style: PYLON, side: turns, w: .66, d: .85, h: (s % 16 ? 5.6 : 7.4) + r() * .7, rise: .42, fall: 6.5 }); break;
       case 'ticks': this.add(key, { ...base, style: POST, side: ev.inst === 'tick1' ? 1 : -1, u: -.42, w: .15, d: .15, h: .62, rise: .3, fall: 9 }); break;
@@ -1287,11 +1291,12 @@ class World {
 
   // ── what you play. `b` is the number of beats until it lands ──
   at(b) { return this.g.zp * (1 + b / TRAVEL); }
-  lane(l, a) { const g = this.g; this.s.flats.push([(l ? 1 : -1) * g.lane, g.wide * 1.12, g.zp * .8, g.far - 1, ...this.rgb[3], .9 * a, 0, 0, g.zp * .8, 0]); }
-  held(l, from, to, lit, a) { const g = this.g; this.s.flats.push([(l ? 1 : -1) * g.lane, g.wide * .8, this.at(from), Math.min(g.far - 2, this.at(to)), ...this.rgb[4], a, 1, lit, 0, 0]); }
-  plate(l, z, w, h, kind, fill, tone, a) { const g = this.g; for (const mirrored of [1, 0]) this.s.plates.push([(l ? 1 : -1) * g.lane, PLATE + .05, z, w, h, kind, fill, mirrored, ...this.rgb[tone], a]); }
-  note(l, b, kind, a) { this.plate(l, this.at(b), this.g.wide * .93, PLATE, kind, 0, 4, a); }                  // kind: 0 note, 2 second chance, 3 missed
-  frame(l, fill, a) { this.plate(l, this.g.zp, this.g.wide, PLATE + .045, 1, fill, 3, a); }
+  lane(l, lit, a) { const g = this.g; this.s.flats.push([g.lanes[l], g.half, g.zp * .8, g.far - 1, ...this.rgb[3], .9 * a, 0, lit, g.zp * .8, 0]); }
+  held(l, from, to, lit, a) { const g = this.g; this.s.flats.push([g.lanes[l], g.wide * .8, this.at(from), Math.min(g.far - 2, this.at(to)), ...this.rgb[SHADE[l]], a, 1, lit, 0, 0]); }
+  plate(l, z, w, h, kind, fill, tone, a) { const g = this.g; for (const mirrored of [1, 0]) this.s.plates.push([g.lanes[l], PLATE + .05, z, w, h, kind, fill, mirrored, ...this.rgb[tone], a]); }
+  note(l, b, kind, a) { this.plate(l, this.at(b), this.g.wide * .93, PLATE, kind, SHADE[l] === 3 ? 1 : .62, SHADE[l], a); }   // kind: 0 note, 2 second chance, 3 missed
+  frame(l, fill, a) { this.plate(l, this.g.zp, this.g.wide, PLATE + .04, 1, fill, 3, a); }
+  link(l1, l2, b, a) { const g = this.g; this.s.links.push([g.lanes[l1] + g.wide * .93, g.lanes[l2] - g.wide * .93, this.at(b), a]); }
 
   // ── drawing ──
   put(batch, numbers) { if (batch.n < batch.cap) batch.data.set(numbers, batch.n++ * 12); }
@@ -1314,9 +1319,9 @@ class World {
     this.organ.forEach((o, i) => { if (o.flash > .01) { const x = lerp(-1.25, 1.25, i / 8) * g.bank; column(x, 0, 13.5, o.flash); spot([x, .1, 13.5], 1.6, LIGHT, o.flash * .5, 0, 1.6); } });
     for (const o of this.rings) { const k = o.age / .8; spot([o.x, .02, o.z], o.size * (.35 + .9 * Math.sqrt(k)), LIGHT, o.v * (1 - k) * (1 - k) * .55, 2); }
     for (const o of this.shots) { const k = 1 - o.age / .62; ray([0, g.slabH * .985, g.far - .4], [Math.sin(o.a) * 28, g.slabH + Math.cos(o.a) * 19, g.far - 33], .055, .55, o.v > .9 ? LIGHT : ACCENT, o.v * k * k * .95); }
-    for (const o of this.pulses) { const k = o.age / .4, x = (o.lane ? 1 : -1) * g.lane, z = lerp(g.zp, g.far * .8, k * k * .6 + k * .4); soft([x, .03, z], [x, .03, Math.max(g.zp, z * .62)], g.wide * .55, 1, LIGHT, o.v * (1 - k) * .55); }
+    for (const o of this.pulses) { const k = o.age / .4, x = g.lanes[o.lane], z = lerp(g.zp, g.far * .8, k * k * .6 + k * .4); soft([x, .03, z], [x, .03, Math.max(g.zp, z * .62)], g.wide * .55, 1, LIGHT, o.v * (1 - k) * .55); }
     for (const o of this.sparks) { const k = 1 - o.age / o.life; ray(o.p, o.p.map((v, i) => v - o.v[i] * .035), o.w, 0, this.rgb[o.tone], k * 1.1); }
-    for (const [z, a] of s.links) { const x = g.lane - g.wide * .93; ray([-x, PLATE + .05, z], [x, PLATE + .05, z], .022, 0, ACCENT, a); }
+    for (const [x1, x2, z, a] of s.links) ray([x1, PLATE + .05, z], [x2, PLATE + .05, z], .022, 0, ACCENT, a);
     for (const f of s.flats) this.put(this.flats, f); for (const p of s.plates) this.put(this.plates, p);
   }
   box(o, t, { box, spot, GLOW, LIGHT }) {
@@ -1364,10 +1369,10 @@ class World {
 
 // ───────────────────────────── Game ─────────────────────────────
 const LEVELS = {
-  calm:   { name: 'Calm',   about: 'Fewer taps and relaxed timing', perfect: 0.07,  ok: 0.155 },
-  groove: { name: 'Groove', about: 'You play the whole rhythm',     perfect: 0.052, ok: 0.128 },
-  wild:   { name: 'Wild',   about: 'Both hands, no rest',           perfect: 0.042, ok: 0.105 }
-};
+  calm:   { name: 'Calm',   about: 'Fewer notes, near misses count', perfect: 0.07,  ok: 0.155, reach: 1,  air: 3 },
+  groove: { name: 'Groove', about: 'You play the whole rhythm',     perfect: 0.052, ok: 0.128, reach: .3, air: 2 },
+  wild:   { name: 'Wild',   about: 'Both hands, no rest',           perfect: 0.042, ok: 0.105, reach: .2, air: 1 }
+};   // reach: how many lanes beside a note a press still counts. air: free steps a second chance needs around it
 const SIGHT = 7;                           // how many beats ahead a note comes into view
 const wait = ms => new Promise(f => setTimeout(f, ms));
 
@@ -1400,7 +1405,7 @@ class Game {
 
   // ── a run ──
   resetRun() {
-    this.score = null; this.queue = []; this.won = []; this.held = [null, null]; this.pressed = [-9, -9]; this.streak = 0; this.best = 0; this.count = { perfect: 0, good: 0, miss: 0 }; this.weight = 0; this.errs = []; this.tapBias = 0; this.off = []; this.warned = false; this.told = false;
+    this.score = null; this.queue = []; this.won = []; this.held = Array(KEYS).fill(null); this.pressed = Array(KEYS).fill(-9999); this.streak = 0; this.best = 0; this.count = { perfect: 0, good: 0, miss: 0 }; this.weight = 0; this.errs = []; this.tapBias = 0; this.off = []; this.warned = false; this.told = false;
     this.turn = -1; this.next = 0; this.first = 0; this.kickAt = -9; this.charge = 0; this.vital = .8; this.power = 1; this.show = 0; this.back = null; this.done = false;
   }
   async start(level) {
@@ -1427,11 +1432,14 @@ class Game {
   }
 
   // ── your hands ──
-  press(lane, ms) {
-    this.pressed[lane] = performance.now(); if (this.state !== 'play' || this.demo) return; const t = this.now(ms) - this.tapBias, L = this.score.notes; let hit = null;
-    for (let i = this.first; i < L.length; i++) { const n = L[i]; if (n.t - t > this.rule.ok) break; if (n.lane === lane && n.state === 0 && Math.abs(n.t - t) <= this.rule.ok) { hit = n; break; } }
-    this.outOfStep(L, lane, t); if (hit) this.hit(hit, t - hit.t); else if (this.now() > 0 && this.mixer) this.mixer.shot('tick0', 0, this.ctx.currentTime, { g: .12 });
+  // `x` says where in the lanes a finger landed, so a touch right beside a border can still be meant for the other side.
+  press(lane, ms, x = lane + .5) {
+    this.pressed[lane] = performance.now(); if (this.state !== 'play' || this.demo) return; const t = this.now(ms) - this.tapBias, L = this.score.notes, ok = this.rule.ok; let own = null, beside = null, far = .5 + this.rule.reach;
+    for (let i = this.first; i < L.length && !own; i++) { const n = L[i], off = Math.abs(n.lane + .5 - x); if (n.t - t > ok) break; if (n.state || Math.abs(n.t - t) > ok) continue; if (n.lane === lane) own = n; else if (off < far) { far = off; beside = n; } }
+    const hit = own || beside; this.outOfStep(L, hit ? hit.lane : lane, t); if (hit) this.hit(hit, t - hit.t, lane); else this.strum(lane);
   }
+  // A key with nothing on it still plays its own note of the current chord, very softly.
+  strum(lane) { const t = Math.max(0, this.now()), { prog } = this.score.arrangement(Math.floor(t / LOOP_SEC)), chord = CHORDS[PROGS[prog][Math.floor(t % LOOP_SEC / (BEAT * 4)) % 4]]; if (this.mixer) this.mixer.shot('pluck', chord.pool[lane], this.ctx.currentTime, { g: .3, pan: (lane - 2.5) * .12 }); }
   // Taps that are steady but all late mean the sound is reaching the player late.
   outOfStep(L, lane, t) {
     if (this.warned) return; let d = 9; for (let i = this.first; i < L.length && L[i].t < t + .2; i++) if (L[i].lane === lane && Math.abs(t - L[i].t) < Math.abs(d)) d = t - L[i].t; if (Math.abs(d) > .4) return;
@@ -1439,8 +1447,8 @@ class Game {
   }
   release(lane) { const n = this.held[lane]; if (!n) return; this.held[lane] = null; if (!n.holding) return; const left = n.t + n.len * STEP - this.now(); n.holding = false; if (left > 0.2) { n.stop = this.now(); if (n.voices) for (const v of n.voices) if (v.gate && (v.inst === 'bass' || v.inst === 'brass' || v.inst === 'lead')) v.gate.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05); } else this.finishHold(n); }
   finishHold(n) { n.holding = false; n.held = true; this.sparkle(n.lane, 8); }
-  sparkle(lane, count, o) { const g = this.w.g; this.w.spark((lane ? 1 : -1) * g.lane, .3, g.zp, count, { up: 2.6, side: 1.5, life: .45, w: .012, ...o }); }
-  hit(n, err) {
+  sparkle(lane, count, o) { const g = this.w.g; this.w.spark(g.lanes[lane], .3, g.zp, count, { up: 2.6, side: 1.2, life: .45, w: .012, ...o }); }
+  hit(n, err, key = n.lane) {
     const t = this.now(), perfect = Math.abs(err) <= this.rule.perfect; n.state = 1; n.err = err;
     if (!n.again) { this.count[perfect ? 'perfect' : 'good']++; this.weight += perfect ? 1 : 0.65; }
     this.streak++; this.best = Math.max(this.best, this.streak); this.vital += (1 - this.vital) * 0.16; this.trust(true, n);
@@ -1448,7 +1456,7 @@ class Game {
     if (!this.demo) { this.errs.push(err); if (this.errs.length > 24) this.errs.shift(); if (this.errs.length >= 8) { const m = this.errs.slice().sort((a, b) => a - b)[this.errs.length >> 1]; const step = clamp(m, -0.003, 0.003); this.tapBias = clamp(this.tapBias + step, -0.05, 0.05); for (let i = 0; i < this.errs.length; i++) this.errs[i] -= step; } }
     this.ui.judge(n.lane, perfect ? 'Perfect' : err < 0 ? 'Early' : 'Late', perfect); this.ui.streak(this.streak); if (!this.demo) buzz(perfect ? 10 : 6);
     this.sparkle(n.lane, perfect ? 14 : 5); this.w.pulses.push({ lane: n.lane, v: perfect ? 1 : .5, age: 0 }); if (n.part === 'rise') this.charge = Math.min(1, this.charge + 1 / this.score.notes.filter(k => k.part === 'rise').length);
-    if (n.len) { n.holding = true; this.held[n.lane] = n; }
+    if (n.len) { n.holding = true; this.held[key] = n; }
     this.take(n);
   }
   // The group of sounds this note stands for is yours now: each one rises at the moment it is first heard.
@@ -1467,7 +1475,7 @@ class Game {
     if (!n.again) this.count.miss++; if (this.streak >= 10 && !this.demo) this.mixer.muffle(this.ctx.currentTime); this.streak = 0; this.vital *= 0.86; this.trust(false, n); this.ui.judge(n.lane, 'Miss', false, true); this.ui.streak(0);
     // A piece you didn't win comes round once more on the next turn of the loop.
     if (g.lit || n.act.once || n.again || mates.some(k => k.state === 0) || n.turn - n.act.from > 0) return;
-    const abs = n.abs + LOOP, L = this.score.notes, free = lane => !L.some(k => k.lane === lane && k.state === 0 && k.abs <= abs + n.len + 1 && k.abs + k.len >= abs - 1), lane = free(n.lane) ? n.lane : free(1 - n.lane) ? 1 - n.lane : -1; if (lane < 0) return;
+    const abs = n.abs + LOOP, L = this.score.notes, hand = handOf(n.lane), free = h => !L.some(k => handOf(k.lane) === h && k.state === 0 && k.abs <= abs + this.rule.air && k.abs + k.len >= abs - this.rule.air), lane = free(hand) ? n.lane : free(1 - hand) ? KEYS - 1 - n.lane : -1; if (lane < 0) return;
     const back = { ...n, id: n.id + 10000, lane, len: 0, turn: n.turn + 1, abs, t: when(abs), state: 0, again: true, voices: null, holding: false }; g.live = [back]; let i = L.length; while (i > 0 && L[i - 1].abs > abs) i--; L.splice(i, 0, back);
   }
 
@@ -1502,7 +1510,7 @@ class Game {
 
   // ── the loop comes round ──
   newTurn(turn) {
-    const old = this.turn; this.turn = turn; if (turn === 3) $('#hud').classList.remove('keys'); if (turn >= TURNS) { this.after(turn); return; } const act = actAt(turn);
+    const old = this.turn; this.turn = turn; if (turn >= TURNS) { this.after(turn); return; } const act = actAt(turn);
     if (turn === act.from || old < 0) { this.w.setLook(act.look); if (act.name) this.ui.act(act.name, act.sub); if (act.id === 'power') this.drop(); if (act.id === 'current' || act.id === 'towers') this.ui.hint(act.id); }
   }
   // After the build-up the whole city comes on in one go.
@@ -1535,19 +1543,19 @@ class Game {
     if (Math.random() < .35) this.sparkle(n.lane, 1);
     // During the blackout the note under your finger is a beam of light.
     if (n.part === 'night1' || n.part === 'night2') { const pos = t / STEP - n.turn * LOOP; let ev = null; for (const e of n.group.events) if (e.s <= pos && e.note) ev = e; const o = ev && this.w.organ[NIGHT_PITCH.indexOf(ev.note)]; if (o) { o.flash = Math.max(o.flash, .8); o.until = t + .05; } }
-    if (t >= n.t + n.len * STEP) { if (this.held[n.lane] === n) this.held[n.lane] = null; this.finishHold(n); }
+    if (t >= n.t + n.len * STEP) { const key = this.held.indexOf(n); if (key >= 0) this.held[key] = null; this.finishHold(n); }
   }
   // Lay out everything that is on its way to you.
   compose(t) {
-    const w = this.w, s = w.s, L = this.score.notes, show = this.show; s.flats = []; s.plates = []; s.links = []; if (show < .01) return; for (const l of [0, 1]) w.lane(l, show);
+    const w = this.w, s = w.s, L = this.score.notes, show = this.show; s.flats = []; s.plates = []; s.links = []; if (show < .01) return; const down = this.pressed.map(p => Math.exp((p - performance.now()) / 110)); for (const n of this.held) if (n) down[n.lane] = Math.max(down[n.lane], .75); down.forEach((d, l) => w.lane(l, d, show));
     let last = this.first; while (last < L.length && (L[last].t - t) / BEAT < SIGHT) last++;
     for (let i = last - 1; i >= this.first; i--) {
       const n = L[i], b = (n.t - t) / BEAT, near = smooth(SIGHT, SIGHT - 2, b) * show;
       if (n.len) { const end = b + n.len / 4; if (n.state === 0) { if (b > -.6) w.held(n.lane, Math.max(b, -.3), end, 0, near); } else if (n.holding) { if (end > 0) w.held(n.lane, 0, end, 1, show); } else if (!n.held && end > 0) w.held(n.lane, Math.max(0, n.state === 1 ? b + ((n.stop || t) - n.t) / BEAT : b), end, 0, .3 * show); }
-      if (n.state === 0 && b > -.8) { w.note(n.lane, b, n.again ? 2 : 0, near * clamp(1 + b * 1.6)); const m = L[i - 1]; if (n.lane && m && m.abs === n.abs && m.state === 0) s.links.push([w.at(b), near * .8]); }
+      if (n.state === 0 && b > -.8) { w.note(n.lane, b, n.again ? 2 : 0, near * clamp(1 + b * 1.6)); const m = L[i - 1]; if (m && m.abs === n.abs && m.state === 0) w.link(m.lane, n.lane, b, near * .8); }
       else if (n.state === 2 && b > -.75) w.note(n.lane, b, 3, clamp(1 + b * 1.35) * show);
     }
-    for (const l of [0, 1]) { const down = Math.exp(-(performance.now() - this.pressed[l]) / 110); w.frame(l, clamp(Math.max(down, this.held[l] ? .75 : 0) + .05 * s.pulse), show); }
+    down.forEach((d, l) => w.frame(l, clamp(d + .05 * s.pulse), show));
   }
 
   // ── stopping ──
@@ -1570,7 +1578,7 @@ class Game {
   async restart() { await this.ctx.resume(); this.mixer.silence(this.ctx.currentTime, .15); await this.ui.dark(true); this.state = 'again'; this.w.clear(); this.w.s.title = this.w.s.slabUp = this.w.s.skyline = 0; this.ui.dark(false); await this.start(this.level); }
   finish() {
     this.done = true; const total = this.score.total, acc = this.weight / total, all = LAYERS.flatMap(p => this.score.groups[p]).flatMap(g => g.events.map(() => g.lit ? 1 : 0)), raised = all.reduce((a, b) => a + b, 0) / all.length;
-    const key = 'best.' + this.level, before = store.get(key, 0), r = { level: this.level, acc, raised, best: this.best, total, ...this.count, before, record: !this.demo && acc > before }; if (r.record) store.set(key, acc); this.result = r;
+    const key = 'best6.' + this.level, before = store.get(key, 0), r = { level: this.level, acc, raised, best: this.best, total, ...this.count, before, record: !this.demo && acc > before }; if (r.record) store.set(key, acc); this.result = r;
     this.state = 'end'; this.ui.results(r); this.ui.screen('end'); this.letGo();
   }
   // After the last chord the city you raised simply keeps playing.
@@ -1614,19 +1622,22 @@ function buzz(ms) {
 // ───────────────────────────── Screens ─────────────────────────────
 const $ = s => document.querySelector(s);
 const TOUCH = matchMedia('(pointer: coarse)').matches;
+const KEY_NAMES = 'SDFJKL';
 
 class UI {
   constructor(world) {
     this.w = world; this.name = 'title'; this.says = [[], []]; this.sayAt = [0, 0]; this.count = 0;
-    for (const lane of [0, 1]) for (let i = 0; i < 2; i++) { const s = document.createElement('span'); $('#says').appendChild(s); this.says[lane].push(s); }
+    for (const hand of [0, 1]) for (let i = 0; i < 2; i++) { const s = document.createElement('span'); $('#says').appendChild(s); this.says[hand].push(s); }
+    this.keys = [...KEY_NAMES].map(k => { const e = document.createElement('div'); e.className = 'key'; e.textContent = k; e.setAttribute('aria-hidden', 'true'); $('#hud').appendChild(e); return e; });
     const L = $('.levels'); for (const k in LEVELS) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.level = k; b.textContent = LEVELS[k].name; L.appendChild(b); }
+    if (!TOUCH) $('#how').textContent = ' Your six keys are S D F and J K L.';
     this.pick(store.get('level', 'groove'));
     L.addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.pick(b.dataset.level); });
     L.addEventListener('keydown', e => { const k = Object.keys(LEVELS), i = k.indexOf(this.level), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); this.pick(k[mod(i + d, k.length)]); L.querySelector('[aria-checked=true]').focus(); } });
   }
   pick(level) {
     if (!LEVELS[level]) level = 'groove'; this.level = level; store.set('level', level); for (const b of document.querySelectorAll('.levels button')) { const on = b.dataset.level === level; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }
-    const best = store.get('best.' + level, 0); $('#about').textContent = LEVELS[level].about + (best ? '. Your best: ' + Math.floor(best * 100) + '%' : '');
+    const best = store.get('best6.' + level, 0); $('#about').textContent = LEVELS[level].about + (best ? '. Your best: ' + Math.floor(best * 100) + '%' : '');
   }
   screen(name) {
     this.name = name; const show = { title: ['#title'], starting: ['#title'], play: ['#hud'], paused: ['#hud', '#paused'], end: ['#end'], sync: ['#sync'], demo: ['#hud'] }[name] || [];
@@ -1645,11 +1656,11 @@ class UI {
   busy(on) { this.waiting = on; $('#play').disabled = on; if (on) this.loading(this.loaded || 0); else $('#play').textContent = 'Play'; }
   act(name, sub) { const a = $('#act'), n = $('#number'); n.classList.add('quiet'); clearTimeout(this.actT); this.actT = setTimeout(() => n.classList.remove('quiet'), 2150); a.firstElementChild.textContent = name; a.lastElementChild.textContent = sub; if (a.animate) a.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .74 }, { opacity: 0 }], { duration: 2500 }); }
   say(text, ms) { const h = $('#hint'); clearTimeout(this.hintT); h.textContent = text; h.classList.add('on'); this.hintT = setTimeout(() => h.classList.remove('on'), ms); }
-  hint(id) { if (id === 'current') this.say(TOUCH ? 'Long strip: keep your finger down until it ends' : 'Long strip: keep the key down until it ends', 5200); if (id === 'towers') this.say('Joined notes: both sides at once', 4600); }
-  intro() { const runs = store.get('runs.city', 0); store.set('runs.city', runs + 1); $('#hud').classList.toggle('keys', !TOUCH); if (runs > 2) return; this.say('Notes come down the water on the beat', 3300); setTimeout(() => { if (this.name === 'play') this.say(TOUCH ? 'Tap the left or right side as each one fills its frame' : 'Press F or J as each one fills its frame', 6400); }, 3700); }
+  hint(id) { if (id === 'current') this.say(TOUCH ? 'Long strip: keep your finger down until it ends' : 'Long strip: keep the key down until it ends', 5200); if (id === 'towers') this.say('Joined notes: press both keys at once', 4600); }
+  intro() { const runs = store.get('runs.six', 0); store.set('runs.six', runs + 1); $('#hud').classList.toggle('keys', !TOUCH); if (runs > 2) return; this.say(TOUCH ? 'Six keys, low notes left and high notes right. Try them' : 'Your keys are S D F and J K L. Try them', 3900); setTimeout(() => { if (this.name === 'play') this.say(TOUCH ? 'Tap a key when a note fills its frame' : 'Press a key when a note fills its frame', 6000); }, 4300); }
   streak(n) { this.count = n; if (this.name !== 'play' && this.name !== 'demo') return; const e = $('#number'); if (n >= 5) e.textContent = n; e.classList.toggle('on', n >= 5); }
   judge(lane, text, good, miss) {
-    const e = this.says[lane][this.sayAt[lane] ^= 1], old = this.says[lane][this.sayAt[lane] ^ 1]; if (old.getAnimations) old.getAnimations().forEach(a => a.cancel()); e.textContent = text; e.className = good ? 'good' : miss ? 'miss' : '';
+    const hand = handOf(lane), e = this.says[hand][this.sayAt[hand] ^= 1], old = this.says[hand][this.sayAt[hand] ^ 1]; if (old.getAnimations) old.getAnimations().forEach(a => a.cancel()); e.textContent = text; e.className = good ? 'good' : miss ? 'miss' : '';
     if (e.animate) e.animate([{ opacity: 1 }, { opacity: 1, offset: .45 }, { opacity: 0 }], { duration: miss ? 460 : 560 });
   }
   mix(on) { $('#mix').hidden = !on; $('#score').hidden = on; $('#end').classList.toggle('open', on); if (on) $('.parts').innerHTML = MIXER_PARTS.map(p => `<button type="button" data-part="${p.id}" aria-pressed="${p.id !== 'night'}">${p.name}</button>`).join(''); }
@@ -1663,7 +1674,7 @@ class UI {
   place() {
     if (this.placed) return; this.placed = true; const { W, H, w } = this, g = w.g, put = (e, x, y) => { e.style.left = x.toFixed(1) + 'px'; e.style.top = y.toFixed(1) + 'px'; };
     const top = w.project(0, g.slabH, g.far), edge = w.project(g.slab / 2, g.slabH * .74, g.far), slab = (edge[0] - .5) * 2 * W, n = $('#number'); n.style.fontSize = (slab * .62).toFixed(1) + 'px'; put(n, W / 2, edge[1] * H); $('#act').style.top = Math.max(14, top[1] * H + slab * .16).toFixed(0) + 'px';
-    [0, 1].forEach(l => { const p = w.project((l ? 1 : -1) * g.lane, -.42, g.zp), x = p[0] * W, y = Math.min(p[1] * H, H - 58); for (const e of this.says[l]) put(e, x, y); put(document.querySelectorAll('.key')[l], x, y + 36); });
+    const foot = w.project(0, 0, g.zp)[1] * H, x = l => w.project(g.lanes[l], 0, g.zp)[0] * W, room = TOUCH ? 34 : 66; this.keys.forEach((k, l) => put(k, x(l), foot + 28)); const low = H < 480 && W > H; this.says.forEach((two, hand) => two.forEach(e => put(e, x(hand ? 4 + low : 1 - low), Math.min(foot + room, H - 20))));
   }
   fail(text) { document.body.innerHTML = '<p class="fail"><span>' + text + '</span></p>'; }
 }
@@ -1674,7 +1685,7 @@ class UI {
 class SyncCheck {
   constructor(game, ui) {
     this.g = game; this.ui = ui; this.on = false; this.gap = 0.6; $('#open-sync').onclick = () => this.open(); $('#sync-close').onclick = () => this.close(); $('#sync-go').onclick = () => this.run();
-    const tap = $('#sync-tap'), hit = ms => { if (this.on) { this.tap(ms); tap.classList.add('hit'); setTimeout(() => tap.classList.remove('hit'), 90); } }; tap.addEventListener('pointerdown', e => { e.preventDefault(); hit(stamp(e)); }); this.key = e => { if (this.on && !e.repeat && (e.code === 'Space' || e.code === 'KeyF' || e.code === 'KeyJ')) { e.preventDefault(); hit(stamp(e)); } };
+    const tap = $('#sync-tap'), hit = ms => { if (this.on) { this.tap(ms); tap.classList.add('hit'); setTimeout(() => tap.classList.remove('hit'), 90); } }; tap.addEventListener('pointerdown', e => { e.preventDefault(); hit(stamp(e)); }); this.key = e => { if (this.on && !e.repeat && (e.code === 'Space' || /^Key[SDFJKL]$/.test(e.code))) { e.preventDefault(); hit(stamp(e)); } };
   }
   idle(text, go) { this.on = false; $('#sync-text').textContent = text; $('#sync-go').textContent = go; $('#sync-go').hidden = false; $('#sync-tap').disabled = true; }
   open() { this.ui.screen('sync'); this.g.prepare(); this.g.ctx.resume(); $('#sync-dots').innerHTML = '<i></i>'.repeat(12); addEventListener('keydown', this.key); const lag = store.get('lag', null); this.idle(lag === null ? 'Tap along with the clicks, by ear. Use the headphones or speaker you will play with.' : 'Tap along with the clicks, by ear. Last time the sound was ' + Math.round(this.g.clock.latency * 1000) + ' ms late, and the game allows for that.', 'Start'); }
@@ -1722,17 +1733,17 @@ const PREVIEW = /[?&]preview\b/.test(location.search);
 
   // hands
   const hands = $('#hands'), down = new Map(), up = e => { const l = down.get(e.pointerId); if (l === undefined) return; down.delete(e.pointerId); if (![...down.values()].includes(l)) game.release(l); };
-  hands.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button) return; e.preventDefault(); const l = e.clientX < ui.W / 2 ? 0 : 1; down.set(e.pointerId, l); game.press(l, stamp(e)); });
+  hands.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button) return; e.preventDefault(); const x = world.laneAt(e.clientX), l = Math.floor(x); down.set(e.pointerId, l); game.press(l, stamp(e), x); });
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   hands.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); hands.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
   addEventListener('contextmenu', e => e.preventDefault()); addEventListener('gesturestart', e => e.preventDefault());
-  // keys: anything on the left half of the keyboard is the left hand
-  const LEFT = 'QWERTASDFGZXCVB12345', RIGHT = 'YUIOPHJKLNM67890', side = c => { if (c === 'ArrowLeft' || c === 'ShiftLeft') return 0; if (c === 'ArrowRight' || c === 'ShiftRight') return 1; const k = c.replace(/^(Key|Digit)/, ''); return k.length > 1 ? (/^(Semicolon|Quote|Comma|Period|Slash|BracketLeft)$/.test(k) ? 1 : -1) : LEFT.includes(k) ? 0 : RIGHT.includes(k) ? 1 : -1; };
+  // keys: S D F and J K L by their place on the keyboard, whatever the layout. 1 to 6 work too.
+  const lane = c => { const k = c.replace(/^(Key|Digit|Numpad)/, ''); return k.length > 1 ? -1 : k >= '1' && k <= String(KEYS) ? k - 1 : KEY_NAMES.indexOf(k); };
   addEventListener('keydown', e => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'Escape') { if (game.state === 'play') game.pause(); else if (game.state === 'paused') game.resume(); else if (ui.name === 'sync') sync.close(); return; }
-    if (ui.name === 'title' && (e.code === 'Space' || e.code === 'Enter') && (e.target === document.body || e.target.id === 'play')) { e.preventDefault(); play(); return; } if (game.state !== 'play') return; const l = side(e.code); if (l >= 0) { e.preventDefault(); game.press(l, stamp(e)); }
+    if (ui.name === 'title' && (e.code === 'Space' || e.code === 'Enter') && (e.target === document.body || e.target.id === 'play')) { e.preventDefault(); play(); return; } if (game.state !== 'play') return; const l = lane(e.code); if (l >= 0) { e.preventDefault(); game.press(l, stamp(e)); }
   });
-  addEventListener('keyup', e => { const l = side(e.code); if (l >= 0) game.release(l); });
+  addEventListener('keyup', e => { const l = lane(e.code); if (l >= 0) game.release(l); });
 
   // buttons
   const play = async () => { if (game.state !== 'title') return; ui.busy(!game.bank); await game.start(ui.level); if (game.state === 'play') ui.intro(); };
