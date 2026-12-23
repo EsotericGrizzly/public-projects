@@ -72,7 +72,10 @@ th:first-child{text-align:left}
 thead th{font-size:14px;font-weight:500;color:#C9C1E6;vertical-align:bottom;line-height:1.15;padding-left:10px}
 thead th:first-child{padding-left:0}
 .sum th,.sum td{border:0;color:var(--gold);font-weight:800}
-.preview #hud,.preview #say{display:none}
+/* Without 3D graphics there is at least the picture. */
+.still{background:#1D2F86 url(cover.jpg) center/cover no-repeat}
+.still #stage{visibility:hidden}
+.preview #hud,.preview #say,.preview #fail{display:none}
 
 @media (min-width:760px) and (min-height:560px){
   #title{gap:20px;padding-bottom:5vh}
@@ -784,7 +787,7 @@ class Sound {
   cue(kind, t, extra) {
     const now = this.ctx.currentTime, at = Math.max(now, t && t > now ? t : now); if (kind === 'no') return this.hit('dull', at, .5, 'fx'); if (kind === 'land') return this.hit('knock', at, .5, 'fx', .8); if (kind === 'check') { const c = this.chordNow; if (c) [0, 1, 2].forEach(i => this.box(this.near(c.pcs[i], 84), at + i * .07, .2, 'fx')); return; }
     if (kind === 'crash') { this.hit('shatter', at, .95, 'fx', extra === HIT.fall ? .75 : 1); const f = this.veil.frequency; f.cancelScheduledValues(at); f.setValueAtTime(16000, at); f.exponentialRampToValueAtTime(420, at + .09); f.setValueAtTime(420, at + .55); f.exponentialRampToValueAtTime(20000, at + 1.15); return; }
-    if (kind === 'pose') { this.hit('hej', at, .62, 'fx'); this.hit('crash', at, .3, 'fx', 1.15); this.hit('clap', at, .5, 'fx'); const c = this.chordNow; if (c) this.strings(this.voice(c, 67).concat(this.near(c.root, 79)), at, .16, .17, { a: .004, r: .12, from: 5200, to: 1600, time: .12, wide: true, bus: 'fx' }); return; }
+    if (kind === 'pose') { this.hit('hej', at, .5, 'fx'); this.hit('crash', at, .3, 'fx', 1.15); this.hit('clap', at, .5, 'fx'); const c = this.chordNow; if (c) this.strings(this.voice(c, 67).concat(this.near(c.root, 79)), at, .16, .17, { a: .004, r: .12, from: 5200, to: 1600, time: .12, wide: true, bus: 'fx' }); return; }
     if (kind === 'finish') { this.hit('crash', at, .6, 'fx'); this.hit('hej', at + .1, .5, 'fx'); }
   }
   near(pc, centre) { return centre + mod(pc - centre + 6, 12) - 6; }
@@ -1175,7 +1178,7 @@ const sklonuj = (n, a, b, c) => n + '\u00a0' + (n === 1 ? a : n >= 2 && n <= 4 ?
 class UI {
   constructor() { this.name = 'title'; this.words = []; this.word = -1; this.sayT = 0; }
   screen(name) { this.name = name; for (const s of ['title', 'pause', 'end', 'fail']) $('#' + s).hidden = s !== name; $('#hud').hidden = name === 'title' || name === 'end' || name === 'fail'; document.body.dataset.screen = name; if (name !== 'play') $('#say').classList.remove('show'); }
-  fail(text) { $('#fail-text').textContent = text; this.screen('fail'); }
+  fail(text) { $('#fail-text').textContent = text; document.body.classList.add('still'); this.screen('fail'); }
   lesson(L, i) {
     $('#lesson').textContent = (i + 1) + '. ' + L.name; const box = $('#beat'); box.replaceChildren(); box.className = L.hops.length > 5 ? 'dense' : ''; this.words = L.hops.map((t, k) => { const e = document.createElement('span'); e.style.left = (t / L.bar * 100) + '%'; e.style.width = ((k + 1 < L.hops.length ? L.hops[k + 1] : L.bar) - t) / L.bar * 100 + '%'; e.innerHTML = '<b></b><i></i>'; e.firstChild.textContent = L.words[k]; box.append(e); return e; }); this.word = -1;
   }
@@ -1236,6 +1239,7 @@ const hooks = {
     $('#hud').hidden = true; store.set('last', 0);
     if (PREVIEW) { setTimeout(() => game.start(Math.floor(Math.random() * list.length), clock.audio() + .3), 4500); } for (let k = 0; k < 5; k++) setTimeout(() => view && view.burst((Math.random() - .5) * 6, 3 + Math.random() * 2, -rows - 2 - Math.random() * 3, 40, LOOK.venecek.crowd, 5, { thin: 1, size: .2, g: 4, life: 2.6 }), k * 420); if (sound) sound.cue('finish'); if (!PREVIEW) setTimeout(() => { if (game.state !== 'end') return; const pars = list.map((_, i) => par(i)), r = ui.results(list, game.stats, game.first, pars); $('#end-line').textContent = r.hits ? `Dotančeno. Cestou ses rozbil ${r.hits}×.` : 'Dotančeno, a bez jediného nárazu!'; ui.screen('end'); $('#again').focus({ preventScroll: true }); }, 3400); },
 };
+if (PREVIEW) document.body.classList.add('preview');
 try { view = new View(new Gfx($('#stage')), list, REDUCED); } catch (e) { console.error(e); ui.fail('Hra potřebuje WebGL 2. Otevři ji prosím v aktuálním Safari, Chromu, Edgi nebo Firefoxu.'); stopped = true; }
 if (!stopped) {
   view.rows = rows; if (typeof Title !== 'undefined') view.title = new Title(); game = new Game(list, rows, hooks); game.touchy = TOUCH; game.con.rate = store.get('rate', 1);
