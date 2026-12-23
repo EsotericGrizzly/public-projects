@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Do taktu</title>
+<meta name="description" content="Rytmická hra: jsi čtverec, který neumí stát. Skáče na každou dobu, ty jen říkáš kam, a tvary kolem hrají, střílejí a kutálejí se přesně podle hudby.">
+<meta name="theme-color" content="#1D2F86">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Do taktu">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Do taktu">
+<meta property="og:description" content="Taneční pro jeden čtverec. Nestojí, skáče do rytmu a všechno kolem hraje s ním.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://esotericgrizzly.github.io/public-projects/do-taktu/">
+<meta property="og:image" content="https://esotericgrizzly.github.io/public-projects/do-taktu/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%233460D8'/%3E%3Crect x='15' y='15' width='34' height='34' rx='7' fill='%23F7E4BF'/%3E%3Crect x='24' y='25' width='5' height='9' rx='2.5' fill='%231B1830'/%3E%3Crect x='35' y='25' width='5' height='9' rx='2.5' fill='%231B1830'/%3E%3C/svg%3E">
+<style>@font-face{font-family:Jost;font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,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) format('woff2')}
+@font-face{font-family:Jost;font-weight:100 900;font-display:block;unicode-range:U+100-17F;src:url(data:font/woff2;base64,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) format('woff2')}
+:root{--cream:#FFF1D0;--ink:#1B1830;--gold:#FFC42E;--bg:#1D2F86;--sans:Jost,"Century Gothic",Futura,"Avenir Next",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--cream);font:500 17px/1.4 var(--sans);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+body{position:fixed;inset:0}
+[hidden]{display:none!important}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.big{background:var(--gold);color:var(--ink);font-weight:800;font-size:22px;line-height:1;min-height:60px;padding:0 30px;border-radius:14px;box-shadow:0 6px 0 #B97F0C;transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 #B97F0C}
+
+#hud{position:absolute;inset:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+#where{width:min(296px,calc(100% - 66px));background:var(--ink);border-radius:14px;padding:9px 8px 10px 14px}
+#lesson{margin:0 0 3px;font-weight:600;font-size:15px;line-height:1.15;color:#C9C1E6}
+#beat{position:relative;height:35px}
+#beat span{position:absolute;top:0;display:block}
+#beat b{display:block;font-weight:700;font-size:18px;line-height:20px;color:var(--cream);opacity:.55}
+#beat.dense b{font-size:15px;letter-spacing:-.01em}
+#beat i{display:block;width:9px;height:9px;border-radius:2.5px;background:var(--cream);opacity:.35;margin-top:4px;transform-origin:0 50%}
+#beat .on b{opacity:1;color:var(--gold)}
+#beat .on i{opacity:1;background:var(--gold);transform:scale(1.45)}
+#pause-btn{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:52px;height:52px;pointer-events:auto;display:grid;place-items:center;background:var(--ink);border-radius:14px}
+#pause-btn svg{width:26px;height:26px;fill:var(--cream)}
+#say{position:absolute;left:50%;bottom:max(9vh,calc(env(safe-area-inset-bottom) + 24px));transform:translate(-50%,16px);margin:0;width:max-content;max-width:min(88vw,520px);padding:10px 18px;border-radius:12px;background:var(--ink);color:var(--cream);font-weight:600;text-align:center;text-wrap:balance;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+#say.show{opacity:1;transform:translate(-50%,0)}
+
+#title{position:absolute;left:0;right:0;bottom:0;padding:0 20px max(22px,calc(env(safe-area-inset-bottom) + 14px));display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;pointer-events:none}
+#title>*{pointer-events:auto}
+#title h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lede{margin:0;font-weight:700;font-size:clamp(21px,5.6vw,28px);line-height:1.15}
+#picks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:520px}
+#picks button{min-height:44px;padding:0 15px;border-radius:11px;background:var(--c);font-weight:700;border-bottom:4px solid var(--r)}
+#picks button:active{transform:translateY(2px)}
+
+.sheet{position:absolute;inset:0;margin:auto;width:min(440px,calc(100% - 28px));height:max-content;max-height:calc(100% - 28px);overflow:auto;background:var(--ink);border-radius:20px;padding:26px 24px 24px;display:flex;flex-direction:column;gap:16px}
+.sheet h2{margin:0;font-weight:800;font-size:34px;line-height:1}
+.sheet p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button,.set button{min-height:44px;padding:0 14px;border-radius:10px;background:#363056;font-weight:600}
+.row button{flex:1 1 auto}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+.set>div{display:flex;align-items:center;gap:6px}
+.set [aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.set output{min-width:64px;text-align:center;font-feature-settings:"tnum"}
+.note{font-size:15px;color:#C9C1E6}
+table{border-collapse:collapse;width:100%;font-feature-settings:"tnum"}
+th,td{padding:7px 0;text-align:right;font-weight:600;border-bottom:1px solid #3A3459}
+th:first-child{text-align:left}
+thead th{font-size:14px;font-weight:500;color:#C9C1E6;vertical-align:bottom;line-height:1.15;padding-left:10px}
+thead th:first-child{padding-left:0}
+.sum th,.sum td{border:0;color:var(--gold);font-weight:800}
+.preview #hud,.preview #say{display:none}
+
+@media (min-width:760px) and (min-height:560px){
+  #title{gap:20px;padding-bottom:5vh}
+  .lede{font-size:32px}
+  #hud{padding-top:18px;padding-left:18px}
+  #pause-btn{top:18px;right:18px}
+  #lesson{font-size:17px}
+  #beat{height:40px}
+  #beat b{font-size:21px;line-height:24px}
+  #beat.dense b{font-size:18px}
+  #where{width:352px;padding:12px 10px 13px 18px}
+}
+@media (max-height:480px){
+  #title{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px 16px;padding-bottom:12px}
+  .lede{width:100%;font-size:20px}
+  .big{min-height:48px;font-size:19px}
+  .sheet{gap:10px;padding:16px 18px;width:min(620px,calc(100% - 28px))}
+  .sheet h2{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){#say,.big{transition:none}}
+</style>
+</head>
+<body data-screen="title">
+<canvas id="stage" aria-label="Taneční parket"></canvas>
+<div id="hud" hidden>
+  <div id="where"><p id="lesson"></p><div id="beat" aria-hidden="true"></div></div>
+  <button id="pause-btn" type="button" aria-label="Pauza"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+</div>
+<p id="say" role="status"></p>
+<main id="title">
+  <h1>Do taktu</h1>
+  <p class="lede">Taneční pro jeden čtverec</p>
+  <button id="play" class="big" type="button">Začít tančit</button>
+  <div id="picks" role="group" aria-label="Lekce"></div>
+</main>
+<section id="pause" class="sheet" hidden aria-labelledby="pause-h">
+  <h2 id="pause-h">Pauza</h2>
+  <p id="keys"></p>
+  <button id="resume" class="big" type="button">Pokračovat</button>
+  <div class="row"><button id="restart" type="button">Lekce od začátku</button><button id="skip" type="button">Přeskočit kousek</button><button id="home" type="button">Zpět na úvod</button></div>
+  <div class="set"><span id="rate-l">Tempo</span><div id="rate" role="group" aria-labelledby="rate-l"><button type="button" value="0.7">70 %</button><button type="button" value="0.85">85 %</button><button type="button" value="1">100 %</button></div></div>
+  <div class="set"><span>Zpoždění zvuku</span><div><button id="less" type="button" aria-label="Ubrat zpoždění">−</button><output id="shift">0 ms</output><button id="more" type="button" aria-label="Přidat zpoždění">+</button></div></div>
+  <p class="note">Zvuk jde v bezdrátových sluchátkách později než obraz? Přidej zpoždění.</p>
+</section>
+<section id="end" class="sheet" hidden aria-labelledby="end-h">
+  <h2 id="end-h">Věneček</h2>
+  <p id="end-line"></p>
+  <table id="table"><thead><tr><th scope="col">Lekce</th><th scope="col">Tvoje skoky</th><th scope="col">Nejkratší cesta</th><th scope="col">Nárazy</th></tr></thead><tbody></tbody></table>
+  <p id="skipped" class="note" hidden>* Kousek jsi přeskočil.</p>
+  <button id="again" class="big" type="button">Ještě jednou</button>
+  <div class="row"><button id="end-home" type="button">Zpět na úvod</button></div>
+</section>
+<section id="fail" class="sheet" hidden><h2>Tady to nepojede</h2><p id="fail-text"></p></section>
+<noscript><p>Hra potřebuje zapnutý JavaScript.</p></noscript>
+<script>
+(() => {
+'use strict';
+// ───────── small helpers ─────────
+const TAU = Math.PI * 2;
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, k) => a + (b - a) * k;
+const smooth = k => (k = clamp(k), k * k * (3 - 2 * k));
+const outCubic = k => 1 - Math.pow(1 - clamp(k), 3);
+const inCubic = k => Math.pow(clamp(k), 3);
+const outBack = (k, s = 1.70158) => { k = clamp(k) - 1; return 1 + (s + 1) * k * k * k + s * k * k; };
+const outElastic = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 + Math.pow(2, -9 * k) * Math.sin((k * 9 - .75) * TAU / 3.2);
+const mod = (a, n) => ((a % n) + n) % n;
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const lcm = (a, b) => a / gcd(a, b) * b;
+const approach = (v, to, rate, dt) => to + (v - to) * Math.exp(-rate * dt);
+// Repeatable random numbers, so scenery never changes between visits.
+const seeded = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const hash = (a, b = 0, c = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 974634777) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+// Saved progress. Storage can be missing (private mode, sandboxed preview).
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('do-taktu.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('do-taktu.' + k, JSON.stringify(v)); } catch (e) { /* not saved */ } },
+};
+
+// ───────── rules: pure logic, shared by the game, the autoplayer and the tests ─────────
+// Time is counted in ticks (sixteenth notes) from the start of a lesson. Every shape is a pure
+// function of the tick, so what you see, what you hear and what hits you can never drift apart.
+const W = 7, MID = 3;
+const HIT = { piston: 1, clamp: 2, rotor: 3, ball: 4, bolt: 5, saw: 6, fall: 7 };
+const UP = [0, 1], DOWN = [0, -1], LEFT = [-1, 0], RIGHT = [1, 0];
+
+// How many events of a repeating pattern have happened up to and including tick n.
+function countAt(pat, len, n) { const loop = Math.floor(n / len), k = n - loop * len; let c = loop * pat.length; for (const t of pat) if (t <= k) c++; return c; }
+function coveredBy(r, a) {
+  const d = [[1, 0], [0, 1], [-1, 0], [0, -1]][mod(a, 4)], out = [], R = r.r;
+  for (let dz = -R; dz <= R; dz++) for (let dx = -R; dx <= R; dx++) if (dx * d[0] + dz * d[1] >= 1 && dx * dx + dz * dz <= (R + .5) * (R + .5)) out.push([r.x + dx, r.z + dz]);
+  return out;
+}
+
+function compile(def) {
+  const L = { ...def, len: def.rows.length, pistons: [], clamps: [], rotors: [], lanes: [], guns: [], saws: [], plates: [], texts: def.texts || [], stars: [] };
+  L.hold = def.hold || 2; L.solid = new Uint8Array(W * L.len); L.void = new Uint8Array(W * L.len);
+  const plen = p => L.bar * (L.long && L.long[p] || 1);
+  def.rows.forEach((row, z) => {
+    const o = typeof row === 'string' ? { r: row } : row, s = o.r;
+    if (s.length !== W) throw new Error(`${def.id} row ${z}: "${s}" has ${s.length} tiles`);
+    let run = null;
+    for (let x = 0; x < W; x++) {
+      const c = s[x], i = z * W + x;
+      if (c === '#') L.solid[i] = 1;
+      else if (c === ' ') L.void[i] = 1;
+      else if (c === 'o' || c === 'x') L.pistons.push({ x, z, pat: c === 'o' ? 'K' : 'X' });
+      else if (c === '*') L.stars.push([x, z]);
+      else if (c === 'R' || c === 'L') { L.solid[i] = 1; L.rotors.push({ x, z, dir: c === 'R' ? 1 : -1, a: o.a ? (Array.isArray(o.a) ? o.a[L.rotors.filter(q => q.z === z).length] : o.a) : 0, r: o.big || 1, pat: o.p || 'C' }); }
+      else if (c >= 'A' && c <= 'D') L.plates.push({ x, z, set: c });
+      if (c === 'c') { if (run) run.n++; else L.clamps.push(run = { x, z, n: 1, pat: 'C' }); } else run = null;
+    }
+    for (const q of o.lane ? [].concat(o.lane) : []) L.lanes.push({ z, dir: q.d, form: q.f, pat: q.p || 'B' });
+    for (const q of o.gun ? [].concat(o.gun) : []) L.guns.push({ z, x: q.d > 0 ? -1 : W, dx: q.d, dz: 0, pat: q.p || 'T', sp: q.sp || 2, n: 0 });
+    for (const q of o.down ? [].concat(o.down) : []) { L.guns.push({ z, x: q.x, dx: 0, dz: -1, pat: q.p || 'T', sp: q.sp || 2, n: 0, reach: q.n || 9 }); L.solid[z * W + q.x] = 1; }
+    for (const q of o.saw ? [].concat(o.saw) : []) L.saws.push({ path: q.path.map(([x, dz]) => [x, z + dz]), at: q.at || [0], pat: q.p || 'S', dir: q.d || 1 });
+  });
+  for (const g of L.guns) { let x = g.x + g.dx, z = g.z + g.dz, n = 0; while (x >= 0 && x < W && z >= 0 && z < L.len && !L.solid[z * W + x] && n < (g.reach || 99)) { n++; x += g.dx; z += g.dz; } g.n = n; }
+
+  // Everything repeats after P ticks.
+  let P = L.bar; const need = (pat, cycle) => { const pl = plen(pat), c = L.pat[pat].length; P = lcm(P, pl * cycle / gcd(c, cycle)); };
+  for (const p of L.pistons.concat(L.clamps)) P = lcm(P, plen(p.pat));
+  for (const r of L.rotors) need(r.pat, 4);
+  for (const l of L.lanes) need(l.pat, l.form.length);
+  for (const s of L.saws) need(s.pat, s.path.length);
+  for (const g of L.guns) P = lcm(P, plen(g.pat));
+  if (L.plates.length) P = lcm(P, L.bar * L.chordBars * L.chordSets.length);
+  L.P = P; const N = W * L.len; L.N = N;
+  L.hit = new Uint8Array(P * N); L.from = new Int16Array(P * N).fill(-1); L.hole = new Uint8Array(P * N);
+  const has = (pat, k) => L.pat[pat].includes(k);
+  for (let n = 0; n < P; n++) {
+    const base = n * N, mark = (x, z, kind, fx, fz) => { if (x < 0 || x >= W || z < 0 || z >= L.len) return; const i = base + z * W + x; L.hit[i] = kind; if (fx !== undefined && fx >= 0 && fx < W && fz >= 0) L.from[i] = fz * W + fx; };
+    for (const p of L.pistons) for (let h = 0; h < L.hold; h++) if (has(p.pat, mod(n - h, plen(p.pat)))) mark(p.x, p.z, HIT.piston);
+    for (const c of L.clamps) for (let h = 0; h < L.hold; h++) if (has(c.pat, mod(n - h, plen(c.pat)))) for (let i = 0; i < c.n; i++) mark(c.x + i, c.z, HIT.clamp);
+    for (const r of L.rotors) for (const [x, z] of coveredBy(r, r.a + r.dir * countAt(L.pat[r.pat], plen(r.pat), n))) mark(x, z, HIT.rotor);
+    for (const l of L.lanes) { const c = countAt(L.pat[l.pat], plen(l.pat), n), moved = has(l.pat, mod(n, plen(l.pat))); for (let x = 0; x < W; x++) if (l.form[mod(x - l.dir * c, l.form.length)] === 'o') mark(x, l.z, HIT.ball, moved ? x - l.dir : undefined, l.z); }
+    for (const g of L.guns) { const pl = plen(g.pat); for (const t of L.pat[g.pat]) for (let age = mod(n - t, pl); age < g.n * g.sp; age += pl) { const k = Math.floor(age / g.sp), x = g.x + g.dx * (k + 1), z = g.z + g.dz * (k + 1); mark(x, z, HIT.bolt, age % g.sp === 0 && k > 0 ? x - g.dx : undefined, z - g.dz); } }
+    for (const s of L.saws) { const c = countAt(L.pat[s.pat], plen(s.pat), n), moved = has(s.pat, mod(n, plen(s.pat))), m = s.path.length; for (const at of s.at) { const [x, z] = s.path[mod(at + s.dir * c, m)], [fx, fz] = s.path[mod(at + s.dir * (c - 1), m)]; mark(x, z, HIT.saw, moved ? fx : undefined, fz); } }
+    for (let i = 0; i < N; i++) if (L.void[i]) L.hole[base + i] = 1;
+    for (const p of L.plates) if (!plateOn(L, p.set, n)) L.hole[base + p.z * W + p.x] = 1;
+  }
+  // Hop timetable: at[k] is the tick of hop k, wait[k] how long the square then stays put.
+  L.H = P / L.bar * L.hops.length;
+  L.hopTick = k => Math.floor(k / L.hops.length) * L.bar + L.hops[mod(k, L.hops.length)];
+  L.coolHops = 2 * L.hops.length;
+  return L;
+}
+// A floor plate is there while its chord sounds, and from a beat before the chord starts.
+function plateOn(L, set, n) {
+  const cl = L.bar * L.chordBars, m = L.chordSets.length, k = mod(Math.floor(n / cl), m), into = mod(n, cl);
+  return L.chordSets[k].includes(set) || (into >= cl - L.plateLead && L.chordSets[(k + 1) % m].includes(set));
+}
+const blocked = (L, x, z) => x < 0 || x >= W || z < 0 || (z < L.len && L.solid[z * W + x] === 1);
+
+// Hop at tick n from (x,z) to (nx,nz), then stay there until tick n2. Returns what hit you, or 0.
+function hopHits(L, x, z, nx, nz, n, n2) {
+  if (nz >= L.len || nz < 0) return 0;
+  const N = L.N, P = L.P, to = nz * W + nx; let b = mod(n, P) * N;
+  if (L.hit[b + to]) return L.hit[b + to];
+  if (z < L.len && z >= 0) { const s = L.from[b + z * W + x]; if (s === to && (nx !== x || nz !== z)) return L.hit[b + z * W + x]; }
+  if (L.hole[b + to]) return HIT.fall;
+  for (let m = n + 1; m < n2; m++) { b = mod(m, P) * N; if (L.hit[b + to]) return L.hit[b + to]; if (L.hole[b + to]) return HIT.fall; }
+  return 0;
+}
+
+// Distance (in hops) to the end of the lesson from every situation, by working backwards.
+// State: tile, hop number within the period, pose cooldown.
+const MOVES = [UP, LEFT, RIGHT, DOWN];
+function solve(L, usePose = true, goal = L.len - 1) {
+  const C = usePose ? L.coolHops + 1 : 1, H = L.H, N = L.N, S = N * H * C, id = (i, h, c) => (i * H + h) * C + c;
+  const dist = new Int32Array(S).fill(-1), prev = Array.from({ length: S }, () => null), queue = [];
+  for (let z = 0; z < L.len; z++) for (let x = 0; x < W; x++) {
+    const i = z * W + x; if (L.solid[i]) continue;
+    for (let h = 0; h < H; h++) {
+      const n = L.hopTick(h), n2 = L.hopTick(h + 1), h2 = (h + 1) % H;
+      if (z >= goal) { for (let c = 0; c < C; c++) { const s = id(i, h, c); if (dist[s] < 0) { dist[s] = 0; queue.push(s); } } continue; }
+      for (const [dx, dz] of MOVES) {
+        const nx = x + dx, nz = z + dz; if (blocked(L, nx, nz) || hopHits(L, x, z, nx, nz, n, n2)) continue;
+        for (let c = 0; c < C; c++) { const t = id(nz * W + nx, h2, Math.max(0, c - 1)); (prev[t] || (prev[t] = [])).push(id(i, h, c)); }
+      }
+      if (usePose) { const t = id(i, h2, L.coolHops); (prev[t] || (prev[t] = [])).push(id(i, h, 0)); }
+    }
+  }
+  for (let q = 0; q < queue.length; q++) { const s = queue[q]; if (prev[s]) for (const p of prev[s]) if (dist[p] < 0) { dist[p] = dist[s] + 1; queue.push(p); } }
+  return { dist, C, H, get: (x, z, h, c = 0) => z >= goal ? 0 : dist[id(z * W + x, mod(h, H), Math.min(c, C - 1))] };
+}
+
+// ───────── lessons ─────────
+// Rows run from the start (first line) to the end. '.' floor  '#' speaker (wall)  'o' 'x' pistons
+// 'c' clamps  'R' 'L' turning half-moons (counter/clockwise)  '*' a good spot for a pose  'A' 'B' lit plates
+const safe = n => Array(n).fill('.......');
+const LANE = (d, f, p) => ({ r: '.......', lane: { d, f, p } }), GUN = (d, p) => ({ r: '.......', gun: { d, p } });
+const around3 = (x, dz) => [[x - 1, dz - 1], [x, dz - 1], [x + 1, dz - 1], [x + 1, dz], [x + 1, dz + 1], [x, dz + 1], [x - 1, dz + 1], [x - 1, dz]];
+const across = [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1].map(x => [x, 0]);
+const LESSONS_RAW = [
+  {
+    id: 'dupak', name: 'Dupák', bpm: 104, bar: 16, hops: [0, 4, 8, 12], words: ['dup', 'dup', 'tlesk', 'a'],
+    pat: { K: [0, 4], C: [8] },
+    rows: [
+      ...safe(8),
+      'ooooooo', ...safe(3), 'ooooooo', ...safe(3), 'ooooooo',
+      ...safe(3),
+      '##...##', '.......', '..#####', '.......', '#####..',
+      ...safe(3),
+      'ccccccc', ...safe(2), 'ooooooo', 'ccccccc', 'ccccccc',
+      ...safe(3),
+      '###o###', '###o###', '###*###', '###o###', '###o###',
+      ...safe(4),
+      'ooooooo', 'ccccccc', 'ccccccc', '.......', 'ooooooo', 'ccccccc', 'ccccccc', '.......', 'ooooooo', 'ccccccc', 'ccccccc',
+      ...safe(5),
+    ],
+    checks: [19, 27, 35, 43],
+    hints: { 0: 'Počkej na druhé dup a pak drž směr dopředu.', 19: 'Do strany se chodí stejně jako dopředu.', 27: 'Lišty se sevřou jen na tlesk.', 35: 'Zapózuj na hvězdě. Jednu dobu zůstaneš stát.', 43: 'Vyraz hned po druhém dup a nepouštěj.' },
+    texts: [
+      { z: 3.5, lines: ['drž šipku', 'a jdeš'], touch: ['táhni prstem', 'a drž'] }, { z: 6.1, lines: ['dup, dup… teď!'] },
+      { z: 35.5, lines: ['mezerník = póza', 'na chvíli stojíš'], touch: ['ťukni = póza', 'na chvíli stojíš'], size: 118 }, { z: 44.05, lines: ['teď rovně', 'a nezastavuj'] },
+    ],
+  },
+  {
+    id: 'valcik', name: 'Valčík', bpm: 116, bar: 12, hops: [0, 4, 8], words: ['raz', 'dva', 'tři'],
+    pat: { K: [0], C: [4, 8] },
+    rows: [
+      ...safe(7),
+      '##...##', '##.R.##', '##...##',
+      ...safe(3),
+      '...#...', { r: '.R.#.L.', a: [0, 2] }, '...#...',
+      ...safe(3),
+      'ooooooo', ...safe(2), 'ooooooo', ...safe(2), 'ooooooo',
+      ...safe(3),
+      '...####', { r: '.R.####', a: 1 }, '......#', { r: '###.L.#', a: 3 }, '###...#',
+      ...safe(3),
+      '#.....#', '#.....#', { r: '#..R..#', big: 2, a: 1 }, '#.....#', '#.....#',
+      ...safe(3),
+      'ooooooo', '.......', '...#...', { r: '.L.#.R.', a: [2, 0] }, '...#...', '.......', 'ooooooo',
+      ...safe(5),
+    ],
+    checks: [11, 17, 27, 35, 43],
+    hints: { 0: 'Otáčí se na dva a na tři. Jdi stejným směrem jako on.', 11: 'Vyber si jednu stranu a jdi s ním dokola.', 17: 'Písty kopou jen na raz.', 27: 'Obejdi prvního, přestup a pokračuj s druhým.', 35: 'I s velkým se jde dokola, jen těsně kolem středu.', 43: 'Písty kopou na raz, půlkruhy se točí na dva a na tři.' },
+    texts: [{ z: 2, lines: ['valčík'], size: 210 }, { z: 4.8, lines: ['toč se s ním'] }],
+  },
+  {
+    id: 'cacha', name: 'Ča-ča', bpm: 114, bar: 16, hops: [0, 4, 8, 10, 12], words: ['raz', 'dva', 'ča', 'ča', 'ča'],
+    pat: { K: [0, 4], T: [8, 10, 12], U: [0, 4] },
+    rows: [
+      ...safe(7),
+      GUN(1), ...safe(2), GUN(-1), GUN(1),
+      ...safe(3),
+      'ooooooo', GUN(1), 'ooooooo',
+      ...safe(3),
+      GUN(1), GUN(-1), GUN(1), GUN(-1),
+      ...safe(3),
+      '.......', '.#...#.', '.......', '...#...', '.......', '.#...#.', '.......',
+      { r: '.......', down: [{ x: 0, n: 8 }, { x: 2, n: 8, p: 'U' }, { x: 4, n: 8, p: 'U' }, { x: 6, n: 8 }] },
+      ...safe(3),
+      'ooooooo', GUN(1), GUN(-1), 'ooooooo', GUN(1), 'ooooooo',
+      ...safe(5),
+    ],
+    checks: [13, 19, 26, 37],
+    hints: { 0: 'Tři rány přijdou vždycky na ča-ča-ča. Vběhni za nimi.', 13: 'Písty kopou na raz a na dva.', 19: 'Mezi trojicemi je vždycky mezera.', 26: 'Za bednou jsi v bezpečí. Přebíhej mezi salvami.', 37: 'Počkej na poslední ča a běž.' },
+    texts: [{ z: 2, lines: ['ča-ča'], size: 210 }, { z: 4.6, lines: ['střílí na ča-ča-ča'] }],
+  },
+  {
+    id: 'polka', name: 'Polka', bpm: 102, bar: 16, hops: [0, 2, 4, 8, 10, 12], words: ['raz', 'dva', 'tři', 'raz', 'dva', 'tři'],
+    pat: { K: [0, 8], B: [0, 4, 8, 12], Q: [0, 2, 4, 6, 8, 10, 12, 14], C: [4, 12] },
+    rows: [
+      ...safe(7),
+      LANE(1, 'o...'), ...safe(2), LANE(1, 'o...'), LANE(-1, 'o...'),
+      ...safe(3),
+      LANE(1, 'oo..'), LANE(-1, 'oo..'), LANE(1, 'oo..'),
+      ...safe(3),
+      LANE(-1, 'o.......', 'Q'), 'ccccccc', LANE(1, 'o.......', 'Q'),
+      ...safe(3),
+      '#..#..#', LANE(1, 'o...'), LANE(-1, 'o...'), '#..#..#', LANE(1, 'o...'), LANE(-1, 'o...'), '#..#..#',
+      ...safe(3),
+      LANE(1, 'o...'), LANE(1, '.o..'), LANE(1, '..o.'), LANE(1, '...o'), LANE(1, 'o...'), LANE(1, '.o..'),
+      ...safe(5),
+    ],
+    checks: [13, 19, 25, 35],
+    hints: { 0: 'Kroužek ukazuje, kam se koule odkutálí.', 13: 'Hledej mezeru a klidně uhni do strany.', 19: 'Tady jsou koule dvakrát rychlejší.', 25: 'Mezi bednami se houpej do stran, tam tě nic netrefí.', 35: 'Jdi šikmo ve směru koulí.' },
+    texts: [{ z: 2, lines: ['polka'], size: 210 }, { z: 4.8, lines: ['tři rychlé kroky', 'a nádech'] }],
+  },
+  {
+    id: 'disco', name: 'Disco', bpm: 118, bar: 16, hops: [0, 4, 8, 12], words: ['unc', 'unc', 'unc', 'unc'],
+    pat: { K: [0, 8], X: [4, 12], S: [2, 6, 10, 14] }, chordBars: 1, chordSets: ['A', 'B'], plateLead: 4,
+    rows: [
+      ...safe(7),
+      ' AAABB ', ' AAABB ', ' BBBAA ', ' BBBAA ', ' AAABB ', ' AAABB ',
+      ...safe(3),
+      { r: '.......', saw: { path: across, at: [0] } }, '.......', { r: '.......', saw: { path: across, at: [6] } },
+      ...safe(3),
+      'xoxoxox', 'oxoxoxo', 'xoxoxox', 'oxoxoxo',
+      ...safe(3),
+      '...#...', { r: '.#.#.#.', saw: [{ path: around3(1, 0), at: [0, 4] }, { path: around3(5, 0), at: [2, 6], d: -1 }] }, '...#...',
+      ...safe(3),
+      'xoxo#ox', 'oxoxoxo', '#oxoxo#', 'oxoxoxo', 'xo#oxox', 'oxoxoxo', 'xoxo#ox', 'oxoxoxo',
+      ...safe(5),
+    ],
+    checks: [14, 20, 27, 33],
+    hints: { 0: 'Nová podlaha se rozsvítí o dobu dřív. Přeskoč, než stará zhasne.', 14: 'Kroužek ukazuje, kam pila skočí.', 20: 'Rozbije tě to hned na kraji? Zapózuj, posuneš se o dobu.', 27: 'Pila je stejně rychlá jako ty. Drž se za ní.', 33: 'Když jsi v rytmu, nic tě netrefí. Když ne, zapózuj.' },
+    texts: [{ z: 2, lines: ['disco'], size: 210 }, { z: 4.8, lines: ['co svítí, drží'] }, { z: 20.5, lines: ['jdeš mimo?', 'póza tě posune'], size: 118 }],
+  },
+  {
+    id: 'venecek', name: 'Věneček', bpm: 122, bar: 16, hops: [0, 4, 8, 12], words: ['a', 'teď', 'všich-', 'ni'],
+    pat: { K: [0, 4], C: [8], X: [4, 12], T: [0, 2, 4], B: [0, 4, 8, 12], S: [2, 6, 10, 14] }, chordBars: 1, chordSets: ['A', 'B'], plateLead: 4,
+    rows: [
+      ...safe(7),
+      'ooooooo', GUN(1), 'ccccccc', GUN(-1),
+      ...safe(3),
+      '...#...', { r: '.R.#.L.', a: [0, 2], p: 'X' }, '...#...', '.......', LANE(1, 'o...'), LANE(-1, 'o...'),
+      ...safe(3),
+      ' AAABB ', ' AAABB ', ' BBBAA ', ' BBBAA ', '.......', { r: '.......', saw: { path: across, at: [0, 6] } },
+      ...safe(3),
+      'ooooooo', 'ccccccc', 'ccccccc', '.......', 'ooooooo', 'ccccccc', 'ccccccc', '.......', 'ooooooo', 'ccccccc', 'ccccccc', '.......', 'ooooooo', 'ccccccc', 'ccccccc', '.......',
+      ...safe(4),
+    ],
+    checks: [12, 21, 30],
+    hints: { 0: 'Po druhém dup vyraz a nezastavuj.', 12: 'Projdi s půlkruhem dokola a pak mezi koulemi.', 21: 'Nová podlaha se rozsvítí o dobu dřív.', 30: 'Vyraz hned po druhém dup a drž až na pódium.' },
+    texts: [{ z: 2, lines: ['věneček'], size: 200 }, { z: 4.6, lines: ['všichni dohromady'] }, { z: 30.65, lines: ['a teď rovně!'] }],
+  },
+];
+
+// ───────── drawing: a small WebGL 2 renderer for painted wooden shapes ─────────
+const V3 = {
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+};
+const M4 = {
+  mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; },
+  persp(f, asp, n, r) { const t = 1 / Math.tan(f / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (r + n) / (n - r); o[11] = -1; o[14] = 2 * r * n / (n - r); return o; },
+  ortho(l, r, b, t, n, f) { const o = new Float32Array(16); o[0] = 2 / (r - l); o[5] = 2 / (t - b); o[10] = -2 / (f - n); o[12] = -(r + l) / (r - l); o[13] = -(t + b) / (t - b); o[14] = -(f + n) / (f - n); o[15] = 1; return o; },
+  look(e, c, u) { const z = V3.norm(V3.sub(e, c)), x = V3.norm(V3.cross(u, z)), y = V3.cross(z, x); return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -V3.dot(x, e), -V3.dot(y, e), -V3.dot(z, e), 1]); },
+  point(m, p) { const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; return [(m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w, (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w, (m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]) / w]; },
+};
+const Q = {
+  id: [0, 0, 0, 1],
+  axis(x, y, z, a) { const s = Math.sin(a / 2); return [x * s, y * s, z * s, Math.cos(a / 2)]; },
+  y: a => [0, Math.sin(a / 2), 0, Math.cos(a / 2)],
+  mul: (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]],
+};
+const lin = v => v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4);
+const hex = h => { const n = parseInt(h.slice(1), 16); return [lin((n >> 16) / 255), lin((n >> 8 & 255) / 255), lin((n & 255) / 255)]; };
+const mixc = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+
+// ── shapes ──
+const Shapes = {
+  // Box whose edges stay equally round however it is stretched. Position holds the corner, normal the direction out of it.
+  box(S) {
+    const P = [], N = [], I = [], k = [];
+    for (let i = 0; i <= S; i++) k.push([-1, Math.tan((-1 + i / S) * Math.PI / 4)]); for (let i = 0; i <= S; i++) k.push([1, Math.tan(i / S * Math.PI / 4)]);
+    const m = k.length;
+    for (let f = 0; f < 6; f++) {
+      const ax = f >> 1, s = f & 1 ? -1 : 1, u = (ax + 1) % 3, v = (ax + 2) % 3, base = P.length / 3;
+      for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) { const n = [0, 0, 0], c = [0, 0, 0]; n[ax] = s; n[u] = k[i][1]; n[v] = k[j][1]; c[ax] = s; c[u] = k[i][0]; c[v] = k[j][0]; N.push(...V3.norm(n)); P.push(...c); }
+      for (let i = 0; i < m - 1; i++) for (let j = 0; j < m - 1; j++) { const a = base + i * m + j, b = a + m; s > 0 ? I.push(a, b, b + 1, a, b + 1, a + 1) : I.push(a, b + 1, b, a, a + 1, b + 1); }
+    }
+    return { P, N, I, round: true };
+  },
+  // Upright slab from an outline (counter-clockwise seen from above), with a rounded top edge.
+  slab(pts, bevel, B, centre = [0, 0]) {
+    const P = [], N = [], I = [], n = pts.length, ring = (y, off, ny) => { for (const [x, z, nx, nz] of pts) { const c = Math.sqrt(1 - ny * ny); P.push(x - nx * off, y, z - nz * off); N.push(nx * c, ny, nz * c); } };
+    ring(0, 0, 0); for (let b = 0; b <= B; b++) { const a = b / B * Math.PI / 2; ring(1 - bevel + bevel * Math.sin(a), bevel * (1 - Math.cos(a)), Math.sin(a)); }
+    for (let r = 0; r <= B; r++) for (let i = 0; i < n; i++) { const a = r * n + i, b = r * n + (i + 1) % n; I.push(a, b, b + n, a, b + n, a + n); }
+    const top = (B + 1) * n, base = P.length / 3; for (let i = 0; i < n; i++) { P.push(P[(top + i) * 3], 1, P[(top + i) * 3 + 2]); N.push(0, 1, 0); }
+    P.push(centre[0], 1, centre[1]); N.push(0, 1, 0); for (let i = 0; i < n; i++) I.push(base + i, base + (i + 1) % n, base + n);
+    return { P, N, I };
+  },
+  // Convex outline with rounded corners. z grows towards the viewer, so corners are listed clockwise on screen.
+  rounded(corners, r, seg) {
+    const out = [], n = corners.length;
+    for (let i = 0; i < n; i++) {
+      const p = corners[(i + n - 1) % n], c = corners[i], q = corners[(i + 1) % n], e = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+      const d1 = e(p, c), d2 = e(c, q), n1 = [-d1[1], d1[0]], n2 = [-d2[1], d2[0]], s = 1 + n1[0] * n2[0] + n1[1] * n2[1], m = [c[0] - (n1[0] + n2[0]) / s * r, c[1] - (n1[1] + n2[1]) / s * r];
+      const a1 = Math.atan2(n1[1], n1[0]); let da = Math.atan2(n2[1], n2[0]) - a1; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU;
+      for (let k = 0; k <= seg; k++) { const a = a1 + da * k / seg; out.push([m[0] + Math.cos(a) * r, m[1] + Math.sin(a) * r, Math.cos(a), Math.sin(a)]); }
+    }
+    return out;
+  },
+  disc(seg, bevel = .1) { const o = []; for (let i = 0; i < seg; i++) { const a = -i / seg * TAU; o.push([Math.cos(a) * .5, Math.sin(a) * .5, Math.cos(a), Math.sin(a)]); } return Shapes.slab(o, bevel, 3); },
+  // Half-moon blade: flat edge at x=0, bulging to +x, half-width 1.
+  moon(R, cut, seg, r) {
+    const a = Math.acos(cut / R), o = [], c = []; for (let i = 0; i <= seg; i++) { const t = a - 2 * a * i / seg; c.push([Math.cos(t) * R - cut, Math.sin(t) * R]); }
+    return Shapes.rounded(c, r, 2);
+  },
+  sphere(w, h) { const P = [], N = [], I = []; for (let j = 0; j <= h; j++) for (let i = 0; i <= w; i++) { const a = j / h * Math.PI, b = i / w * TAU, n = [Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)]; N.push(...n); P.push(n[0] * .5, n[1] * .5, n[2] * .5); } for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = j * (w + 1) + i, b = a + w + 1; I.push(a, a + 1, b, b, a + 1, b + 1); } return { P, N, I }; },
+  gear(teeth, r0, r1, bevel) {
+    const o = [], step = TAU / teeth, pt = (r, a) => [Math.cos(a) * r, Math.sin(a) * r], raw = [];
+    for (let i = teeth; i > 0; i--) { const a = i * step; raw.push(pt(r1, a), pt(r0, a - step * .12), pt(r0 + (r1 - r0) * .45, a - step * .55)); }
+    for (let i = 0; i < raw.length; i++) { const p = raw[(i + raw.length - 1) % raw.length], q = raw[(i + 1) % raw.length], d = [q[0] - p[0], q[1] - p[1]], l = Math.hypot(...d); o.push([raw[i][0], raw[i][1], -d[1] / l, d[0] / l]); }
+    return Shapes.slab(o, bevel, 1);
+  },
+  ring(R, r, seg, bevel) { // flat ring, lying down
+    const P = [], N = [], I = [], prof = [[R, 0, 1, 0], [R, 1 - bevel, 1, 0], [R - bevel * .3, 1 - bevel * .3, .7, .7], [R - bevel, 1, 0, 1], [r + bevel, 1, 0, 1], [r + bevel * .3, 1 - bevel * .3, -.7, .7], [r, 1 - bevel, -1, 0], [r, 0, -1, 0]], m = prof.length;
+    for (let i = 0; i <= seg; i++) { const a = -i / seg * TAU, c = Math.cos(a), s = Math.sin(a); for (const [q, y, nr, ny] of prof) { P.push(c * q, y, s * q); N.push(c * nr, ny, s * nr); } }
+    for (let i = 0; i < seg; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j, b = a + m; I.push(a, b, b + 1, a, b + 1, a + 1); }
+    return { P, N, I };
+  },
+};
+
+const LIGHT = `
+uniform highp sampler2DShadow uShadow; uniform vec3 uSun, uSky, uGround, uFog, uEye; uniform vec4 uFogR; uniform vec3 uSunCol; uniform float uTexel;
+in vec4 vSh; in vec3 vW;
+float shadow(vec3 N){
+  vec3 p = vSh.xyz * .5 + .5; if (p.x < .002 || p.y < .002 || p.x > .998 || p.y > .998 || p.z > 1.) return 1.;
+  float b = .0009 + .0016 * (1. - max(dot(N, uSun), 0.)); float s = 0.; vec2 q = fract(sin(vec2(dot(gl_FragCoord.xy, vec2(12.9898,78.233)), dot(gl_FragCoord.xy, vec2(39.346,11.135)))) * 43758.5453) - .5;
+  const vec2 D[8] = vec2[8](vec2(-.94,-.4), vec2(.95,-.77), vec2(-.09,-.93), vec2(.34,.29), vec2(-.92,.46), vec2(-.38,-.28), vec2(.44,.98), vec2(-.24,.95));
+  for (int i = 0; i < 8; i++) s += texture(uShadow, vec3(p.xy + (D[i] * 1.9 + q * .9) * uTexel, p.z - b)); return s * .125;
+}
+vec3 finish(vec3 c){
+  float f = smoothstep(uFogR.x, uFogR.y, -vW.z) ; float d = smoothstep(uFogR.z, uFogR.w, vW.y); c = mix(c, uFog, max(f, 1. - d));
+  c = c / (1. + c * .12) * 1.12; return pow(clamp(c, 0., 1.), vec3(1. / 2.2));
+}`;
+const SOLID_VS = `#version 300 es
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 iPos; layout(location=3) in vec4 iRot; layout(location=4) in vec4 iScl; layout(location=5) in vec4 iCol;
+uniform mat4 uVP, uSVP; uniform float uRound;
+out vec4 vSh; out vec3 vW, vN, vL, vS, vO; out vec4 vC; flat out vec2 vK;
+vec3 rot(vec4 q, vec3 v){ return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+void main(){
+  vec3 s = iScl.xyz, p, n = aN;
+  if (uRound > 0.) { vec3 h = s * .5; float r = min(uRound, min(h.x, min(h.y, h.z))); p = aP * (h - r) + aN * r; vL = p / max(h, .001) * .5; }
+  else { p = aP * s; n = normalize(aN / max(s, .001)); vL = aP; }
+  vS = p; vO = rot(iRot, p); vec3 w = vO + iPos.xyz; vN = rot(iRot, n); vW = w; vSh = uSVP * vec4(w, 1.); vC = vec4(iCol.rgb, iPos.w); vK = vec2(iScl.w, iCol.w); gl_Position = uVP * vec4(w, 1.);
+}`;
+const SOLID_FS = `#version 300 es
+precision highp float; precision highp int;
+in vec3 vN, vL, vS, vO; in vec4 vC; flat in vec2 vK; out vec4 o; uniform vec4 uFace, uFace2; uniform vec3 uInk, uGold;` + LIGHT + `
+float h1(vec3 p){ p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float ns(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(h1(i), h1(i + vec3(1,0,0)), f.x), mix(h1(i + vec3(0,1,0)), h1(i + vec3(1,1,0)), f.x), f.y), mix(mix(h1(i + vec3(0,0,1)), h1(i + vec3(1,0,1)), f.x), mix(h1(i + vec3(0,1,1)), h1(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+float aa(float d){ return clamp(.5 - d / max(fwidth(d), 1e-4), 0., 1.); }
+void main(){
+  vec3 N = normalize(vN), V = normalize(uEye - vW), c = vC.rgb; float em = vC.a, k = vK.y, gloss = .22; int pat = int(vK.x + .5); vec3 glow = vec3(0.);
+  if (pat == 1) { // floor tile: painted boards
+    float g = ns(vec3(vW.x * 1.1, vW.z * 9., 3.)) * .5 + ns(vec3(vW.x * 3., vW.z * 26., 9.)) * .5; c *= .93 + .14 * g; gloss = .1;
+  } else if (pat == 2) { // ball with a painted band
+    float b = aa(abs(vL.y) - .13) ; c = mix(c, vec3(.96,.9,.78), b); gloss = .5;
+  } else if (pat == 3) { // piston: the circle on top fills up before it kicks
+    float r = length(vL.xz); if (vL.y > .9) { c = mix(c, c * .62, aa(abs(r - .415) - .02)); float f = aa(r - .36 * k); c = mix(c, uGold, f); glow += uGold * f * .25 * k; }
+  } else if (pat == 4) { // lit plate
+    float d = max(abs(vL.x), abs(vL.z)); float e = smoothstep(.5, .1, d); if (N.y > .5) { glow += c * (.35 + .75 * e) * k; c *= .55; } else glow += c * .25 * k;
+  } else if (pat == 5) { // the square: bare wood, a face, and a border that refills after a pose
+    vec3 q = vS * vec3(2.2, 13., 13.); float g = ns(q + ns(vS * 5.) * 1.6); c *= .9 + .17 * g; gloss = .16;
+    if (vL.y > .485) {
+      vec2 p = vL.xz * vec2(1., 1.); float d = abs(box(p, vec2(.43), .11)) - .028; float a = atan(p.x, -p.y) / 6.28318; a = a < 0. ? a + 1. : a; float on = step(a, uFace.w + .0001); c = mix(c, mix(c * .74, uGold, on), aa(d)); glow += uGold * aa(d) * on * uFace2.x;
+      vec2 e = p - uFace.xy; float open = max(.02, uFace.z); float ey = min(box(e - vec2(-.125, 0.), vec2(.056, .098 * open), .05 * min(1., open * 1.6)), box(e - vec2(.125, 0.), vec2(.056, .098 * open), .05 * min(1., open * 1.6))); c = mix(c, uInk, aa(ey));
+    }
+  } else if (pat == 6) { // speaker
+    vec2 p = abs(N.y) > .5 ? vS.xz : (abs(N.z) > .5 ? vS.xy : vS.zy); float r = length(p), R = .3 + .05 * k; vec3 b = c; c = mix(c, uInk * 1.6 + c * .12, aa(r - R)); c = mix(c, b * .55, aa(abs(r - R) - .022)); float in1 = aa(r - (.1 + .05 * k)); c = mix(c, uGold, in1); glow += uGold * in1 * .3 * k;
+  } else if (pat == 7) { // someone in the audience
+    if (vL.y > .9) { vec2 e = vO.xz - vec2(0., k), q = vec2(abs(e.x) - .092, e.y * .72); c = mix(c, uInk, aa(length(q) - .037)); }
+  } else if (pat == 9) { gloss = 0.; } else if (pat == 8) { gloss = .7; float r = length(vL.xz); c = mix(c, c * .6, aa(abs(r - .2) - .012)); c = mix(c, uInk, aa(r - .07)); }
+  float nl = max(dot(N, uSun), 0.), sh = nl > 0. ? shadow(N) : 0.; vec3 amb = mix(uGround, uSky, N.y * .5 + .5);
+  amb *= .62 + .38 * smoothstep(-.02, .5, vW.y + (N.y > .5 ? .5 : 0.));
+  vec3 H = normalize(uSun + V); float sp = pow(max(dot(N, H), 0.), 42.) * gloss * sh, fr = pow(1. - max(dot(N, V), 0.), 4.) * .12;
+  vec3 col = c * (amb + uSunCol * nl * sh) + uSunCol * sp + uSky * fr + glow + c * em;
+  o = vec4(finish(col), 1.);
+}`;
+const DEPTH_VS = `#version 300 es
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 iPos; layout(location=3) in vec4 iRot; layout(location=4) in vec4 iScl;
+uniform mat4 uSVP; uniform float uRound; vec3 rot(vec4 q, vec3 v){ return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+void main(){ vec3 s = iScl.xyz, p; if (uRound > 0.) { vec3 h = s * .5; float r = min(uRound, min(h.x, min(h.y, h.z))); p = aP * (h - r) + aN * r; } else p = aP * s; gl_Position = uSVP * vec4(rot(iRot, p) + iPos.xyz, 1.); }`;
+const DEPTH_FS = `#version 300 es
+precision mediump float; void main(){}`;
+// Paint on the floor: marks, rings, beams, sparkle. kind picks the shape, p is its progress.
+const PAINT_VS = `#version 300 es
+layout(location=0) in vec2 aP; layout(location=1) in vec4 iA; layout(location=2) in vec4 iB; layout(location=3) in vec4 iC; layout(location=4) in vec4 iD;
+uniform mat4 uVP, uSVP; out vec2 vP; out vec4 vC; flat out vec4 vD; out vec3 vW; out vec4 vSh; out vec2 vZ;
+void main(){ vec2 q = aP * iB.xy * .5; float c = cos(iA.w), s = sin(iA.w); vec3 w = vec3(iA.x + q.x * c + q.y * s, iA.y, iA.z - q.x * s + q.y * c); vP = aP; vZ = iB.xy; vC = iC; vD = vec4(iB.zw, iD.xy); vW = w; vSh = uSVP * vec4(w, 1.); gl_Position = uVP * vec4(w, 1.); }`;
+const PAINT_FS = `#version 300 es
+precision highp float; precision highp int; in vec2 vP, vZ; in vec4 vC; flat in vec4 vD; out vec4 o;` + LIGHT + `
+float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+float aa(float d){ return clamp(.5 - d / max(fwidth(d), 1e-4), 0., 1.); }
+void main(){
+  int k = int(vD.x + .5); float p = vD.y, a = 0., t = vD.z; vec2 q = vP * vZ * .5; float R = min(vZ.x, vZ.y) * .5;
+  if (k == 0) a = aa(box(q, vZ * .5 * p - .02, .1 * p));
+  else if (k == 1) a = aa(length(q) - R * p);
+  else if (k == 2) a = aa(abs(length(q) - R * p + t) - t);
+  else if (k == 3) { float d = box(q, vZ * .5 - .05, .13); a = aa(abs(d) - t); }
+  else if (k == 4) { float g = atan(q.x, q.y), r = length(q) / R; a = aa((abs(fract(g / 6.28318 * 12. + p) - .5) - .25) * r) * smoothstep(1., .35, r) * smoothstep(.12, .3, r); }
+  else if (k == 5) { float r = length(vP); a = pow(max(0., 1. - r), 2.) ; }
+  else if (k == 6) { float y = abs(vP.y); a = smoothstep(1., .55, y) * (.55 + .45 * smoothstep(.5, 0., y)); }
+  else if (k == 7) { vec2 u = vP; float d = abs(u.x) + u.y * .9; a = aa(abs(d) - .2) * step(abs(u.x), .92); }
+  else if (k == 8) { float d = max(length(vec2(vP.x * .5 + .5, vP.y)) - 1., -vP.x - 1.); a = aa(d); }
+  else if (k == 9) { float s = fract((q.x + q.y) * 2.2 + p); a = aa((abs(s - .5) - .25) * .45) * aa(box(q, vZ * .5 - .04, .1)); }
+  if (a <= .002) discard; float f = smoothstep(uFogR.x, uFogR.y, -vW.z); vec3 c = vC.rgb; float lit = vD.w; if (lit < .5) c *= .55 + .6 * shadow(vec3(0., 1., 0.));
+  a *= vC.a * (1. - f); c = pow(clamp(c / (1. + c * .12) * 1.12, 0., 1.), vec3(1. / 2.2)); o = vec4(c * a, a * (lit > 1.5 ? 0. : 1.));
+}`;
+const SIGN_FS = `#version 300 es
+precision highp float; in vec2 vP, vZ; in vec4 vC; flat in vec4 vD; out vec4 o; uniform sampler2D uTex;` + LIGHT + `
+void main(){ float a = texture(uTex, vP * .5 + .5).a * vC.a; if (a < .004) discard; a *= 1. - smoothstep(uFogR.x, uFogR.y, -vW.z); vec3 c = vC.rgb * (.5 + .62 * shadow(vec3(0., 1., 0.))); o = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)) * a, a); }`;
+
+class Gfx {
+  constructor(canvas) {
+    this.canvas = canvas; const gl = this.gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('no WebGL 2');
+    this.lost = false; canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; }); canvas.addEventListener('webglcontextrestored', () => { this.init(); this.lost = false; if (this.onrestore) this.onrestore(); });
+    this.init(); this.scale = 1; this.resize();
+  }
+  init() {
+    const gl = this.gl; this.max = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 2048); this.progs = { solid: this.program(SOLID_VS, SOLID_FS), depth: this.program(DEPTH_VS, DEPTH_FS), paint: this.program(PAINT_VS, PAINT_FS), sign: this.program(PAINT_VS, SIGN_FS) };
+    const tri = (r, a0 = 0) => [0, 1, 2].map(i => { const a = a0 - i * TAU / 3; return [Math.cos(a) * r, Math.sin(a) * r]; });
+    this.mesh = {}; const add = (n, m, cap, round) => { this.mesh[n] = this.upload(m, cap, round || 0); };
+    add('tile', Shapes.box(1), 900, .05); add('box', Shapes.box(3), 700, .085); add('bit', Shapes.box(1), 500, .03);
+    add('disc', Shapes.disc(36, .1), 300); add('puck', Shapes.disc(40, .035), 300); add('tri', Shapes.slab(Shapes.rounded(tri(.62), .09, 4), .12, 3), 260); add('moon', Shapes.slab(Shapes.moon(1.62, .5, 18, .07), .16, 3, [.4, 0]), 60);
+    add('half', Shapes.slab(Shapes.moon(.5, 0, 18, .06), .12, 3, [.2, 0]), 200); add('ball', Shapes.sphere(28, 18), 260); add('saw', Shapes.gear(12, .36, .5, .03), 60); add('ring', Shapes.ring(.5, .33, 32, .12), 120);
+    const q = this.quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, q); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    this.paintCap = 900; this.paintData = new Float32Array(this.paintCap * 16); this.paintN = 0; this.paintBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.paintBuf); gl.bufferData(gl.ARRAY_BUFFER, this.paintData.byteLength, gl.DYNAMIC_DRAW);
+    this.paintVao = gl.createVertexArray(); gl.bindVertexArray(this.paintVao); gl.bindBuffer(gl.ARRAY_BUFFER, q); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, this.paintBuf); for (let i = 0; i < 4; i++) { gl.enableVertexAttribArray(1 + i); gl.vertexAttribPointer(1 + i, 4, gl.FLOAT, false, 64, i * 16); gl.vertexAttribDivisor(1 + i, 1); } gl.bindVertexArray(null);
+    this.signBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.signBuf); gl.bufferData(gl.ARRAY_BUFFER, 64, gl.DYNAMIC_DRAW); this.signVao = gl.createVertexArray(); gl.bindVertexArray(this.signVao); gl.bindBuffer(gl.ARRAY_BUFFER, q); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, this.signBuf); for (let i = 0; i < 4; i++) { gl.enableVertexAttribArray(1 + i); gl.vertexAttribPointer(1 + i, 4, gl.FLOAT, false, 64, i * 16); gl.vertexAttribDivisor(1 + i, 1); } gl.bindVertexArray(null);
+    this.signs = [];
+    const S = this.shadowSize = this.max; this.shadowTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, S, S); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    this.shadowFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.shadowTex, 0); gl.drawBuffers([gl.NONE]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  program(vs, fs) {
+    const gl = this.gl, p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error('shader: ' + gl.getShaderInfoLog(h)); }
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('link: ' + gl.getProgramInfoLog(p)); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u };
+  }
+  upload(m, cap, round) {
+    const gl = this.gl, n = m.P.length / 3, v = new Float32Array(n * 6); for (let i = 0; i < n; i++) { v.set(m.P.slice(i * 3, i * 3 + 3), i * 6); v.set(m.N.slice(i * 3, i * 3 + 3), i * 6 + 3); }
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.I), gl.STATIC_DRAW); const data = new Float32Array(cap * 16), buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
+    for (let i = 0; i < 4; i++) { gl.enableVertexAttribArray(2 + i); gl.vertexAttribPointer(2 + i, 4, gl.FLOAT, false, 64, i * 16); gl.vertexAttribDivisor(2 + i, 1); } gl.bindVertexArray(null); return { vao, buf, data, cap, n: 0, count: m.I.length, round, shy: 0 };
+  }
+  resize() { const c = this.canvas, dpr = Math.min(window.devicePixelRatio || 1, 2.25) * this.scale, w = Math.max(2, Math.round(c.clientWidth * dpr)), h = Math.max(2, Math.round(c.clientHeight * dpr)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } this.asp = w / h; }
+  begin() { for (const k in this.mesh) this.mesh[k].n = 0; this.paintN = 0; }
+  // Add one solid. em: own glow, pat: surface pattern, k: pattern value.
+  put(name, x, y, z, sx, sy, sz, c, q = Q.id, em = 0, pat = 0, k = 0) {
+    const m = this.mesh[name]; if (m.n >= m.cap) return; const d = m.data, o = m.n++ * 16;
+    d[o] = x; d[o + 1] = y; d[o + 2] = z; d[o + 3] = em; d[o + 4] = q[0]; d[o + 5] = q[1]; d[o + 6] = q[2]; d[o + 7] = q[3]; d[o + 8] = sx; d[o + 9] = sy; d[o + 10] = sz; d[o + 11] = pat; d[o + 12] = c[0]; d[o + 13] = c[1]; d[o + 14] = c[2]; d[o + 15] = k;
+  }
+  // Add one floor mark. lit: 0 takes shadows, 1 flat, 2 adds light.
+  paint(kind, x, y, z, w, h, c, alpha, p = 1, rot = 0, t = .03, lit = 0) {
+    if (this.paintN >= this.paintCap || alpha <= .003) return; const d = this.paintData, o = this.paintN++ * 16;
+    d[o] = x; d[o + 1] = y; d[o + 2] = z; d[o + 3] = rot; d[o + 4] = w; d[o + 5] = h; d[o + 6] = kind; d[o + 7] = p; d[o + 8] = c[0]; d[o + 9] = c[1]; d[o + 10] = c[2]; d[o + 11] = alpha; d[o + 12] = t; d[o + 13] = lit; d[o + 14] = 0; d[o + 15] = 0;
+  }
+  sign(canvas) { const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 8); return t; }
+  draw(cam, env, signs) {
+    if (this.lost) return; const gl = this.gl, S = this.shadowSize; const P = M4.persp(cam.fov, this.asp, 4, 90), V = M4.look(cam.eye, cam.at, [0, 1, 0]); this.vp = M4.mul(P, V);
+    // The light covers what the camera can see of the floor.
+    const f = [cam.at[0], 0, cam.at[2] + cam.shadowZ], sv = M4.look([f[0] + env.sun[0] * 40, env.sun[1] * 40, f[2] + env.sun[2] * 40], f, [0, 0, -1]), w = cam.shadowW, sp = M4.ortho(-w, w, -cam.shadowH, cam.shadowH, 10, 70), svp = M4.mul(sp, sv);
+    for (const k in this.mesh) { const m = this.mesh[k]; if (!m.n) continue; gl.bindBuffer(gl.ARRAY_BUFFER, m.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.data, 0, m.n * 16); }
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFbo); gl.viewport(0, 0, S, S); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); let u = this.progs.depth.u; gl.useProgram(this.progs.depth.p); gl.uniformMatrix4fv(u.uSVP, false, svp);
+    for (const k in this.mesh) { const m = this.mesh[k]; if (!m.n) continue; gl.uniform1f(u.uRound, m.round); gl.bindVertexArray(m.vao); gl.drawElementsInstanced(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0, m.n); }
+    gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    const g = env.fog.map(v => Math.pow(clamp(v / (1 + v * .12) * 1.12), 1 / 2.2)); gl.clearColor(g[0], g[1], g[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex);
+    const common = u => { gl.uniformMatrix4fv(u.uVP, false, this.vp); gl.uniformMatrix4fv(u.uSVP, false, svp); gl.uniform1i(u.uShadow, 0); gl.uniform3fv(u.uSun, env.sun); gl.uniform3fv(u.uSky, env.sky); gl.uniform3fv(u.uGround, env.ground); gl.uniform3fv(u.uSunCol, env.sunCol); gl.uniform3fv(u.uFog, env.fog); gl.uniform3fv(u.uEye, cam.eye); gl.uniform4f(u.uFogR, cam.fog0, cam.fog1, -6, -1.6); gl.uniform1f(u.uTexel, 1 / S * 2); };
+    u = this.progs.solid.u; gl.useProgram(this.progs.solid.p); common(u); gl.uniform4fv(u.uFace, env.face); gl.uniform4fv(u.uFace2, env.face2); gl.uniform3fv(u.uInk, env.ink); gl.uniform3fv(u.uGold, env.gold);
+    for (const k in this.mesh) { const m = this.mesh[k]; if (!m.n) continue; gl.uniform1f(u.uRound, m.round); gl.bindVertexArray(m.vao); gl.drawElementsInstanced(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0, m.n); }
+    gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+    if (signs && signs.length) { u = this.progs.sign.u; gl.useProgram(this.progs.sign.p); common(u); gl.uniform1i(u.uTex, 1); gl.activeTexture(gl.TEXTURE1); gl.bindVertexArray(this.signVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.signBuf); for (const s of signs) { gl.bindTexture(gl.TEXTURE_2D, s.tex); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([s.x, s.y, s.z, 0, s.w, s.h, 0, 1, s.c[0], s.c[1], s.c[2], s.a, 0, 0, 0, 0])); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1); } gl.activeTexture(gl.TEXTURE0); }
+    if (this.paintN) { u = this.progs.paint.u; gl.useProgram(this.progs.paint.p); common(u); gl.bindBuffer(gl.ARRAY_BUFFER, this.paintBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.paintData, 0, this.paintN * 16); gl.bindVertexArray(this.paintVao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.paintN); }
+    gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.bindVertexArray(null);
+  }
+}
+
+// ───────── conductor: keeps musical time and hands every tick to the sound ─────────
+class Conductor {
+  constructor(lessons, onTick) { this.lessons = lessons; this.onTick = onTick; this.rate = 1; this.seg = null; this.next = null; }
+  part(i, t0) { const L = this.lessons[i]; return { i, L, t0, from: t0, tick: 60 / (L.bpm * this.rate) / 4 }; }
+  start(i, t0) { this.seg = this.part(i, t0); this.next = null; this.tail = this.seg; this.n = 0; this.want = null; this.fresh = false; }
+  tempo(rate) { this.rate = rate; this.fresh = true; }
+  // The lesson changes on the next bar line that has not been scheduled yet.
+  change(i) { if (this.tail.i !== i) this.want = i; }
+  pump(until) {
+    if (!this.tail) return;
+    for (let guard = 0; guard < 400; guard++) {
+      const s = this.tail, t = s.t0 + this.n * s.tick; if (t > until) return;
+      // A new tempo also waits for the bar line, and carries on from the same place in the music.
+      if (this.fresh && this.n > 0 && this.n % s.L.bar === 0) { this.fresh = false; if (this.want === null) { const q = this.part(s.i, 0); q.from = t; q.t0 = t - this.n * q.tick; q.keep = true; this.tail = this.next = q; continue; } }
+      if (this.want !== null && this.n > 0 && this.n % s.L.bar === 0) { this.tail = this.next = this.part(this.want, t); this.n = 0; this.want = null; continue; }
+      this.onTick(s, this.n, t); this.n++;
+    }
+  }
+  // After a long gap (tab in the background) skip what can no longer be played.
+  catchUp(time) { const s = this.tail; if (!s) return; const n = Math.ceil((time - s.t0) / s.tick); if (n > this.n) this.n = n; }
+}
+
+// ───────── the music, written out ─────────
+// Tunes are lists of note:length in sixteenths, one group per bar. '-' rests.
+const NOTE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
+const midi = s => { const m = /^([A-G][#b]?)(-?\d)$/.exec(s); return 12 * (+m[2] + 1) + NOTE[m[1]]; };
+const KINDS = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], 9: [0, 4, 10, 14], sus: [0, 5, 7], 5: [0, 7] };
+function chord(s) { const [name, low] = s.split('/'), m = /^([A-G][#b]?)(.*)$/.exec(name), root = NOTE[m[1]], set = KINDS[m[2]]; if (!set) throw new Error('chord ' + s); return { name: s, root, bass: low ? NOTE[low] : root, pcs: set.map(i => (root + i) % 12) }; }
+const tune = s => s.trim().split('|').map(bar => { let t = 0; const out = []; for (const w of bar.trim().split(/\s+/)) { const [n, l] = w.split(':'); if (n !== '-') out.push([t, midi(n), +l]); t += +l; } return out; });
+const changes = s => s.trim().split('|').map(b => b.trim().split(/\s+/).map(chord));
+
+const SCORE = {
+  dupak: {
+    chords: changes('Dm | Am | C | Dm | F | C | Am | Dm | Dm | C | F | C | Dm | C | G Am | Dm'),
+    lead: tune(`D5:4 A4:4 D5:2 E5:2 F5:4 | E5:2 D5:2 C5:4 A4:8 | C5:4 G4:4 C5:2 D5:2 E5:4 | D5:2 C5:2 A4:4 D5:8 | F5:4 C5:4 F5:2 G5:2 A5:4 | G5:2 E5:2 C5:4 G5:8 | A5:4 G5:2 F5:2 E5:4 C5:4 | D5:12 -:4 |
+      A4:4 D5:4 F5:2 E5:2 D5:4 | E5:4 C5:4 E5:2 D5:2 C5:4 | C5:4 F5:4 A5:2 G5:2 F5:4 | E5:2 F5:2 G5:4 E5:8 | F5:2 E5:2 D5:4 F5:2 G5:2 A5:4 | G5:4 E5:4 C5:4 E5:4 | B4:2 C5:2 D5:4 E5:4 C5:4 | D5:12 -:4`),
+  },
+  valcik: {
+    chords: changes('Am | E/G# | C/G | D/F# | F | Am/E | B7/D# | E7 | Am | Dm | G | C | F | Dm | E7 | Am'),
+    lead: tune(`E5:8 C5:4 | B4:8 E5:4 | G5:8 E5:4 | A5:6 G5:2 F#5:4 | F5:8 A4:4 | E5:8 C5:4 | D#5:4 F#5:4 B4:4 | E5:4 D5:4 B4:4 |
+      A5:8 E5:4 | A5:4 F5:4 D5:4 | G5:8 D5:4 | G5:4 E5:4 C5:4 | F5:8 C5:4 | F5:4 D5:4 A4:4 | G#4:4 B4:4 E5:4 | A4:8 -:4`),
+    low: tune(`A3:8 E4:4 | G#3:8 B3:4 | G3:8 C4:4 | F#3:8 A3:4 | F3:8 C4:4 | E3:8 A3:4 | D#4:8 B3:4 | E4:4 D4:4 B3:4 | C4:8 E4:4 | D4:8 F4:4 | B3:8 D4:4 | C4:8 G3:4 | A3:8 C4:4 | A3:8 D4:4 | B3:8 G#3:4 | A3:8 -:4`),
+  },
+  cacha: {
+    chords: changes('Am7 | D9 | Am7 | D9 | Fmaj7 | E7 | Am7 | E7'),
+    lead: tune('A5:3 G5:1 E5:4 -:8 | F#5:3 E5:1 D5:4 -:8 | A5:2 C6:2 A5:4 -:8 | F#5:2 A5:2 D5:4 -:8 | C6:3 A5:1 F5:4 -:8 | B5:3 G#5:1 E5:4 -:8 | A5:2 B5:2 C6:4 -:8 | B5:4 G#5:4 -:8'),
+    shots: ['E5 E5 A5', 'D5 D5 F#5', 'E5 E5 A5', 'F#5 E5 D5', 'A5 A5 F5', 'G#5 G#5 B5', 'E5 G5 A5', 'B5 G#5 E5'].map(s => s.split(' ').map(midi)),
+  },
+  polka: {
+    chords: changes('F | F | C7 | C7 | C7 | C7 | F C7 | F | Bb | Bb | F | F | C7 | C7 | F | C7 F'),
+    lead: tune(`C5:2 F5:2 A5:2 F5:2 C6:4 A5:4 | A5:2 G5:2 F5:2 G5:2 A5:4 C5:4 | C5:2 E5:2 G5:2 E5:2 Bb5:4 G5:4 | G5:2 F5:2 E5:2 F5:2 G5:4 C5:4 | C5:2 E5:2 G5:2 E5:2 Bb5:4 G5:4 | C6:2 Bb5:2 G5:2 E5:2 D5:2 E5:2 F5:2 G5:2 | A5:2 C6:2 A5:2 F5:2 G5:2 Bb5:2 G5:2 E5:2 | F5:4 C5:2 A4:2 F5:4 -:4 |
+      D5:4 F5:2 D5:2 Bb5:4 F5:4 | G5:2 F5:2 D5:2 F5:2 D5:8 | C5:4 F5:2 C5:2 A5:4 F5:4 | G5:2 F5:2 C5:2 F5:2 A5:8 | Bb5:4 G5:2 E5:2 C5:4 E5:4 | G5:2 A5:2 Bb5:2 G5:2 E5:4 G5:4 | A5:2 Bb5:2 C6:2 A5:2 F5:2 G5:2 A5:2 F5:2 | G5:2 E5:2 C5:2 E5:2 F5:4 -:4`),
+  },
+  disco: {
+    chords: changes('F | G | Em7 | Am7 | F | G | Am7 | Am7'),
+    lead: tune('C5:3 F5:3 A5:2 A5:6 G5:2 | D5:3 G5:3 B5:2 B5:6 A5:2 | G5:3 E5:3 B4:2 E5:6 D5:2 | C5:3 E5:3 A5:2 A5:8 | C6:3 A5:3 F5:2 C6:6 B5:2 | B5:3 G5:3 D5:2 B5:6 A5:2 | A5:3 E5:3 C5:2 A5:4 B5:4 | C6:6 B5:2 A5:8'),
+  },
+  venecek: {
+    chords: changes('D | A/C# | Bm | G | D/F# | G | A | D'),
+    lead: tune('D5:4 A4:4 D5:2 E5:2 F#5:4 | E5:2 D5:2 C#5:4 A4:8 | B4:4 F#4:4 B4:2 C#5:2 D5:4 | D5:2 C#5:2 B4:4 D5:8 | F#5:4 D5:4 F#5:2 G5:2 A5:4 | G5:2 F#5:2 D5:4 G5:8 | A5:4 G5:2 F#5:2 E5:4 C#5:4 | D5:12 -:4'),
+    high: tune('F#5:8 A5:8 | E5:8 A5:8 | D5:8 F#5:8 | G5:8 B5:8 | A5:8 D6:8 | B5:8 D6:8 | C#6:8 A5:8 | D6:16'),
+  },
+};
+
+// ───────── sound: everything is synthesised here, no recordings ─────────
+const DSP = {
+  noise(n, seed = 1) { const o = new Float32Array(n), r = seeded(seed); for (let i = 0; i < n; i++) o[i] = r() * 2 - 1; return o; },
+  // Biquad over a whole array; f may be a function of time.
+  filter(x, sr, type, f, q = .7, gain = 0) {
+    const o = new Float32Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0, b0, b1, b2, a1, a2; const set = fr => { const w = TAU * Math.min(fr, sr * .46) / sr, c = Math.cos(w), s = Math.sin(w), al = s / (2 * q); let a0; if (type === 'lp') { b0 = b2 = (1 - c) / 2; b1 = 1 - c; a0 = 1 + al; a1 = -2 * c; a2 = 1 - al; } else if (type === 'hp') { b0 = b2 = (1 + c) / 2; b1 = -(1 + c); a0 = 1 + al; a1 = -2 * c; a2 = 1 - al; } else { b0 = al; b1 = 0; b2 = -al; a0 = 1 + al; a1 = -2 * c; a2 = 1 - al; } b0 /= a0; b1 /= a0; b2 /= a0; a1 /= a0; a2 /= a0; };
+    const moving = typeof f === 'function'; set(moving ? f(0) : f); for (let i = 0; i < x.length; i++) { if (moving && i % 32 === 0) set(f(i / sr)); const y = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = y; o[i] = y; } return o;
+  },
+  mix(...parts) { const n = Math.max(...parts.map(p => p[0].length + (p[2] || 0))), o = new Float32Array(n); for (const [a, g, at = 0] of parts) for (let i = 0; i < a.length; i++) o[i + at] += a[i] * g; return o; },
+  norm(x, peak = .9, fade = .01, sr = 44100) { let m = 0; for (const v of x) m = Math.max(m, Math.abs(v)); const n = x.length, f = Math.min(n, fade * sr | 0); for (let i = 0; i < n; i++) x[i] *= peak / m * (i > n - f ? (n - i) / f : 1); return x; },
+};
+const DRUMS = {
+  kick(sr, o = {}) { const n = sr * (o.len || .42) | 0, x = new Float32Array(n), nz = DSP.filter(DSP.noise(n, 3), sr, 'bp', 2600, .8); let p = 0, p2 = 0; for (let i = 0; i < n; i++) { const t = i / sr; p += TAU * ((o.f || 48) + 92 * Math.exp(-t / .028) + 170 * Math.exp(-t / .005)) / sr; p2 += TAU * (290 + 260 * Math.exp(-t / .01)) / sr; x[i] = Math.tanh(1.7 * (Math.sin(p) * Math.exp(-t / (o.d || .15)) + .5 * Math.sin(p2) * Math.exp(-t / .032))) + nz[i] * 1.1 * Math.exp(-t / .007); } return DSP.norm(x, .95, .02, sr); },
+  // Many boots on a wooden floor.
+  stomp(sr) { const n = sr * .5 | 0, x = new Float32Array(n), r = seeded(11); for (let k = 0; k < 7; k++) { const at = k ? r() * .022 * sr | 0 : 0, f = 52 + r() * 16, g = k ? .35 + r() * .3 : 1; let p = 0, p2 = 0; const woody = 260 + r() * 240; for (let i = 0; i + at < n; i++) { const t = i / sr; p += TAU * (f + 70 * Math.exp(-t / .03)) / sr; p2 += TAU * woody / sr; x[i + at] += g * (Math.sin(p) * Math.exp(-t / .13) + .75 * Math.sin(p2) * Math.exp(-t / .04)); } } const nz = DSP.filter(DSP.noise(n, 5), sr, 'bp', 1500, .6); for (let i = 0; i < n; i++) x[i] = Math.tanh(1.1 * x[i]) + nz[i] * 1.3 * Math.exp(-i / sr / .022); return DSP.norm(x, .95, .03, sr); },
+  // A roomful of hands; fewer hands and less spread for a tight clap.
+  clap(sr, hands = 14, spread = .02, tail = .11, f = 1350) { const n = sr * .4 | 0, x = new Float32Array(n), r = seeded(21 + hands); for (let k = 0; k < hands; k++) { const at = (k < 2 ? k * .004 : r() * spread) * sr | 0, m = sr * .05 | 0, b = DSP.filter(DSP.noise(m, 40 + k), sr, 'bp', f * (.75 + r() * .7), 1.3), g = .5 + r() * .5; for (let i = 0; i < m && i + at < n; i++) x[i + at] += b[i] * g * Math.exp(-i / sr / .0075); } const room = DSP.filter(DSP.noise(n, 77), sr, 'bp', f * 1.1, .7); for (let i = 0; i < n; i++) x[i] += room[i] * .5 * Math.exp(-i / sr / tail) * (1 - Math.exp(-i / sr / .004)); return DSP.norm(x, .9, .04, sr); },
+  snare(sr) { const n = sr * .26 | 0, x = new Float32Array(n), nz = DSP.filter(DSP.filter(DSP.noise(n, 9), sr, 'hp', 1500, .7), sr, 'lp', 9500, .7); let p = 0; for (let i = 0; i < n; i++) { const t = i / sr; p += TAU * (182 + 90 * Math.exp(-t / .012)) / sr; x[i] = .75 * Math.sin(p) * Math.exp(-t / .055) + nz[i] * .8 * Math.exp(-t / .075); } return DSP.norm(x, .9, .03, sr); },
+  brush(sr) { const n = sr * .2 | 0, nz = DSP.filter(DSP.filter(DSP.noise(n, 15), sr, 'bp', 4200, .5), sr, 'hp', 1800, .7); for (let i = 0; i < n; i++) { const t = i / sr; nz[i] *= (1 - Math.exp(-t / .006)) * Math.exp(-t / .05); } return DSP.norm(nz, .8, .03, sr); },
+  hat(sr, len = .05) { const n = sr * (len * 5 + .03) | 0, x = DSP.noise(n, 31), m = new Float32Array(n), F = [3270, 4430, 5550, 6890, 8210, 9730]; for (let i = 0; i < n; i++) { let s = 0; for (const f of F) s += Math.sin(TAU * f * i / sr) > 0 ? 1 : -1; m[i] = (s / 6 * .55 + x[i] * .7) * Math.exp(-i / sr / len); } return DSP.norm(DSP.filter(m, sr, 'hp', 7200, .8), .8, .01, sr); },
+  shaker(sr) { const n = sr * .09 | 0, x = DSP.filter(DSP.noise(n, 51), sr, 'bp', 6200, .9); for (let i = 0; i < n; i++) { const t = i / sr; x[i] *= Math.min(1, t / .018) * Math.exp(-Math.max(0, t - .018) / .018); } return DSP.norm(x, .8, .01, sr); },
+  cowbell(sr) { const n = sr * .3 | 0, x = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / sr, s = (Math.sin(TAU * 562 * t) > 0 ? 1 : -1) + (Math.sin(TAU * 845 * t) > 0 ? 1 : -1); x[i] = s * (.55 * Math.exp(-t / .018) + .45 * Math.exp(-t / .075)); } return DSP.norm(DSP.filter(x, sr, 'bp', 1500, .8), .8, .02, sr); },
+  conga(sr, f, slap) { const n = sr * .32 | 0, x = new Float32Array(n), nz = DSP.filter(DSP.noise(n, f | 0), sr, 'bp', slap ? 2400 : 1100, 1); let p = 0; for (let i = 0; i < n; i++) { const t = i / sr; p += TAU * f * (1 + .18 * Math.exp(-t / .012)) / sr; x[i] = (Math.sin(p) + .3 * Math.sin(p * 1.58) * Math.exp(-t / .03)) * Math.exp(-t / (slap ? .03 : .11)) + nz[i] * (slap ? 1.1 : .35) * Math.exp(-t / (slap ? .02 : .008)); } return DSP.norm(x, .85, .03, sr); },
+  guiro(sr, len) { const n = sr * (len + .02) | 0, x = DSP.filter(DSP.noise(n, 61), sr, 'bp', 3600, 1.4); for (let i = 0; i < n; i++) { const t = i / sr, k = t * (78 + 30 * t / len); x[i] *= Math.exp(-(k % 1) * 5) * Math.min(1, t / .01) * Math.min(1, Math.max(0, len - t) / .02); } return DSP.norm(x, .75, .01, sr); },
+  crash(sr, len = 1.5) { const n = sr * len | 0, x = DSP.noise(n, 71), m = new Float32Array(n), F = [2210, 3170, 4090, 5330, 6470, 7910]; for (let i = 0; i < n; i++) { let s = 0; for (const f of F) s += Math.sin(TAU * f * i / sr + Math.sin(TAU * f * .37 * i / sr) * 1.5); m[i] = (s / 6 * .4 + x[i]) * Math.exp(-i / sr / (len * .24)) * Math.min(1, i / sr / .002); } return DSP.norm(DSP.filter(m, sr, 'hp', 3200, .7), .8, .2, sr); },
+  // The square falls apart: little wooden blocks on a wooden floor.
+  shatter(sr) { const n = sr * .75 | 0, x = new Float32Array(n), r = seeded(91); for (let k = 0; k < 17; k++) { const at = (k < 3 ? k * .006 : .02 + Math.pow(r(), 1.5) * .5) * sr | 0, f = 420 + r() * 900, g = (k < 3 ? 1 : .55 * Math.exp(-at / sr * 3)) * (.6 + r() * .4), m = sr * .1 | 0; for (let i = 0; i < m && i + at < n; i++) { const t = i / sr; x[i + at] += g * (Math.sin(TAU * f * t) * Math.exp(-t / .016) + .5 * Math.sin(TAU * f * 2.76 * t) * Math.exp(-t / .007)); } } let p = 0; for (let i = 0; i < n; i++) { const t = i / sr; p += TAU * (60 + 140 * Math.exp(-t / .04)) / sr; x[i] += 1.1 * Math.sin(p) * Math.exp(-t / .1); } return DSP.norm(x, .92, .05, sr); },
+  // The echo of a wooden hall.
+  room(sr, c) { const n = 1.7 * sr | 0, d = new Float32Array(n), nz = DSP.filter(DSP.noise(n, 100 + c), sr, 'lp', t => 9000 * Math.exp(-t / .45) + 900, .6), pre = .011 * sr | 0; for (let i = pre; i < n; i++) { const t = (i - pre) / sr; d[i] = nz[i] * Math.exp(-t / .3) * .5; } for (let k = 0; k < 7; k++) d[pre + (.004 + .0071 * k * (1 + c * .13)) * sr | 0] += .5 * (k % 2 ? -1 : 1) * Math.exp(-k * .35); return d; },
+  knock(sr, f = 900) { const n = sr * .09 | 0, x = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / sr; x[i] = Math.sin(TAU * f * t) * Math.exp(-t / .012) + .45 * Math.sin(TAU * f * 2.7 * t) * Math.exp(-t / .005); } return DSP.norm(x, .8, .01, sr); },
+  // "Hej!" from the audience: buzzing voices through moving mouth shapes.
+  hej(sr) {
+    const n = sr * .42 | 0, out = new Float32Array(n), r = seeded(5);
+    for (let v = 0; v < 9; v++) {
+      const f0 = [118, 131, 147, 165, 196, 220, 247, 262, 294][v] * (1 + (r() - .5) * .03), at = r() * .03, x = new Float32Array(n), size = f0 > 180 ? 1.15 : 1; let p = r(), lastG = 0;
+      for (let i = 0; i < n; i++) { const t = i / sr - at; if (t < 0) continue; const f = f0 * (1.12 - .3 * clamp(t / .3)); p += f / sr; const ph = p % 1, g = ph < .6 ? .5 - .5 * Math.cos(TAU * ph / 1.2) : Math.max(0, Math.cos((ph - .6) / .16 * Math.PI / 2)) * (ph < .76 ? 1 : 0), d = g - lastG; lastG = g; const breath = (r() * 2 - 1) * .12 * Math.exp(-t / .05); x[i] = (d * 9 * clamp((t - .035) / .03) + breath) * Math.min(1, t / .012) * (t > .22 ? Math.exp(-(t - .22) / .05) : 1); }
+      const go = (a, b) => t => (a + (b - a) * smooth((t - at - .12) / .14)) * size; for (const [f, q, g] of [[go(590, 380), 6, 1], [go(1780, 2150), 9, .62], [go(2550, 2850), 9, .34], [go(3500, 3600), 8, .16]]) { const y = DSP.filter(x, sr, 'bp', f, q); for (let i = 0; i < n; i++) out[i] += y[i] * g; }
+    }
+    return DSP.norm(out, .9, .03, sr);
+  },
+};
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+// What has to be worked out before the first note. The title screen does it bit by bit.
+const PARTS = {
+  kick: r => DRUMS.kick(r), soft: r => DRUMS.kick(r, { f: 52, d: .11, len: .3 }), stomp: r => DRUMS.stomp(r), crowd: r => DRUMS.clap(r), clap: r => DRUMS.clap(r, 5, .012, .075, 1500), snare: r => DRUMS.snare(r), brush: r => DRUMS.brush(r), hat: r => DRUMS.hat(r, .022), open: r => DRUMS.hat(r, .085), shaker: r => DRUMS.shaker(r), bell: r => DRUMS.cowbell(r), low: r => DRUMS.conga(r, 165), high: r => DRUMS.conga(r, 236), slap: r => DRUMS.conga(r, 310, true),
+  guiro: r => DRUMS.guiro(r, .2), scrape: r => DRUMS.guiro(r, .07), crash: r => DRUMS.crash(r), shatter: r => DRUMS.shatter(r), knock: r => DRUMS.knock(r), dull: r => DRUMS.knock(r, 300), hej: r => DRUMS.hej(r), roomL: r => DRUMS.room(r, 0), roomR: r => DRUMS.room(r, 1),
+};
+class Sound {
+  static prepare(one) { const P = Sound.ready || (Sound.ready = {}); for (const k in PARTS) if (!P[k]) { P[k] = PARTS[k](44100); if (one) return true; } return one ? false : P; }
+  constructor(ctx, lessons) {
+    this.ctx = ctx; this.lessons = lessons; const G = v => { const g = ctx.createGain(); g.gain.value = v; return g; }; this.G = G;
+    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -2.5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .07; const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 2.2; comp.attack.value = .008; comp.release.value = .16;
+    this.veil = ctx.createBiquadFilter(); this.veil.type = 'lowpass'; this.veil.frequency.value = 20000; this.veil.Q.value = .4; this.out = G(.82); this.sum = G(1); const air = ctx.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 4500; air.gain.value = 3; this.sum.connect(air); air.connect(this.veil); this.veil.connect(comp); comp.connect(lim); lim.connect(this.out); this.out.connect(ctx.destination);
+    // One room for everybody, plus an echo in time with the music.
+    const parts = Sound.prepare(), ir = ctx.createBuffer(2, parts.roomL.length, 44100); ir.getChannelData(0).set(parts.roomL); ir.getChannelData(1).set(parts.roomR);
+    this.room = ctx.createConvolver(); this.room.normalize = true; this.room.buffer = ir; const back = G(.95), cut = ctx.createBiquadFilter(); cut.type = 'highpass'; cut.frequency.value = 220; this.room.connect(cut); cut.connect(back); back.connect(this.sum);
+    this.echo = ctx.createDelay(1); this.echo.delayTime.value = .4; const fb = G(.32), soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 2600; this.echo.connect(soft); soft.connect(fb); fb.connect(this.echo); const eb = G(.5); soft.connect(eb); eb.connect(this.sum);
+    this.bus = {}; for (const [k, v, rev, ech, duck] of [['drum', .5, .1, 0, 0], ['bass', .2, 0, 0, 1], ['chord', .5, .22, 0, 1], ['lead', .46, .22, .14, 0], ['arp', .62, .2, .18, 1], ['me', .46, .2, .1, 0], ['fx', .6, .25, 0, 0]]) { const inp = G(v), d = G(1), r = G(rev), e = G(ech); inp.connect(d); d.connect(this.sum); d.connect(r); r.connect(this.room); if (ech) { d.connect(e); e.connect(this.echo); } this.bus[k] = { in: inp, duck: duck ? d : null, base: v }; }
+    const shape = ctx.createWaveShaper(), cv = new Float32Array(1025); for (let i = 0; i <= 1024; i++) { const v = i / 512 - 1; cv[i] = Math.tanh(2.1 * v) / Math.tanh(2.1); } shape.curve = cv; this.drive = shape; const mid = ctx.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 780; mid.Q.value = .7; mid.gain.value = 7; shape.connect(mid); mid.connect(this.bus.bass.in);
+    this.kit = {}; for (const k in parts) if (!k.startsWith('room')) { const c = ctx.createBuffer(1, parts[k].length, 44100); c.getChannelData(0).set(parts[k]); this.kit[k] = c; }
+    this.live = new Set(); this.bar = null;
+  }
+  stop() { const t = this.ctx.currentTime; for (const n of this.live) try { n.stop(t + .03); } catch (e) { /* already stopped */ } this.live.clear(); }
+  keep(n) { this.live.add(n); n.onended = () => this.live.delete(n); return n; }
+  hit(name, t, vol = 1, bus = 'drum', rate = 1, pan = 0) { const s = this.ctx.createBufferSource(), g = this.G(vol); s.buffer = this.kit[name]; s.playbackRate.value = rate; s.connect(g); if (pan && this.ctx.createStereoPanner) { const p = this.ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(this.bus[bus].in); } else g.connect(this.bus[bus].in); s.start(Math.max(t, 0)); this.keep(s); }
+  duckAll(t, depth = .45, len = .2) { for (const k in this.bus) { const d = this.bus[k].duck; if (!d) continue; d.gain.setTargetAtTime(1 - depth, t, .006); d.gain.setTargetAtTime(1, t + .05, len * .45); } }
+  osc(type, f, t, end, cents = 0) { const o = this.ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (cents) o.detune.value = cents; o.start(t); o.stop(end); return this.keep(o); }
+  env(t, dur, vol, a, d, s, r) { const g = this.ctx.createGain(), p = g.gain; p.setValueAtTime(0, t); p.linearRampToValueAtTime(vol, t + a); p.setTargetAtTime(vol * s, t + a, d); p.setTargetAtTime(0, t + Math.max(dur, a), r); return g; }
+  lp(t, from, to, time, q = .8) { const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = q; f.frequency.setValueAtTime(Math.min(from, 18000), t); f.frequency.setTargetAtTime(Math.min(to, 18000), t, time); return f; }
+
+  // ── instruments ──
+  // The square: a square wave, plucked. Hollow and woody.
+  square(m, t, dur, vol) { const f = hz(m), end = t + dur + .3, e = this.env(t, dur, vol, .004, .09, .34, .06), l = this.lp(t, f * 8 + 900, f * 2.6 + 300, .07), a = this.osc('square', f, t, end), b = this.osc('square', f * 2, t, end, 5), g = this.G(.16); a.connect(l); b.connect(g); g.connect(l); l.connect(e); e.connect(this.bus.me.in); }
+  // Balls: round sine bass with enough edge for a phone speaker.
+  round(m, t, dur, vol, edge = .4) { const f = hz(m), end = t + dur + .22, e = this.env(t, dur, vol, .005, .16, .62, .035), a = this.osc('sine', f, t, end), b = this.osc('sawtooth', f, t, end), l = this.lp(t, 1900, 620, .07, 1.2), g = this.G(edge * 1.5); a.frequency.setValueAtTime(f * 1.5, t); a.frequency.exponentialRampToValueAtTime(f, t + .02); a.connect(e); b.connect(l); l.connect(g); g.connect(e); e.connect(this.drive); }
+  growl(m, t, dur, vol, top = 1100, low = 260) { const f = hz(m), end = t + dur + .2, e = this.env(t, dur, vol, .004, .12, .6, .03), l = this.lp(t, top * 1.7, low * 2, .07, 2.4), a = this.osc('sawtooth', f, t, end), b = this.osc('square', f, t, end, -7), s = this.osc('sine', f, t, end), g = this.G(.42); a.connect(l); b.connect(l); l.connect(e); s.connect(g); g.connect(e); e.connect(this.drive); }
+  // Triangles: a sharp little shot that lands on its note.
+  shot(m, t, vol, pan = 0) { const f = hz(m), o = this.osc('triangle', f, t, t + .34), p = this.osc('triangle', f * 2, t, t + .2), e = this.env(t, .05, vol, .002, .05, .3, .045), g = this.G(.3); o.frequency.setValueAtTime(f * 2.6, t); o.frequency.exponentialRampToValueAtTime(f, t + .028); p.frequency.setValueAtTime(f * 4, t); p.frequency.exponentialRampToValueAtTime(f * 2, t + .02); o.connect(e); p.connect(g); g.connect(e); if (this.ctx.createStereoPanner) { const s = this.ctx.createStereoPanner(); s.pan.value = pan; e.connect(s); s.connect(this.bus.lead.in); } else e.connect(this.bus.lead.in); }
+  whistle(m, t, dur, vol) { const f = hz(m), end = t + dur + .35, e = this.env(t, dur, vol, .018, .25, .8, .05), a = this.osc('triangle', f, t, end), b = this.osc('sine', f * 2, t, end), g = this.G(.22), v = this.osc('sine', 5.4, t, end), d = this.ctx.createGain(); d.gain.setValueAtTime(0, t); d.gain.linearRampToValueAtTime(f * .009, t + Math.min(.35, dur)); v.connect(d); d.connect(a.frequency); d.connect(b.frequency); a.connect(e); b.connect(g); g.connect(e); e.connect(this.bus.lead.in); }
+  // Saws.
+  saw(m, t, dur, vol, bright = 1, bus = 'arp') { const f = hz(m), end = t + dur + .2, e = this.env(t, dur, vol, .003, .09, .3, .05), l = this.lp(t, (f * 7 + 1800) * bright, f * 1.6 + 260, .08, 2.2); for (const c of [-6, 7]) this.osc('sawtooth', f, t, end, c).connect(l); l.connect(e); e.connect(this.bus[bus].in); }
+  strings(ms, t, dur, vol, o = {}) { const end = t + dur + (o.r || .16) * 6, e = this.env(t, dur, vol, o.a || .06, .4, .85, o.r || .1), l = this.lp(t, o.from || 1500, o.to || 2300, o.time || .3, .6), v = this.osc('sine', 5.2, t, end), d = this.G(4); v.connect(d); for (const m of ms) for (const c of o.wide ? [-13, 0, 12] : [-8, 8]) { const s = this.osc('sawtooth', hz(m), t, end, c); d.connect(s.detune); s.connect(l); } l.connect(e); e.connect(this.bus[o.bus || 'chord'].in); }
+  // Squeezebox: two reeds a hair apart, one an octave up.
+  reed(ms, t, dur, vol, bus = 'chord', bright = 1) { const end = t + dur + .3, e = this.env(t, dur, vol, .014, .3, .82, .035), l = this.lp(t, 3400 * bright, 2600 * bright, .1, .7), p = this.ctx.createBiquadFilter(); p.type = 'peaking'; p.frequency.value = 1050; p.Q.value = 1.1; p.gain.value = 5; for (const m of ms) { const f = hz(m); this.osc('sawtooth', f, t, end, -7).connect(l); this.osc('square', f, t, end, 7).connect(l); const g = this.G(.32); this.osc('sawtooth', f * 2, t, end, 3).connect(g); g.connect(l); } l.connect(p); p.connect(e); e.connect(this.bus[bus].in); }
+  // Music box and marimba.
+  box(m, t, vol, bus = 'lead') { const f = hz(m), a = this.osc('sine', f, t, t + 1.5), q = this.osc('sine', f * 4.01, t, t + .5), i = this.ctx.createGain(), e = this.env(t, .01, vol, .002, .5, 0, .34), h = this.osc('sine', f * 3, t, t + .5), he = this.env(t, .005, vol * .2, .001, .1, 0, .09); i.gain.setValueAtTime(f * 1.6, t); i.gain.setTargetAtTime(0, t, .05); q.connect(i); i.connect(a.frequency); a.connect(e); h.connect(he); he.connect(e); e.connect(this.bus[bus].in); he.connect(this.bus[bus].in); }
+  mallet(m, t, vol, bus = 'lead') { const f = hz(m), a = this.osc('sine', f, t, t + .8), b = this.osc('sine', f * 3.94, t, t + .2), c = this.osc('triangle', f, t, t + .5), e = this.env(t, .01, vol, .002, .16, 0, .13), h = this.env(t, .004, vol * .42, .001, .03, 0, .026), k = this.env(t, .01, vol * .25, .002, .08, 0, .07); a.connect(e); b.connect(h); c.connect(k); for (const x of [e, h, k]) x.connect(this.bus[bus].in); }
+
+  // ── cues that are not part of the score ──
+  cue(kind, t, extra) {
+    const now = this.ctx.currentTime, at = Math.max(now, t && t > now ? t : now); if (kind === 'no') return this.hit('dull', at, .5, 'fx'); if (kind === 'land') return this.hit('knock', at, .5, 'fx', .8); if (kind === 'check') { const c = this.chordNow; if (c) [0, 1, 2].forEach(i => this.box(this.near(c.pcs[i], 84), at + i * .07, .2, 'fx')); return; }
+    if (kind === 'crash') { this.hit('shatter', at, .95, 'fx', extra === HIT.fall ? .75 : 1); const f = this.veil.frequency; f.cancelScheduledValues(at); f.setValueAtTime(16000, at); f.exponentialRampToValueAtTime(420, at + .09); f.setValueAtTime(420, at + .55); f.exponentialRampToValueAtTime(20000, at + 1.15); return; }
+    if (kind === 'pose') { this.hit('hej', at, .62, 'fx'); this.hit('crash', at, .3, 'fx', 1.15); this.hit('clap', at, .5, 'fx'); const c = this.chordNow; if (c) this.strings(this.voice(c, 67).concat(this.near(c.root, 79)), at, .16, .17, { a: .004, r: .12, from: 5200, to: 1600, time: .12, wide: true, bus: 'fx' }); return; }
+    if (kind === 'finish') { this.hit('crash', at, .6, 'fx'); this.hit('hej', at + .1, .5, 'fx'); }
+  }
+  near(pc, centre) { return centre + mod(pc - centre + 6, 12) - 6; }
+  voice(c, centre, n = 9) { return c.pcs.slice(0, n).map(p => this.near(p, centre)).sort((a, b) => a - b); }
+  // The chord tone that harmonises a melody note from below.
+  under(c, m) { let best = m - 12; for (const p of c.pcs) { const q = this.near(p, m - 6); if (q <= m - 3 && q > best) best = q; } return best; }
+  // The square's own tune: chord tones that climb as it moves forward and fall as it backs off.
+  mine(c, x, row) { const k = mod(row, 8), step = (k < 4 ? k : 8 - k) + x % 2, set = c.pcs.slice(0, 3).map(p => mod(p - c.pcs[0], 12)).sort((a, b) => a - b), base = this.near(c.pcs[0], 62); return base + set[step % 3] + 12 * Math.floor(step / 3); }
+  lesson(i, first) { if (!first) { const t = this.ctx.currentTime; this.hit('crash', t, .4, 'fx'); } }
+
+  tick(s, n, t, game) {
+    const L = s.L, SC = SCORE[L.id], bar = Math.floor(n / L.bar), k = n % L.bar, b = bar % SC.chords.length, cs = SC.chords[b], half = cs.length > 1 && k >= L.bar / 2 ? 1 : 0, c = cs[half], tk = s.tick, level = game ? L.stops.filter(z => z > 0 && game.checkRow >= L.row0 + z).length + (game.state === 'end' ? 9 : 0) : (this.force === undefined ? 9 : this.force);
+    if (k === 0) { this.echo.delayTime.setTargetAtTime(Math.min(.95, tk * 6), t, .02); this.sum.gain.setTargetAtTime({ dupak: .84, valcik: .98, cacha: .94, polka: .84, disco: .74, venecek: .74 }[L.id] || .85, t, .03); } if (k === 0 || k === L.bar / 2) this.chordNow = c; const z = { L, SC, bar, k, b, c, t, tk, level, n, root: this.near(c.bass, 40), half, first: k === 0 || (half && k === L.bar / 2) };
+    this['play_' + L.id](z);
+    // your hops
+    if (L.hops.includes(k)) { const p = game ? game.p : { x: 3, z: n >> 2, alive: true }; if (p.alive && !(game && game.state === 'end')) { const i = L.hops.indexOf(k), gap = ((i + 1 < L.hops.length ? L.hops[i + 1] : L.bar) - k) * tk, d = game ? game.held : null; this.square(this.mine(c, p.x + (d ? d[0] : 0), p.z + (d ? d[1] : 0)), t, Math.min(gap * .55, .24), .2); this.hit('knock', t, .16, 'me', 1.05); } }
+  }
+  lead(z, fn, key = 'lead') { const list = z.SC[key][z.b]; for (const [at, m, len] of list) if (at === z.k) fn(m, len * z.tk); }
+
+  // 1. Stomping dance: boots, hands, a drone and a folk tune.
+  play_dupak(z) {
+    const { k, c, t, tk, level, root, bar } = z; if (k === 0 || k === 4) { this.hit('stomp', t, 1); this.duckAll(t, .35); } if (k === 8) { this.hit('crowd', t, 1.16); } if (k === 12) this.hit('low', t, .28); if (k === 14) this.hit('high', t, .3); if (level > 0 && k % 4 === 2) this.hit('shaker', t, 0.63, 'drum', 1, .3); if (level > 1 && k % 2 === 0) this.hit('hat', t, (k % 4 === 2 ? .16 : .08) * 2.1, 'drum', 1, -.25);
+    const line = { 0: [0, 3.4], 4: [0, 2.6], 8: [7, 2.6], 11: [10, .9], 12: [12, 1.8], 14: [7, 1.6] }[k]; if (line) this.round(root + (line[0] === 10 && !c.name.includes('m') ? 9 : line[0]), t, line[1] * tk, .62, .5);
+    if (k === 0 && bar % 2 === 0) this.reed([50, 57], t, tk * 31.5, .055, 'chord', .45); if (z.first) this.strings(this.voice(c, 62), t, (z.SC.chords[z.b].length > 1 ? 7.6 : 15.4) * tk, .05 + .012 * Math.min(level, 3), { a: .09, from: 1500, to: 2600 });
+    this.lead(z, (m, d) => { if (level > 0) this.mallet(m, t, .42); if (level > 1) this.whistle(m + 12, t, d * .86, .12); if (level > 2) this.saw(m, t, d * .8, .1, .7, 'lead'); }); if (level > 2 && k % 2 === 0) { const v = this.voice(c, 67); this.mallet(v[(k / 2) % v.length], t, .13, 'arp'); }
+  }
+  // 2. Waltz: low note, then two chords that turn the half-moons.
+  play_valcik(z) {
+    const { k, c, t, tk, level, root } = z; if (k === 0) { this.hit('soft', t, .85); this.duckAll(t, .25); this.round(root + (root < 38 ? 12 : 0), t, tk * 5.5, .6, .42); } if (k === 4 || k === 8) { this.hit('brush', t, 1.05); this.hit('clap', t, 0.493); this.reed(this.voice(c, 62), t, tk * 1.7, .1, 'chord', .8); } if (level > 1 && k % 2 === 0 && k % 4) this.hit('shaker', t, 0.336, 'drum', 1.1, .3); if (level > 2 && k === 10) this.hit('hat', t, 0.294);
+    if (k === 0) this.strings(this.voice(c, 57), t, tk * 11.6, .035 + .012 * Math.min(level, 4), { a: .16, from: 1400, to: 2600 });
+    this.lead(z, (m, d) => { this.box(m + 12, t, .23); if (level > 1) this.strings([m], t, d * .95, .085, { a: .07, from: 1800, to: 2600, bus: 'lead' }); }); if (level > 2) this.lead(z, (m, d) => this.strings([m], t, d * .96, .075, { a: .08, from: 900, to: 1300, bus: 'lead' }), 'low'); if (level > 3 && k % 2 === 0) { const v = this.voice(c, 81); this.box(v[(k / 2) % v.length], t, .05, 'arp'); }
+  }
+  // 3. Cha-cha: congas and bell, a flute asks, the triangles answer.
+  play_cacha(z) {
+    const { k, c, t, tk, level, root, b } = z; if (k === 0) { this.hit('soft', t, .8); this.duckAll(t, .25); } if (k === 4) this.hit('snare', t, 0.435); if (L4(k)) this.hit('bell', t, k === 0 ? .3 : .2, 'drum', 1, .25);
+    const cg = { 0: ['slap', .3], 2: ['high', .1], 4: ['slap', .45], 6: ['high', .14], 8: ['slap', .22], 10: ['high', .14], 12: ['low', .55], 14: ['low', .5] }[k]; if (cg) this.hit(cg[0], t, cg[1], 'drum', 1, -.2); if (k === 0 || k === 8) this.hit('guiro', t, 0.42, 'drum', 1, .4); if (k === 4 || k === 6 || k === 12 || k === 14) this.hit('scrape', t, 0.357, 'drum', 1, .4); if (k === 0 || k === 4) { this.hit('low', t, .7, 'drum', .72); }
+    const line = { 0: [0, 5], 6: [7, 1.8], 8: [12, 3], 14: [7, 1.8] }[k]; if (line) this.round(root + line[0], t, line[1] * tk, .58, .5);
+    const v = this.voice(c, 64), mt = { 0: 0, 2: 2, 6: 1, 10: 2, 14: 1 }[k]; if (mt !== undefined && level > 0) { this.saw(v[mt % v.length] + 12, t, tk * 1.4, .1, .8); this.saw(v[mt % v.length], t, tk * 1.4, .08, .8); }
+    const sh = [8, 10, 12].indexOf(k); if (sh >= 0) this.shot(z.SC.shots[b][sh], t, .44, sh % 2 ? .35 : -.35); if (k === 0 || k === 4) this.shot(this.near(c.pcs[k ? 2 : 0], 74), t, .2, k ? -.3 : .3);
+    this.lead(z, (m, d) => { if (level > 0) this.whistle(m, t, d * .85, .2); if (level > 2) this.mallet(m, t, .16); }); if (z.first && level > 1) this.strings(this.voice(c, 60), t, tk * 15, .04, { a: .12, from: 1400, to: 2300 });
+  }
+  // 4. Polka: tuba on the beat, squeezebox off it.
+  play_polka(z) {
+    const { k, c, t, tk, level, root, b } = z; if (L4(k)) { this.hit('kick', t, .72); this.duckAll(t, .3, .14); this.round(root + (k % 8 ? (root + 7 > 45 ? -5 : 7) : 0), t, tk * 2, .74, .55); } if (k === 4 || k === 12) this.hit('clap', t, 0.725); if (k % 4 === 2) { this.hit('snare', t, 0.377); this.hit('open', t, (level > 1 ? .2 : .1) * 2.1, 'drum', 1.1); this.reed(this.voice(c, 64), t, tk * 1.1, .085); } if (level > 0 && k % 2 === 1) this.hit('hat', t, 0.147);
+    this.lead(z, (m, d) => { this.reed(level > 1 ? [m, this.under(c, m)] : [m], t, d * .8, level > 1 ? .1 : .13, 'lead', 1.25); if (level > 1) this.mallet(m + 12, t, .14); }); if (level > 0 && z.first) this.strings(this.voice(c, 57), t, tk * (z.SC.chords[b].length > 1 ? 7.6 : 15), .035, { a: .1, from: 1300, to: 2100 });
+  }
+  // 5. Disco: four on the floor, octave bass, saws on the off-beat.
+  play_disco(z) {
+    const { k, c, t, tk, level, root } = z; if (L4(k)) { this.hit('kick', t, .95); this.duckAll(t, .55, .24); } if (k === 4 || k === 12) this.hit('clap', t, 0.899); if (k % 4 === 2) this.hit('open', t, 0.63); this.hit('hat', t, (k % 4 === 0 ? .1 : k % 2 ? .07 : .04) * 2.1, 'drum', 1, .15);
+    if (k % 2 === 0) this.growl(root + (k % 4 ? 12 : 0) + (k === 14 ? -2 : 0), t, tk * 1.5, .5, 1500, 320); if (k === 0) this.strings(this.voice(c, 64), t, tk * 15.7, .062, { a: .05, from: 2000, to: 4200, time: .5, wide: true });
+    const v = this.voice(c, 72); if (k % 4 === 2) for (const m of v.slice(0, 3)) this.saw(m, t, tk * 1.2, .085, 1.1); if (level > 1) this.saw(v[(k * 3 + (k >> 2)) % v.length] + (k % 8 > 5 ? 12 : 0), t, tk * .8, .045, .8);
+    this.lead(z, (m, d) => { if (level > 0) { this.strings([m, m + 12], t, d * .92, .08, { a: .02, from: 3200, to: 2600, bus: 'lead', wide: true }); } if (level > 1) this.box(m + 12, t, .1); });
+  }
+  // 6. The last ball: the first tune comes back, and everyone plays it.
+  play_venecek(z) {
+    const { k, c, t, tk, level, root, b } = z; if (L4(k)) { this.hit('kick', t, .95); this.duckAll(t, .55, .22); } if (k === 0 || k === 4) this.hit('stomp', t, .5); if (k === 8) this.hit('crowd', t, 0.87); if (k === 4 || k === 12) this.hit('clap', t, 0.725); if (k % 4 === 2) this.hit('open', t, 0.588); this.hit('hat', t, (k % 2 ? .07 : .05) * 2.1, 'drum', 1, .15); if (k === 14 || k === 15 || k === 7) this.hit('high', t, .16, 'drum', 1, -.3);
+    if (k % 4 === 2 || k === 0 || k === 7 || k === 15) this.growl(root, t, tk * (k % 4 === 2 ? 1.8 : 1), .52, 1300, 300); if (L4(k)) this.round(root, t, tk * 1.3, .3, .3);
+    const v = this.voice(c, 66); if (k === 0) this.strings(v, t, tk * 15.8, .075, { a: .03, from: 2200, to: 5200, time: .6, wide: true }); if (level > 0) this.saw(this.voice(c, 74)[(k * 2 + (k >> 2)) % v.length], t, tk * .9, .06, 1);
+    if (k === 2 || k === 6 || k === 10 || k === 14) for (const m of this.voice(c, 72)) this.saw(m, t, tk * 1.1, .055, 1.2); const sh = [0, 2, 4].indexOf(k); if (sh >= 0) this.shot(this.near(c.pcs[sh % 3], 81), t, .15, sh % 2 ? .3 : -.3);
+    this.lead(z, (m, d) => { this.strings([m, m + 12], t, d * .92, .085, { a: .015, from: 4200, to: 3000, bus: 'lead', wide: true }); this.mallet(m, t, .22); if (level > 1) this.whistle(m + 12, t, d * .85, .08); }); if (level > 1) this.lead(z, (m, d) => this.strings([m], t, d * .95, .05, { a: .06, bus: 'lead' }), 'high');
+  }
+}
+const L4 = k => k % 4 === 0;
+
+// ───────── view: turns the state of the game at one instant into shapes ─────────
+const C = Object.fromEntries(Object.entries({ cream: '#F7E4BF', ink: '#1B1830', gold: '#FFC42E', red: '#FF5230', yellow: '#FFC22E', pink: '#FF9DB4', teal: '#17BFAE', violet: '#8A5BEA', white: '#FFF6E2', steel: '#DDE5F2', orange: '#FF8A2A', blue: '#3D66E0' }).map(([k, v]) => [k, hex(v)]));
+// a, b: floor boards, bg: ground, rim: edge, wall: speakers, sign: paint on the floor, crowd: the audience
+const LOOK = {
+  dupak: { a: '#3460D8', b: '#2C52BE', bg: '#1D2F86', rim: '#FFC22E', wall: '#F3DDB4', sign: '#FFF1D0', piston: '#FF5230', clamp: '#FFC22E', crowd: ['#FF5230', '#FFC22E', '#5C86F5', '#F3DDB4'] },
+  valcik: { a: '#8A2F63', b: '#7A2757', bg: '#4B1540', rim: '#FFB08A', wall: '#F6D9C2', sign: '#FFE3D6', piston: '#FF5D3A', rotor: '#FF9DB4', crowd: ['#FF9DB4', '#FFB08A', '#C04A86', '#FFE3D6'] },
+  cacha: { a: '#0F8274', b: '#0C7366', bg: '#064840', rim: '#FFD23F', wall: '#F4E3B0', sign: '#F2FFE9', piston: '#FF6A3D', gun: '#FFD23F', bolt: '#FFE680', crowd: ['#FFD23F', '#FF6A3D', '#35B7A3', '#F4E3B0'] },
+  polka: { a: '#C23B2E', b: '#AE3227', bg: '#6E1A1B', rim: '#FFF0D2', wall: '#FBE6C4', sign: '#FFEBCB', ball: '#1E4FA8', clamp: '#FFC22E', piston: '#FFC22E', crowd: ['#1E4FA8', '#FFF0D2', '#FFC22E', '#E8604F'] },
+  disco: { a: '#33236B', b: '#2B1D5C', bg: '#140C33', rim: '#FF5FA2', wall: '#CFC4F4', sign: '#E9E2FF', piston: '#FF4E8E', piston2: '#28D7E6', saw: '#EAF2FF', plateA: '#FF4E9A', plateB: '#2BD4E8', crowd: ['#FF4E9A', '#2BD4E8', '#7D5CF0', '#FFD84A'] },
+  venecek: { a: '#9A5730', b: '#8A4C29', bg: '#4A2416', rim: '#FFD66B', wall: '#FFF0D2', sign: '#FFF0D2', piston: '#FF5230', piston2: '#FFC22E', clamp: '#FFC22E', rotor: '#FF9DB4', gun: '#FFD23F', bolt: '#FFE680', ball: '#17A6A0', saw: '#EAF2FF', plateA: '#FF4E9A', plateB: '#2BD4E8', crowd: ['#FF5230', '#FFC22E', '#17BFAE', '#FF9DB4', '#8A5BEA', '#FFF0D2'] },
+};
+const RAW_LOOK = JSON.parse(JSON.stringify(LOOK));
+for (const k in LOOK) for (const j in LOOK[k]) LOOK[k][j] = Array.isArray(LOOK[k][j]) ? LOOK[k][j].map(hex) : hex(LOOK[k][j]);
+
+// Ticks since the last and until the next event of a pattern, at any moment.
+function around(pat, len, n) { const k = mod(n, len); let s = 1e9, u = 1e9; for (const t of pat) { const a = mod(k - t, len), b = len - a; if (a < s) s = a; const c = a === 0 ? len : b; if (c < u) u = c; } return { s, u }; }
+
+const POSES = ['diamant', 'vez', 'placka', 'pirueta', 'kriz', 'stojka'];
+
+class View {
+  constructor(gfx, lessons, reduced) {
+    this.g = gfx; this.lessons = lessons; this.reduced = reduced; this.bits = []; this.rings = []; this.signs = new Map(); this.cam = { z: 0, x: 0, title: 1, punch: 0, shake: 0, seen: false }; this.look = null; this.dips = [];
+    this.env = { sun: V3.norm([-.62, 1.15, .2]), sky: [.5, .55, .7], ground: [.12, .14, .3], sunCol: [1.04, .97, .85], fog: [0, 0, 0], ink: C.ink, gold: C.gold, face: [0, 0, 1, 1], face2: [0, 0, 0, 0] };
+    this.eye = { x: 0, z: -.1, open: 1, blink: 3 }; gfx.onrestore = () => this.signs.clear();
+  }
+  lessonAt(row) { let i = 0; while (i + 1 < this.lessons.length && row >= this.lessons[i + 1].row0) i++; return i; }
+
+  // Words painted on the floor.
+  signFor(key, lines, size) {
+    let s = this.signs.get(key); if (s) return s; const c = document.createElement('canvas'), w = 1024, lh = Math.round(size * 1.02), h = Math.max(64, Math.ceil(lh * lines.length + size * .3)); c.width = w; c.height = h; const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff';
+    lines.forEach((l, i) => { let f = size; do { x.font = `800 ${f}px Jost, "Century Gothic", Futura, sans-serif`; f -= 4; } while (x.measureText(l).width > w * .96 && f > 20); x.fillText(l, w / 2, size * .92 + i * lh); });
+    s = { tex: this.g.sign(c), ratio: h / w }; this.signs.set(key, s); return s;
+  }
+  burst(x, y, z, n, colors, speed, o = {}) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, e = Math.random(), s = speed * (.4 + Math.random() * .8), r0 = o.from || 0; this.bits.push({ x: x + Math.cos(a) * r0, y, z: z + Math.sin(a) * r0, vx: Math.cos(a) * s * (o.flat || .7) + (o.vx || 0), vy: s * (.6 + e) * (o.up || 1), vz: Math.sin(a) * s * (o.flat || .7) + (o.vz || 0), c: colors[i % colors.length], s: (o.size || .13) * (.6 + Math.random() * .8), q: Math.random() * TAU, w: (Math.random() - .5) * 14, t: 0, life: (o.life || 1) * (.7 + Math.random() * .6), thin: o.thin || 0, g: o.g === undefined ? 11 : o.g }); } if (this.bits.length > 420) this.bits.splice(0, this.bits.length - 420); }
+  ring(x, z, c, size, life, kind = 2) { this.rings.push({ x, z, c, size, life, t: 0, kind }); }
+  dip(x, z, a) { this.dips.push({ x, z, a, t: 0 }); if (this.dips.length > 8) this.dips.shift(); }
+
+  frame(S, dt) {
+    const { g, env, cam } = this, now = S.now; g.begin(); g.resize();
+    const p = S.p, portrait = g.asp < 1; this.draws = [];
+    // ── camera ──
+    const want = S.title ? (this.shot ? this.shot.z : portrait ? -9.9 : -8.9) : S.camRow; if (!cam.seen) { cam.z = want; cam.seen = true; cam.title = S.title ? 1 : 0; } cam.z = approach(cam.z, want, p.alive ? 3.2 : 4.2, dt); cam.title = approach(cam.title, S.title ? 1 : 0, 2.6, dt); cam.x = approach(cam.x, S.title ? 0 : (p.x - MID) * (portrait ? .05 : .18), 3, dt); cam.end = approach(cam.end || 0, S.end ? 1 : 0, 2, dt); cam.punch = approach(cam.punch, S.posing ? 1 : 0, S.posing ? 18 : 6, dt); cam.shake = approach(cam.shake, 0, 7, dt);
+    const tk = smooth(cam.title), fov = .56, pitch = lerp(lerp(portrait ? .98 : .9, .8, cam.end), 1.18, tk), halfW = lerp(lerp(portrait ? 3.98 : 4.4, 3.5, cam.end), 4.1, tk); let halfH = lerp(lerp(6.6, 4.9, cam.end), 6.9, tk);
+    if (this.shot) halfH = this.shot.h; let D = Math.max(halfW / Math.tan(fov / 2) / g.asp, halfH / Math.tan(fov / 2)) * (1 - .05 * cam.punch); const lead = lerp(portrait ? Math.min(4.4, D * .15) : 3.3, 0, tk), sh = this.reduced ? 0 : cam.shake, sx = Math.sin(now * 71) * sh * .12, sy = Math.sin(now * 57 + 1) * sh * .1;
+    const at = [cam.x + sx, 0, -(cam.z + lead) + sy], eye = [at[0], Math.sin(pitch) * D, at[2] + Math.cos(pitch) * D], ahead = portrait ? 20 : 17, far = -at[2] + ahead;
+    const view = { fov, eye, at, shadowW: portrait ? 7.5 : 14, shadowH: portrait ? 17 : 15, shadowZ: portrait ? -2.5 : -2.5, fog0: far - 7, fog1: far };
+    // ── colours of the place we are in ──
+    const li = clamp(this.lessonAt(Math.round(cam.z + 3)), 0, this.lessons.length - 1), lk = LOOK[this.lessons[li].id]; if (!this.look) this.look = { bg: lk.bg.slice() }; const kc = 1 - Math.exp(-3.5 * dt); for (let i = 0; i < 3; i++) this.look.bg[i] = lerp(this.look.bg[i], lk.bg[i], kc); const bg = this.look.bg, beat = S.beatPulse;
+    env.fog = bg.map(v => v * .8); env.sky = bg.map(v => .3 + v * .42); env.ground = bg.map(v => .07 + v * .55);
+    const lo = Math.floor(-at[2] - (portrait ? 11 : 11)), hi = Math.ceil(far + 1), side = portrait ? 1.5 : 9;
+    g.put('tile', 0, -1.62, at[2] - 4, 90, 1, 90, bg, Q.id, 0, 9);
+    // ── floor ──
+    for (const d of this.dips) d.t += dt; this.dips = this.dips.filter(d => d.t < .9);
+    for (let row = Math.max(lo, -26); row <= hi; row++) {
+      if (row >= this.rows + 9) break; const i = this.lessonAt(Math.max(0, row)), L = this.lessons[i], P = LOOK[L.id], z = row - L.row0, inside = row >= 0 && z < L.len, live = S.lesson === i && S.n !== null, stage = row >= this.rows;
+      for (let x = 0; x < W; x++) {
+        const k = z * W + x; if (inside && (L.void[k] || L.plateAt && L.plateAt[k])) continue; let y = -.2; for (const d of this.dips) { const r = Math.hypot(x - d.x, row - d.z), w = d.t * 9 - r; if (w > 0 && r < 3.2) y -= d.a * Math.exp(-w * .55) * Math.sin(Math.min(w * 1.25, TAU)) * Math.exp(-r * .9); }
+        g.put('tile', x - MID, y, -row, .975, .4, .975, (x + row) & 1 ? P.a : P.b, Q.id, 0, 1);
+      }
+      if (row % 4 === 0) for (const s of [-1, 1]) g.put('tile', s * 3.63, -.13, -row - 1.5, .2, .5, 3.96, P.rim, Q.id, 0, 0);
+      if (!S.title && !portrait || portrait) for (const s of [-1, 1]) { const on = S.beatIndex !== null && mod(row, S.beats) === S.beatIndex ? beat : 0; g.put('bit', s * 3.63, .17, -row, .13, .1, .13, mixc(P.rim, C.white, .5), Q.id, on * 1.3); }
+      this.crowd(row, P, side, S);
+    }
+    for (let i = 0; i < this.lessons.length; i++) { const L = this.lessons[i]; if (L.row0 + L.len < lo || L.row0 > hi) continue; this.lesson(L, i, S, lo, hi, S.lesson === i ? S.n : null, dt); }
+    if (this.title && lo < -2) this.title.draw(this, S, tk);
+    if (hi >= this.rows - 2) this.podium(S);
+    this.player(S, dt); this.effects(S, dt);
+    g.draw(view, env, this.draws); this.last = view;
+  }
+
+  crowd(row, P, side, S) {
+    for (const s of [-1, 1]) for (let k = 0; k < side; k++) {
+      const r = hash(row, k * 2 + (s > 0 ? 1 : 0), 5); if (r < (k ? .3 : .12)) continue; const r2 = hash(row, k, s + 9), r3 = hash(k, row, s + 31), size = .66 + r2 * .34, x = s * (4.62 + k * 1.03 + (r3 - .5) * .3), z = -row + (r2 - .5) * .5, kind = ['disc', 'tri', 'half', 'disc', 'tri'][Math.floor(r * 997) % 5], c = P.crowd[Math.floor(r3 * 991) % P.crowd.length];
+      const ph = S.beatPhase === null ? .5 : mod(S.beatPhase + (r2 < .5 ? 1 : 0), 2), cheer = S.cheer * .6, h = ph < 1 ? Math.sin(ph * Math.PI) * (.1 + .22 * r3) + cheer * Math.sin(mod(ph * 2, 1) * Math.PI) : 0, lean = S.gasp * Math.sin(S.now * 17 + r * 9) * .14, rot = (r3 - .5) * .9 + (kind === 'tri' ? Math.PI / 2 : 0) + (kind === 'half' ? Math.PI / 2 : 0);
+      g_put(this.g, kind, x, -1.12 + h, z, size, .55 + r2 * .5, size, c, Q.mul(Q.axis(0, 0, 1, lean), Q.y(kind === 'disc' ? 0 : rot * .3 + (kind === 'tri' || kind === 'half' ? Math.PI / 2 : 0))), 7, kind === 'half' ? -size * .2 : kind === 'tri' ? size * .06 : 0);
+    }
+  }
+
+  // Everything that belongs to one lesson. n is the running tick, or null while its music is not playing.
+  lesson(L, index, S, lo, hi, n, dt) {
+    const g = this.g, P = LOOK[L.id], r0 = L.row0, seen = z => z + r0 >= lo && z + r0 <= hi, wake = L.wake = approach(L.wake || 0, n === null ? 0 : 1, n === null ? 5 : 6, dt), quiet = n === null, T = {};
+    const E = pat => T[pat] || (T[pat] = quiet ? { s: 99, u: 99 } : around(L.pat[pat], L.bar * (L.long && L.long[pat] || 1), n));
+    const kick = L.pat.K ? Math.exp(-E('K').s * .7) * wake : 0, X = x => x - MID, Z = z => -(z + r0);
+    // speakers
+    for (let z = Math.max(0, lo - r0); z < L.len && z + r0 <= hi; z++) for (let x = 0; x < W; x++) if (L.solid[z * W + x] && !L.pivot[z * W + x]) { const h = .82 + .1 * hash(x, z, 3); g.put('box', X(x), h / 2, Z(z), .95 + kick * .03, h, .95 + kick * .03, P.wall, Q.id, 0, 6, kick); }
+    for (const [x, z] of L.stars) if (seen(z)) g.paint(4, X(x), .014, Z(z), 1.5, 1.5, C.gold, .9, S.now * .12, 0, .03, 1);
+    // pistons
+    for (const q of L.pistons) if (seen(q.z)) {
+      const e = E(q.pat), rise = e.s < .45 ? outCubic(e.s / .45) : e.s < L.hold - .35 ? 1 : 1 - smooth((e.s - L.hold + .35) / 1.1), ch = clamp(1 - e.u / 4) * (e.s > L.hold + .4 ? 1 : 0) * wake, c = q.pat === 'X' ? P.piston2 : P.piston, top = .045 + rise * .8 - ch * .03;
+      g.put('puck', X(q.x), top - 1, Z(q.z), .84, 1, .84, mixc(c, mixc(c, P.b, .45), 1 - wake), Q.id, Math.max(0, 1 - e.s / 2) * .35 * wake, 3, ch);
+      if (rise > .02) g.paint(5, X(q.x), .012, Z(q.z), 2.1, 2.1, c, rise * .4, 1, 0, 0, 2);
+    }
+    // clamps
+    for (const q of L.clamps) if (seen(q.z)) {
+      const e = E(q.pat), sh = e.s < .5 ? outCubic(e.s / .5) : e.s < L.hold - .3 ? 1 : 1 - smooth((e.s - L.hold + .3) / 1.3), ch = clamp(1 - e.u / 4) * (e.s > L.hold + .4 ? 1 : 0) * wake, cx = X(q.x) + (q.n - 1) / 2, h = lerp(.16, .62, sh), off = lerp(.44, .125, sh) + ch * .03, c = mixc(P.clamp, P.b, .35 * (1 - wake));
+      for (const s of [-1, 1]) g.put('box', cx, h / 2, Z(q.z) + s * off, q.n - .06, h, .22, c, Q.id, Math.max(0, 1 - e.s / 2) * .3 * wake);
+      if (ch > .02) for (let i = 0; i < q.n; i++) g.paint(0, X(q.x + i), .013, Z(q.z), .66, .62, C.white, .75, ch);
+    }
+    // half-moons
+    for (const q of L.rotors) if (seen(q.z)) {
+      const pl = L.bar * (L.long && L.long[q.pat] || 1), e = E(q.pat), c = quiet ? 0 : countAt(L.pat[q.pat], pl, n), k = quiet ? 1 : outBack(e.s / 1.5, 1.2), a = q.a + q.dir * (c - 1 + k), ch = clamp(1 - e.u / 4) * wake, ang = a * Math.PI / 2 - q.dir * smooth(1 - e.u / 1.1) * .12 * wake, R = q.r === 1 ? 1 : 1.62;
+      const y = .1 + .05 * Math.max(0, 1 - e.s / 2), ca = Math.cos(ang), sa = Math.sin(ang), d = .5 * 1;
+      g.put('moon', X(q.x) + ca * d, y, Z(q.z) - sa * d, R, .36, R, mixc(P.rotor, P.b, .4 * (1 - wake)), Q.y(ang), Math.max(0, 1 - e.s / 2) * .22 * wake); g.put('disc', X(q.x), 0, Z(q.z), .56, .66, .56, C.cream, Q.id, 0, 8); g.put('tile', X(q.x) + ca * .3, .28, Z(q.z) - sa * .3, .5, .16, .18, C.cream, Q.y(ang));
+      g.paint(2, X(q.x), .012, Z(q.z), q.r * 2 + 1.1, q.r * 2 + 1.1, P.rotor, .32, 1, 0, .02);
+      if (!quiet) { const cur = coveredBy(q, q.a + q.dir * c), nx = coveredBy(q, q.a + q.dir * (c + 1)); for (const [x, z] of nx) if (!cur.some(o => o[0] === x && o[1] === z)) g.paint(0, X(x), .013, Z(z), .84, .84, P.rotor, .85, ch); }
+    }
+    // rolling balls
+    for (const q of L.lanes) if (seen(q.z)) {
+      const pl = L.bar * (L.long && L.long[q.pat] || 1), e = E(q.pat), c = quiet ? 0 : countAt(L.pat[q.pat], pl, n), k = quiet ? 1 : outCubic(e.s / 1.5), ch = clamp(1 - e.u / 4) * wake, z = Z(q.z), m = q.form.length, col = mixc(P.ball, P.b, .4 * (1 - wake));
+      for (const s of [-1, 1]) { g.paint(0, 0, .011, z + s * .27, 7, .055, C.ink, .4, 1); g.put('box', s * 4.02, .4, z, .62, 1.02, .98, P.wall); g.paint(8, s * 3.7, .4, z, .01, .01, C.ink, 0); }
+      for (let x = -1; x <= W; x++) if (q.form[mod(x - q.dir * c, m)] === 'o') { const px = X(x) - q.dir * (1 - k), hop = quiet ? 0 : Math.sin(clamp(e.s / 1.5) * Math.PI) * .1; if (Math.abs(px) < 4) g.put('ball', px, .43 + hop, z, .86, .86, .86, col, Q.mul(Q.axis(0, 0, 1, -px / .43), Q.axis(1, 0, 0, .5)), 0, 2); const nx = X(x + q.dir); if (!quiet && Math.abs(nx) < 3.6) g.paint(2, nx, .013, z, .82, .82, C.white, .25 + .6 * ch, 1, 0, .02 + .05 * ch); }
+    }
+    // triangles that shoot
+    for (const q of L.guns) if (seen(q.z) || seen(q.z + q.dz * q.n)) {
+      const pl = L.bar * (L.long && L.long[q.pat] || 1), e = E(q.pat), ch = clamp(1 - e.u / 4) * wake, kickb = Math.max(0, 1 - e.s / 2), gx = q.dx ? X(q.x) + q.dx * .0 : X(q.x), gz = Z(q.z), a = Math.atan2(q.dz, q.dx), s = 1.02 + .16 * ch - .12 * kickb, bx = -q.dx * (kickb * .22 + ch * .08), bz = q.dz * (kickb * .22 + ch * .08);
+      g.put('tri', gx + bx, 0, gz + bz, s, .6 + .1 * ch, s, mixc(P.gun, P.b, .4 * (1 - wake)), Q.y(a), kickb * .5 * wake); const len = q.n, mx = gx + q.dx * (len + 1) / 2, mz = gz - q.dz * (len + 1) / 2; g.paint(0, mx, .011, mz, q.dx ? len : .07, q.dx ? .07 : len, P.gun, .22 + .3 * ch, 1);
+      if (!quiet) for (const t of L.pat[q.pat]) for (let age = mod(n - t, pl); age < q.n * q.sp + 1; age += pl) {
+        const i = Math.floor(age / q.sp), f = age / q.sp - i, k = Math.min(i - 1 + outCubic(f * 1.5), q.n), fade = clamp((q.n - k) * 2.5), px = gx + q.dx * (k + 1), pz = gz - q.dz * (k + 1); if (fade <= 0 || i >= q.n + 1) continue;
+        g.put('tri', px, .16, pz, .56 * fade, .26, .5 * fade, P.bolt, Q.y(a), .5); g.paint(6, px - q.dx * .42, .1, pz + q.dz * .42, q.dx ? .8 : .24, q.dx ? .24 : .8, P.bolt, .3 * fade, 1, 0, 0, 2); if (i + 1 < q.n) g.paint(1, gx + q.dx * (i + 2), .013, gz - q.dz * (i + 2), .5, .5, P.bolt, .3 + .4 * f, .5 + .4 * f);
+      }
+    }
+    // saws
+    for (const q of L.saws) if (q.path.some(o => seen(o[1]))) {
+      const pl = L.bar * (L.long && L.long[q.pat] || 1), e = E(q.pat), c = quiet ? 0 : countAt(L.pat[q.pat], pl, n), k = quiet ? 1 : outCubic(e.s / 1.3), m = q.path.length, ch = clamp(1 - e.u / 3) * wake;
+      if (!q.rail) { q.rail = []; for (let i = 0; i < m; i++) { const a = q.path[i], b = q.path[(i + 1) % m]; if (a[0] !== b[0] || a[1] !== b[1]) q.rail.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[0] !== b[0]]); } }
+      for (const [x, z, h] of q.rail) g.paint(0, X(x), .011, Z(z), h ? 1.06 : .1, h ? .1 : 1.06, C.ink, .55, 1);
+      for (const at of q.at) { const a = q.path[mod(at + q.dir * (c - 1), m)], b = q.path[mod(at + q.dir * c, m)], nx = q.path[mod(at + q.dir * (c + 1), m)], px = lerp(X(a[0]), X(b[0]), k), pz = lerp(Z(a[1]), Z(b[1]), k); g.put('saw', px, .1, pz, .98, .16, .98, mixc(P.saw, P.b, .5 * (1 - wake)), Q.y(S.now * 13 * wake), 0, 8); if (!quiet) g.paint(2, X(nx[0]), .013, Z(nx[1]), .84, .84, C.white, .3 + .6 * ch, 1, 0, .02 + .05 * ch); }
+    }
+    // lit plates
+    if (L.plates.length) {
+      const cl = L.bar * L.chordBars, m = L.chordSets.length, state = {}; for (const set of 'ABCD') { if (quiet) { state[set] = { on: 1, y: 0, glow: .5 }; continue; } const on = plateOn(L, set, Math.floor(n)), cyc = cl * m; let s = 0, u = 0; while (s < cyc && plateOn(L, set, Math.floor(n) - s) === on) s++; while (u < cyc && plateOn(L, set, Math.floor(n) + u) === on) u++; const f = n - Math.floor(n); s = s - 1 + f; u = u - f; state[set] = on ? { on: 1, y: -1.2 * (1 - outBack(s / 1.4, 1.1)), glow: u < 4 ? (Math.sin(n * Math.PI) > 0 ? .25 : 1) : .8 + .3 * S.beatPulse, s } : { on: 0, y: -Math.min(2.6, Math.pow(s * .5, 2) * 1.2 + .06), glow: .05, s }; }
+      for (const q of L.plates) if (seen(q.z)) { const s = state[q.set], c = q.set === 'A' ? P.plateA : P.plateB; if (s.y > -1.3) g.put('tile', X(q.x), -.2 + s.y, Z(q.z), .95, .4, .95, c, Q.id, 0, 4, s.glow); }
+    }
+    // words and lines on the floor
+    for (const t of L.texts) if (seen(t.z) || seen(t.z + 2)) { const s = this.signFor(L.id + t.z + (S.touch ? 't' : 'k'), (S.touch && t.touch) || t.lines, t.size || 150), w = t.w || 6.7; this.draws.push({ tex: s.tex, x: 0, y: .014, z: Z(t.z), w, h: w * s.ratio, c: P.sign, a: .94 }); }
+    for (const z of L.stops) if (seen(z)) { const on = S.checkRow >= z + r0; g.paint(0, 0, .012, Z(z) + .5, 7, .12, on ? C.gold : P.sign, on ? .95 : .5, 1); for (const s of [-1, 1]) { const up = L['flag' + z] = approach(L['flag' + z] || 0, on ? 1 : 0, 7, dt / 2); g.put('bit', s * 3.63, .5, Z(z) + .5, .09, 1, .09, C.cream); g.put('tri', s * 3.63 + .24 * 1, .42 + up * .44, Z(z) + .5, .46, .07, .42, on ? C.gold : P.sign, Q.mul(Q.axis(1, 0, 0, Math.PI / 2 * .55), Q.y(Math.sin(S.now * 5 + z) * .15))); } }
+  }
+
+  podium(S) {
+    const g = this.g, r = this.rows + 3, L = this.lessons[this.lessons.length - 1], P = LOOK[L.id], end = this.cam.end; for (let k = 0; k < 2; k++) g.put('puck', 0, -.84 + k * .16, -r, 4.4 - k * 1.5, 1, 4.4 - k * 1.5, k ? C.cream : P.rim);
+    for (const s of [-1, 1]) { g.put('box', s * 2.95, .55, -r - 2.6, 1.1, 1.1, 1.1, P.wall, Q.id, 0, 6, S.beatPulse); g.put('box', s * 2.95, 1.6, -r - 2.6, .95, .95, .95, P.wall, Q.id, 0, 6, S.beatPulse * .7); g.put('box', s * 1.8, .45, -r - 2.7, .9, .9, .9, P.wall, Q.id, 0, 6, S.beatPulse); }
+    // the audience comes closer for the last dance
+    for (let i = 0; i < 26; i++) { const a = -.35 + i / 25 * (Math.PI + .7), far = 3 + (i % 2) * .85, x = Math.cos(a) * far * 1.02, z = Math.sin(a) * far * .92, h = hash(i, 4), ph = S.beatPhase === null ? .5 : mod(S.beatPhase + (i % 2), 2), hop = ph < 1 ? Math.sin(ph * Math.PI) * (.12 + .3 * h) * (.6 + end) : 0; if (z < -.4 || Math.abs(x) > 3.3) continue; const kind = ['disc', 'tri', 'half', 'ring'][i % 4]; g.put(kind === 'ring' ? 'disc' : kind, x, hop, -r + z, .62, .5 + h * .4, .62, P.crowd[i % P.crowd.length], Q.y(kind === 'disc' || kind === 'ring' ? 0 : Math.PI / 2), 0, 7, kind === 'half' ? -.13 : kind === 'tri' ? .04 : 0); }
+    if (end > .01) for (let i = 0; i < 4; i++) { const a = S.now * (.7 + i * .13) + i * 1.7; g.paint(5, Math.sin(a) * 2.4, .018, -r + Math.cos(a * 1.3) * 1.9, 3.4, 3.4, P.crowd[(i * 2 + 1) % P.crowd.length], .55 * end, 1, 0, 0, 2); }
+  }
+
+  player(S, dt) {
+    const { g, env, eye } = this, p = S.p, k = clamp((S.now - p.hopT) / p.hopDur), X = x => x - MID; if (!p.alive) return;
+    // Where the square is, in the air or squashed on the floor.
+    const e = outCubic(k), x = lerp(p.fromX, X(p.x), e), z = lerp(p.fromZ, -p.z, e), air = Math.sin(Math.min(1, k) * Math.PI), land = clamp((S.now - p.hopT - p.hopDur) / .16), wait = S.toHop; let sy = 1, sx = 1, y = 0, q = Q.id, extra = null;
+    if (k < 1) { y = air * p.lift; sy = 1 + .22 * air; sx = 1 - .1 * air; const t = air * .22 * (p.posing ? 0 : 1); q = Q.mul(Q.axis(1, 0, 0, -p.dir[1] * t), Q.axis(0, 0, 1, -p.dir[0] * t)); } else if (land < 1) { const w = Math.sin(land * Math.PI) * (1 - land); sy = 1 - .3 * w; sx = 1 + .18 * w; }
+    if (wait !== null && wait < .13 && k >= 1) { const a = 1 - wait / .13; sy *= 1 - .16 * a; sx *= 1 + .08 * a; }
+    if (p.dropT) { const d = clamp((S.now - p.dropT) / .32); y += (1 - inCubic(d)) * 5; if (d < 1) sy *= 1.15; }
+    let gx = 0, sz = .7; const onStage = Math.hypot(x, z + this.rows + 3), base = onStage < 1.45 ? .32 : onStage < 2.2 ? .16 : 0; y += base;
+    if (p.posing) { const t = clamp((S.now - p.poseT) / p.poseDur), a = Math.min(outBack(t / .22, 2.2), 1.3) * (1 - smooth((t - .82) / .18)); sz *= 1 + .24 * a; y += .1 * a; switch (POSES[p.pose]) { case 'diamant': q = Q.axis(0, 0, 1, a * Math.PI / 4); y += a * .15; break; case 'vez': sy *= 1 + a * .75; sx *= 1 - a * .3; break; case 'placka': sy *= 1 - a * .62; sx *= 1 + a * .38; break; case 'pirueta': q = Q.y(smooth(t) * TAU); sy *= 1 + a * .3; y += a * .12; break; case 'kriz': extra = a; break; case 'stojka': q = Q.axis(1, 0, 0, smooth(t * 1.6) * Math.PI); y += Math.sin(clamp(t * 1.6) * Math.PI) * .6; break; } }
+    const X0 = x + gx, h = sz * sy; const blinkGhost = S.now < p.safeT && Math.sin(S.now * 26) > .2;
+    g.put('box', X0, y + h / 2 + (POSES[p.pose] === 'diamant' && p.posing ? 0 : 0), z, sz * sx, h, sz * sx, C.cream, q, blinkGhost ? .6 : 0, 5);
+    if (extra) for (const [dx, dy] of [[-1, .1], [1, .1], [0, 1]]) g.put('box', X0 + dx * extra * .68, y + .3 + dy * extra * .78, z, .38, .38, .38, C.gold, Q.id, .15);
+    // eyes look where the next hop goes
+    const d = S.nextDir || [0, 1], look = S.title ? [Math.sin(S.now * .8) * .5, .2] : d; eye.x = approach(eye.x, look[0] * .15, 16, dt); eye.z = approach(eye.z, -look[1] * .15, 16, dt); eye.blink -= dt; if (eye.blink < 0) eye.blink = 2 + Math.random() * 3; const open = p.posing ? .12 : eye.blink < .13 ? .1 : 1; eye.open = approach(eye.open, open, 40, dt); const flip = p.posing && POSES[p.pose] === 'stojka' ? 0 : 1; env.face = [eye.x, eye.z, eye.open * flip + .02, S.charge]; env.face2 = [S.charge >= 1 ? .35 + .35 * S.beatPulse : .05, 0, 0, 0];
+    // where the next hop lands
+    if (S.nextTile && !S.title && !p.posing) { const [nx, nz] = S.nextTile, t = S.hopProgress, s = lerp(1.3, .9, outCubic(t)); g.paint(3, X(nx), .016, -nz, s, s, C.white, .25 + .7 * t, 1, 0, .03 + .012 * t, 1); }
+    if (p.posing) { const t = clamp((S.now - p.poseT) / p.poseDur); g.paint(4, X0, .02, z, 4.4 * outCubic(t * 3), 4.4 * outCubic(t * 3), C.gold, .85 * (1 - smooth((t - .6) / .4)), S.now * .5, 0, 0, 1); g.paint(5, X0, .018, z, 4, 4, C.gold, .5 * (1 - t), 1, 0, 0, 2); }
+  }
+
+  effects(S, dt) {
+    const g = this.g; for (const b of this.bits) { b.t += dt; b.vy -= b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.q += b.w * dt; if (b.y < b.s / 2 && b.vy < 0 && b.g > 5 && Math.abs(b.x) < 3.6) { b.y = b.s / 2; b.vy *= -.38; b.vx *= .7; b.vz *= .7; b.w *= .6; } const k = clamp(4 * (1 - b.t / b.life)); g.put('bit', b.x, b.y, b.z, b.s * k, b.s * k * (b.thin ? .2 : 1), b.s * k, b.c, Q.axis(.6, .5, .62, b.q), .12); }
+    this.bits = this.bits.filter(b => b.t < b.life); for (const r of this.rings) { r.t += dt; const k = r.t / r.life; g.paint(r.kind, r.x, .02, r.z, r.size * outCubic(k), r.size * outCubic(k), r.c, (1 - k) * .9, 1, 0, .05 * (1 - k) + .012, 1); } this.rings = this.rings.filter(r => r.t < r.life);
+  }
+}
+const g_put = (g, n, x, y, z, sx, sy, sz, c, q, pat, k) => g.put(n, x, y, z, sx, sy, sz, c, q, 0, pat, k);
+
+// ───────── the title, built from the same shapes that play in the game ─────────
+class Title {
+  constructor() {
+    const c = C, T = [], add = (beat, name, x, row, sx, h, sz, col, turn = 0, pat = 0) => T.push({ beat, name, x, row, sx, h, sz, col, q: Q.y(turn), pat });
+    // DO: a half-moon and a piston
+    add([2], 'half', -2.12, -4.55, 3.1, .62, 3.1, c.pink); add([0, 1], 'puck', 1.02, -4.55, 3.1, 1, 3.1, c.red, 0, 3);
+    // TAKTU
+    const r = -7.75, H = 1.95, up = Math.PI / 2, tee = x => { add([3], 'box', x, r + .7, 1.24, .5, .52, c.cream); add([3], 'box', x, r - .29, .48, .5, 1.36, c.cream); };
+    tee(-2.74); add([0, 1], 'tri', -1.33, r - .3, 2.12, .5, 1.3, c.yellow, up); add([2], 'box', -.36, r, .45, .5, H, c.teal); add([2], 'tri', .42, r, .9, .5, 1.78, c.teal, Math.PI); tee(1.5); add([0, 1], 'half', 2.78, r - .22, 1.5, .5, 1.24, c.pink, -up); add([0, 1], 'box', 2.37, r + .42, .42, .5, 1.1, c.pink); add([0, 1], 'box', 3.19, r + .42, .42, .5, 1.1, c.pink);
+    this.parts = T;
+  }
+  draw(v, S, k) {
+    const b = S.beatPhase === null ? 0 : S.beatPhase, f = mod(b, 1), i = Math.floor(mod(b, 4));
+    for (const p of this.parts) {
+      const on = S.title && p.beat.includes(i) ? Math.sin(Math.min(1, f * 2.2) * Math.PI) : 0, soon = S.title && p.beat.includes((i + 1) % 4) ? clamp((f - .1) / .9) : 0;
+      if (p.pat === 3) { const y = .34 + on * .5; v.g.put(p.name, p.x, y - 1, -p.row, p.sx, 1, p.sz, p.col, p.q, on * .15, 3, on ? 0 : soon); } else v.g.put(p.name, p.x, p.name === 'box' ? p.h / 2 + on * .42 : on * .42, -p.row, p.sx, p.h, p.sz, p.col, p.q, on * .08, 0);
+    }
+  }
+}
+
+// ───────── game ─────────
+const GRACE = .115;           // a press this late (seconds) still counts for the hop that just began
+const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+
+function prepareLessons() {
+  let row = 0; const list = LESSONS_RAW.map(d => compile(d));
+  for (const L of list) {
+    L.row0 = row; row += L.len; L.pivot = new Uint8Array(L.N); for (const r of L.rotors) L.pivot[r.z * W + r.x] = 1; L.plateAt = L.plates.length ? new Uint8Array(L.N) : null; for (const q of L.plates) L.plateAt[q.z * W + q.x] = 1;
+    L.stops = [0, ...L.checks]; for (const g of L.guns) if (g.dz) L.pivot[g.z * W + g.x] = 1;
+  }
+  return { list, rows: row };
+}
+
+class Game {
+  constructor(lessons, rows, hooks) {
+    this.L = lessons; this.rows = rows; this.on = hooks; this.con = new Conductor(lessons, (s, n, t) => hooks.tick(s, n, t)); this.state = 'title'; this.keys = []; this.touchDir = null; this.pressed = null; this.wantPose = -9; this.now = 0; this.fx = { cheer: 0, gasp: 0 };
+    this.p = this.fresh(MID, -10); this.stats = null; this.tick = 0; this.bot = null; this.safeUntil = -9; this.titleBeat = -1;
+  }
+  fresh(x, z) { return { x, z, prev: [x, z], fromX: x - MID, fromZ: -z, hopT: -9, hopDur: .2, lift: .5, dir: [0, 1], last: [0, 1], alive: true, posing: false, pose: 0, poseT: 0, poseDur: .5, cool: 0, dropT: 0, safeT: -9, pending: null }; }
+  lessonOf(row) { let i = 0; while (i + 1 < this.L.length && row >= this.L[i + 1].row0) i++; return i; }
+  get held() { return this.touchDir || (this.keys.length ? this.keys[this.keys.length - 1] : null); }
+
+  start(i, time, checkRow) {
+    const L = this.L[i], row = checkRow === undefined ? L.row0 + 1 : checkRow; this.state = 'play'; this.con.start(i, time); this.tick = 0; this.lesson = i; this.entered = i; this.check = row; this.checkRow = checkRow === undefined ? L.row0 : row; this.p = this.fresh(MID, row); this.p.dropT = time - .32; this.p.alive = false; this.respawn = { n: 0, row }; this.keys = []; this.touchDir = null; this.pressed = null; this.wantPose = -9; this.camRow = row; this.deaths = 0; this.streak = 0; this.finished = false;
+    this.stats = this.L.map(() => ({ hops: 0, crashes: 0, poses: 0, done: false, skipped: false })); this.first = i; this.on.lesson(i, true);
+  }
+
+  // ── input. t is when it happened, in the time you hear ──
+  press(dir, t) {
+    if (this.state !== 'play') return; const p = this.p, q = p.pending;
+    if (q && p.alive && t <= q.due && !same(q.dir, dir) && !p.posing) { if (this.move(q.n, q.tt, dir, true)) return; }
+    this.pressed = dir;
+  }
+  pose(t) {
+    if (this.state !== 'play') return; const p = this.p; if (!p.alive || p.posing) return; if (p.cool > 0) { this.on.sound('no'); this.nope = this.now; return; }
+    const q = p.pending; if (q && t <= q.due) { p.x = p.prev[0]; p.z = p.prev[1]; this.strike(q.n, q.tt); return; } this.wantPose = this.now;
+  }
+
+  // ── every frame ──
+  update(now, dt) {
+    this.now = now; this.fx.cheer = approach(this.fx.cheer, 0, 1.6, dt); this.fx.gasp = approach(this.fx.gasp, 0, 2.2, dt);
+    if (this.state === 'title') return this.titleSway(now); if (this.state !== 'play' && this.state !== 'end') return;
+    const c = this.con; if (this.bot) this.bot(this);
+    for (let guard = 0; guard < 200; guard++) {
+      const s = c.seg, tt = s.t0 + this.tick * s.tick, q = this.p.pending; if (q && now >= q.due) this.land();
+      if (now < tt) break; if (this.p.pending) this.land();
+      if (c.next && tt >= c.next.from - 1e-6) { const old = c.seg; c.seg = c.next; c.next = null; if (c.seg.keep) continue; if (this.respawn) this.respawn.n = Math.max(0, Math.ceil((this.respawn.n - this.tick) * old.tick / c.seg.tick)); this.tick = 0; this.lesson = c.seg.i; this.on.lesson(this.lesson, false); continue; }
+      this.step(s, this.tick, tt); this.tick++;
+    }
+    // Halfway between the last two tiles, so rocking in place does not rock the camera.
+    const p = this.p; if (this.state === 'end') this.camRow = this.rows + .6; else if (p.alive) this.camRow = (p.z + p.prev[1]) / 2; else if (this.respawn && now - p.deadT > .45) this.camRow = this.respawn.row;
+  }
+  titleSway(now) { const b = Math.floor(now / .566); if (b === this.titleBeat) return; this.titleBeat = b; const p = this.p, to = MID + [-1, 0, 1, 0][mod(b, 4)]; p.fromX = p.x - MID; p.fromZ = -p.z; p.x = to; p.z = -10; p.hopT = now; p.hopDur = .24; p.lift = .5; p.dir = [Math.sign(to - MID - p.fromX), 0]; }
+
+  isHop(L, n) { return L.hops.includes(n % L.bar); }
+  nextHop(L, n) { const k = n % L.bar, b = n - k; for (const h of L.hops) if (h > k) return b + h; return b + L.bar + L.hops[0]; }
+
+  step(s, n, tt) {
+    const p = this.p, L = s.L; if (this.state === 'end') return this.stageStep(s, n, tt);
+    if (this.isHop(L, n) && !this.finished) { const i = this.entered; this.stats[i].hops++; }
+    if (!p.alive) { if (this.respawn && n >= this.respawn.n && n % (L.bar % 16 ? L.bar : 8) === 0 && s.i === this.lesson) this.spawn(tt); return; }
+    if (p.posing && n >= p.poseEnd) { p.posing = false; p.fromX = p.x - MID; p.fromZ = -p.z; }
+    if (this.isHop(L, n)) {
+      if (this.now - this.wantPose < .7 && p.cool <= 0) { this.wantPose = -9; this.pressed = null; return this.strike(n, tt); }
+      if (p.cool > 0) p.cool--; const d = this.pressed || this.held; this.pressed = null; this.move(n, tt, d, false);
+    } else this.touch(s, n, tt);
+  }
+  spawn(tt) { const r = this.respawn; this.respawn = null; this.p = this.fresh(MID, r.row); const p = this.p; p.dropT = tt - .3; p.hopT = tt - 1; p.safeT = tt + .5; p.last = [0, 1]; this.camRow = r.row; this.on.sound('land', tt); this.on.fx.dip(MID, r.row, .16); }
+
+  free(x, z) { if (z < 0) return false; const i = this.lessonOf(z); if (z >= this.rows) return x >= 0 && x < W && z < this.rows + 6; return !blocked(this.L[i], x, z - this.L[i].row0); }
+  // Start a hop. Without a direction the square rocks back to where it came from: it cannot stand still.
+  move(n, tt, dir, late) {
+    const p = this.p; if (late) { p.x = p.prev[0]; p.z = p.prev[1]; p.last = p.before; } const from = [p.x, p.z]; let d = dir;
+    if (!d || !this.free(p.x + d[0], p.z + d[1])) { d = [-p.last[0], -p.last[1]]; if (!this.free(p.x + d[0], p.z + d[1])) d = [UP, LEFT, RIGHT, DOWN].find(o => this.free(p.x + o[0], p.z + o[1])) || [0, 0]; }
+    const L = this.con.seg.L, gap = (this.nextHop(L, n) - n) * this.con.seg.tick; if (late) { const v = this.shown(); p.fromX = v[0]; p.fromZ = v[1]; p.hopT = this.now; p.hopDur = Math.min(.15, gap * .45); } else { p.fromX = p.x - MID; p.fromZ = -p.z; p.hopT = tt; p.hopDur = Math.min(.215, gap * .62); }
+    p.lift = Math.min(.62, .3 + gap * .55); p.before = late ? p.before : p.last; p.prev = from; p.x += d[0]; p.z += d[1]; p.dir = d; p.last = d; p.dropT = 0; p.pending = { n, tt, due: tt + Math.min(GRACE, this.con.seg.tick * .82), dir: d }; return true;
+  }
+  shown() { const p = this.p, e = outCubic(clamp((this.now - p.hopT) / p.hopDur)); return [lerp(p.fromX, p.x - MID, e), lerp(p.fromZ, -p.z, e)]; }
+  strike(n, tt) {
+    const p = this.p, s = this.con.seg, L = s.L; p.pending = null; p.posing = true; p.poseEnd = this.nextHop(L, n); p.poseT = tt; p.poseDur = (p.poseEnd - n) * s.tick; p.pose = (p.pose + 1 + Math.floor(hash(n, p.z) * 4)) % POSES.length; p.cool = p.coolMax = L.coolHops; p.fromX = p.x - MID; p.fromZ = -p.z; p.hopT = tt - 1; p.prev = [p.x, p.z]; this.stats[this.entered].poses++; this.fx.cheer = 1; this.on.pose(p);
+  }
+  awake(row) { const i = this.lessonOf(row); return row >= 0 && row < this.rows && i === this.con.seg.i ? this.L[i] : null; }
+  land() {
+    const p = this.p, q = p.pending; p.pending = null; if (!q || !p.alive) return; const L = this.awake(p.z), s = this.con.seg; this.on.fx.dip(p.x, p.z, .1);
+    if (L && !(this.now < this.safeUntil)) { const hit = hopHits(L, p.prev[0], p.prev[1] - L.row0, p.x, p.z - L.row0, q.n, q.n + 1); if (hit) return this.crash(hit, q.n, q.tt); }
+    this.arrive();
+  }
+  // Something may also roll or shoot into you while you stand between hops.
+  touch(s, n, tt) { const p = this.p; if (p.posing || this.now < this.safeUntil) return; const L = this.awake(p.z); if (!L) return; const i = mod(n, L.P) * L.N + (p.z - L.row0) * W + p.x, hit = L.hit[i] || (L.hole[i] ? HIT.fall : 0); if (hit) this.crash(hit, n, tt); }
+  arrive() {
+    const p = this.p, i = this.lessonOf(Math.max(0, p.z)), L = this.L[i];
+    if (i > this.entered && p.z < this.rows) { const s = this.stats[this.entered]; s.done = true; this.on.passed(this.entered, s); this.entered = i; this.con.change(i); }
+    for (const z of L.stops) { const row = L.row0 + z; if (p.z >= row && row > this.checkRow && p.z < this.rows) { this.checkRow = row; this.check = Math.max(row, 1); this.deaths = 0; this.on.check(row); } }
+    if (p.z >= this.rows + 3) this.finish();
+  }
+  crash(kind, n, tt) {
+    const p = this.p, s = this.con.seg, L = s.L; p.alive = false; p.deadT = this.now; p.pending = null; p.posing = false; this.stats[this.entered].crashes++; this.deaths++; this.fx.gasp = 1; this.pressed = null; const grid = L.bar % 16 ? L.bar : 8; let r = Math.ceil((n + .95 / s.tick) / grid) * grid; this.respawn = { n: r, row: this.check + (this.check === this.L[this.lessonOf(this.check)].row0 ? 1 : 0) }; this.on.crash(kind, p, this.deaths);
+  }
+  skip() { const next = []; for (const L of this.L) for (const z of L.stops) next.push(L.row0 + z); const row = next.find(r => r > this.checkRow); if (row === undefined || row >= this.rows) return false; this.stats[this.entered].skipped = true; const i = this.lessonOf(row); this.checkRow = row; this.check = Math.max(1, row); if (i > this.entered) { this.stats[this.entered].done = true; this.on.passed(this.entered, this.stats[this.entered]); this.entered = i; this.con.change(i); } this.p.alive = false; this.p.deadT = this.now; this.p.pending = null; this.p.posing = false; this.respawn = { n: this.tick + 2, row: this.check + (this.check === this.L[this.lessonOf(this.check)].row0 ? 1 : 0) }; this.deaths = 0; this.on.check(row); return true; }
+
+  finish() { if (this.finished) return; this.finished = true; this.stats[this.entered].done = true; this.state = 'end'; this.endT = this.now; this.p.pending = null; this.on.finish(); }
+  // On the stage at the end: one pose after another.
+  stageStep(s, n, tt) { const p = this.p; if (n % 8 !== 0) return; const c = [MID, this.rows + 3]; if (p.x !== c[0] || p.z !== c[1]) { p.fromX = p.x - MID; p.fromZ = -p.z; p.dir = [Math.sign(c[0] - p.x), c[0] !== p.x ? 0 : Math.sign(c[1] - p.z)]; p.x += p.dir[0]; p.z += p.dir[1]; p.hopT = tt; p.hopDur = .22; p.lift = .5; p.posing = false; p.dropT = 0; return; } p.posing = true; p.fromX = 0; p.fromZ = -p.z; p.hopT = tt - 1; p.poseT = tt; p.poseDur = 8 * s.tick; p.pose = (p.pose + 1) % POSES.length; this.fx.cheer = 1; this.on.pose(p, true); }
+
+  // What the picture needs to know about this instant.
+  snapshot(now) {
+    const c = this.con, s = c.seg, p = this.p, S = { now, p, title: this.state === 'title', end: this.state === 'end', camRow: this.camRow || 0, lesson: -1, n: null, beats: 4, beatIndex: null, beatPulse: 0, beatPhase: null, cheer: this.fx.cheer, gasp: this.fx.gasp, checkRow: this.checkRow === undefined ? -99 : this.checkRow, toHop: null, nextDir: null, nextTile: null, hopProgress: 0, charge: 1, posing: p.posing, touch: this.touchy };
+    if (S.title) { const b = now / .566; S.beatPhase = b; S.beatPulse = Math.exp(-mod(b, 1) * 4) * .7; S.beatIndex = Math.floor(mod(b, 4)); return S; } if (!s) return S;
+    const n = (now - s.t0) / s.tick, L = s.L, b = n / 4; S.lesson = s.i; S.n = n < 0 ? null : n; S.beats = L.bar / 4; if (n < 0) return S; S.beatPhase = b; S.beatIndex = Math.floor(mod(b, S.beats)); S.beatPulse = Math.exp(-mod(b, 1) * 4);
+    const f = Math.floor(n), nx = this.nextHop(L, f), pv = this.isHop(L, f) ? f : (() => { let k = f; while (k > 0 && !this.isHop(L, k)) k--; return k; })(); S.toHop = (nx - n) * s.tick; S.hopProgress = clamp((n - pv) / (nx - pv));
+    const d0 = this.pressed || this.held; let d = d0; if (!d || !this.free(p.x + d[0], p.z + d[1])) { d = [-p.last[0], -p.last[1]]; if (!this.free(p.x + d[0], p.z + d[1])) d = [UP, LEFT, RIGHT, DOWN].find(o => this.free(p.x + o[0], p.z + o[1])) || [0, 0]; } S.nextDir = d; S.nextTile = p.alive && this.state === 'play' ? [p.x + d[0], p.z + d[1]] : null;
+    S.charge = p.cool > 0 ? Math.min(.985, 1 - (p.cool - S.hopProgress) / p.coolMax) : 1; return S;
+  }
+}
+
+// Plays by itself, always along a shortest way. Used for the preview and for testing.
+function autoplayer(game, o = {}) {
+  const plans = new Map(); return g => {
+    const p = g.p, s = g.con.seg; if (!s || g.state !== 'play') return; const n = g.tick; g.touchDir = null; 
+    const row = p.z, i = g.lessonOf(Math.max(0, row)), L = g.L[i]; let h = 0; { const L2 = s.L, k = n % L2.bar; let idx = L2.hops.findIndex(t => t >= k); h = Math.floor(n / L2.bar) * L2.hops.length + (idx < 0 ? L2.hops.length : idx); }
+    if (row >= g.rows || i !== s.i) { g.touchDir = UP; return; } let plan = plans.get(i); if (!plan) plans.set(i, plan = solve(L, true)); const z = row - L.row0, at = L.hopTick(h), nx = L.hopTick(h + 1); let best = null, bd = 1e9; const cool = Math.max(0, p.cool - 1); if (!p.alive) return;
+    for (const m of MOVES) { const x2 = p.x + m[0], z2 = z + m[1]; if (z2 >= L.len) { best = m; bd = 0; break; } if (blocked(L, x2, z2) || hopHits(L, p.x, z, x2, z2, at, nx)) continue; const d = plan.get(x2, z2, h + 1, cool); if (d >= 0 && d < bd) { bd = d; best = m; } }
+    if (p.cool <= 0) { const d = plan.get(p.x, z, h + 1, L.coolHops); if (d >= 0 && d < bd) { if (g.now - g.wantPose > .3) g.pose(g.now + 9); return; } } g.touchDir = best || DOWN;
+  };
+}
+
+// ───────── screens, buttons and controls ─────────
+const $ = q => document.querySelector(q);
+const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const sklonuj = (n, a, b, c) => n + '\u00a0' + (n === 1 ? a : n >= 2 && n <= 4 ? b : c);
+
+class UI {
+  constructor() { this.name = 'title'; this.words = []; this.word = -1; this.sayT = 0; }
+  screen(name) { this.name = name; for (const s of ['title', 'pause', 'end', 'fail']) $('#' + s).hidden = s !== name; $('#hud').hidden = name === 'title' || name === 'end' || name === 'fail'; document.body.dataset.screen = name; if (name !== 'play') $('#say').classList.remove('show'); }
+  fail(text) { $('#fail-text').textContent = text; this.screen('fail'); }
+  lesson(L, i) {
+    $('#lesson').textContent = (i + 1) + '. ' + L.name; const box = $('#beat'); box.replaceChildren(); box.className = L.hops.length > 5 ? 'dense' : ''; this.words = L.hops.map((t, k) => { const e = document.createElement('span'); e.style.left = (t / L.bar * 100) + '%'; e.style.width = ((k + 1 < L.hops.length ? L.hops[k + 1] : L.bar) - t) / L.bar * 100 + '%'; e.innerHTML = '<b></b><i></i>'; e.firstChild.textContent = L.words[k]; box.append(e); return e; }); this.word = -1;
+  }
+  beat(L, n) { if (n === null) return; const k = n % L.bar; let w = -1; L.hops.forEach((t, i) => { if (k >= t) w = i; }); if (w === this.word) return; if (this.words[this.word]) this.words[this.word].className = ''; if (this.words[w]) this.words[w].className = 'on'; this.word = w; }
+  say(text, ms = 2600) { const e = $('#say'); e.textContent = text; e.classList.add('show'); clearTimeout(this.sayT); this.sayT = setTimeout(() => e.classList.remove('show'), ms); }
+  lessons(list, go) { const box = $('#picks'); box.replaceChildren(...list.map((L, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = L.name; b.style.setProperty('--c', RAW_LOOK[L.id].a); b.style.setProperty('--r', RAW_LOOK[L.id].rim); b.onclick = () => go(i); return b; })); }
+  results(list, stats, first, par) {
+    const body = $('#table tbody'); body.replaceChildren(); let you = 0, best = 0, hits = 0, all = true;
+    list.forEach((L, i) => { const s = stats[i]; if (i < first || !s.done) { all = all && i < first; return; } const tr = document.createElement('tr'); you += s.hops; best += par[i]; hits += s.crashes; for (const t of [L.name, s.hops + (s.skipped ? '*' : ''), par[i], s.crashes]) { const td = document.createElement(tr.children.length ? 'td' : 'th'); td.textContent = t; tr.append(td); } body.append(tr); });
+    const tr = document.createElement('tr'); tr.className = 'sum'; for (const t of ['Celkem', you, best, hits]) { const td = document.createElement(tr.children.length ? 'td' : 'th'); td.textContent = t; tr.append(td); } body.append(tr); $('#skipped').hidden = !stats.some(s => s.skipped); return { you, best, hits };
+  }
+}
+
+// Drag anywhere to steer and hold, tap to pose. Turning back needs only a small move the other way.
+class Touch {
+  constructor(el, on) {
+    this.map = new Map(); const near = 14, turn = 22, lag = e => Math.min(.09, Math.max(0, (performance.now() - e.timeStamp) / 1000));
+    el.addEventListener('pointerdown', e => { if (!on.active()) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } this.map.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), at: lag(e), dir: null }); });
+    // The finger's last resting point is the reference, so small drift does nothing and a short flick back is enough to turn.
+    el.addEventListener('pointermove', e => {
+      const q = this.map.get(e.pointerId); if (!q) return; const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      for (const c of all.length ? all : [e]) {
+        const dx = c.clientX - q.x, dy = c.clientY - q.y, ax = Math.abs(dx), ay = Math.abs(dy), d = ax > ay ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP), big = Math.max(ax, ay), small = Math.min(ax, ay);
+        if (q.dir === d) { if (big > 6) { q.x = c.clientX; q.y = c.clientY; } continue; } if (big < (q.dir ? turn : near) || (q.dir && big < small * 1.25)) continue; q.x = c.clientX; q.y = c.clientY; q.dir = d; on.press(d, lag(e));
+      }
+      on.hold(q.dir);
+    });
+    const end = (e, cancel) => { const q = this.map.get(e.pointerId); if (!q) return; this.map.delete(e.pointerId); if (!q.dir && !cancel && performance.now() - q.t < 320) on.pose((performance.now() - q.t) / 1000 + q.at); const rest = [...this.map.values()].filter(o => o.dir).pop(); on.hold(rest ? rest.dir : null); };
+    el.addEventListener('pointerup', e => end(e)); el.addEventListener('pointercancel', e => end(e, true)); this.clear = () => this.map.clear();
+    for (const t of ['touchstart', 'touchmove', 'touchend', 'gesturestart', 'dblclick', 'contextmenu']) el.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  }
+}
+const KEYS = { ArrowUp: UP, KeyW: UP, ArrowDown: DOWN, KeyS: DOWN, ArrowLeft: LEFT, KeyA: LEFT, ArrowRight: RIGHT, KeyD: RIGHT };
+
+// ───────── start ─────────
+{
+const PREVIEW = /[?&]preview\b/.test(location.search), TEST = /[?&]test\b/.test(location.search), REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ui = new UI(), { list, rows } = prepareLessons(); let view, game, sound, stopped = false;
+// Heard time: what your ears get now, a little behind what the audio engine is working on.
+const clock = {
+  ctx: null, drift: null, manual: null, silent: false, shift: store.get('shift', 0) / 1000,
+  audio() { if (this.manual !== null) return this.manual; if (!this.ctx || this.silent) return performance.now() / 1000; const p = performance.now() / 1000, c = this.ctx.currentTime, d = c - p; if (this.drift === null || Math.abs(d - this.drift) > .06) this.drift = d; else this.drift += (d - this.drift) * .02; return p + this.drift; },
+  latency() { if (!this.ctx || this.silent || this.manual !== null) return 0; const o = this.ctx.outputLatency; return clamp((o > 0 ? o : (this.ctx.baseLatency || .01) + .012) , 0, .35) + this.shift; },
+  heard() { return this.audio() - this.latency(); },
+};
+const par = i => { const L = list[i]; if (L.par === undefined) { const s = solve(L, true); let b = 1e9; for (let j = 0; j <= 4; j++) { const d = s.get(MID, j, 0); if (d >= 0) b = Math.min(b, d + j + 1); } L.par = b; } return L.par; };
+const hooks = {
+  tick: (s, n, t) => { if (sound && !clock.silent) sound.tick(s, n, t, game); }, sound: (k, t) => { if (sound) sound.cue(k, t); }, fx: { dip: (x, z, a) => view.dip(x, z, a) },
+  lesson: (i, first) => { ui.lesson(list[i], i); store.set('last', i); if (sound) sound.lesson(i, first); },
+  pose: (p, stage) => { view.cam.shake = .5; view.ring(p.x - MID, -p.z, C.gold, 5, .5); view.burst(p.x - MID, .5, -p.z, stage ? 26 : 14, LOOK[list[game.lessonOf(Math.min(rows - 1, p.z))].id].crowd, stage ? 6 : 4.6, { thin: 1, size: .16, g: 8, up: .8, flat: 1.1, life: 1.1, from: .55 }); if (sound) sound.cue('pose', p.poseT); },
+  check: row => { for (const s of [-1, 1]) view.burst(s * 3.6, 1, -row + .5, 8, [C.gold, C.cream], 2.6, { thin: 1 }); if (sound) sound.cue('check'); },
+  passed: (i, s) => { if (s.skipped) return; const b = store.get('best' + i, 0), rec = b && s.hops < b; if (!b || rec) store.set('best' + i, s.hops); ui.say(`${list[i].name} za ${sklonuj(s.hops, 'skok', 'skoky', 'skoků')}${rec ? ', tvůj nový rekord' : ''}. Nejkratší cesta má ${par(i)}.`, 3800); },
+  crash: (kind, p, deaths) => {
+    view.cam.shake = 1.4; const push = { 1: [0, 5, 0], 2: [0, 2, 1], 3: [0, 2, 0], 4: [p.dir[0] * -1, 2, 1], 5: [0, 2, 1], 6: [0, 3, 0], 7: [0, -1, 0] }[kind] || [0, 2, 0]; view.burst(p.x - MID, .35, -p.z, 22, [C.cream, mixc(C.cream, C.ink, .25), C.white], 3.6, { size: .2, vx: push[0], vz: push[2], up: kind === 7 ? .3 : 1.2 + push[1] * .08, life: 1 }); view.ring(p.x - MID, -p.z, C.white, 3, .35);
+    if (sound) sound.cue('crash', 0, kind); if (navigator.vibrate) try { navigator.vibrate(35); } catch (e) { /* no */ } const L = list[game.lessonOf(game.checkRow)], hint = L.hints[game.checkRow - L.row0]; if (deaths % 6 === 5) ui.say('Nejde to? V pauze můžeš zpomalit nebo kousek přeskočit.', 4200); else if (deaths % 6 === 2 && hint) ui.say(hint, 4200);
+  },
+  finish: () => {
+    $('#hud').hidden = true; store.set('last', 0);
+    if (PREVIEW) { setTimeout(() => game.start(Math.floor(Math.random() * list.length), clock.audio() + .3), 4500); } for (let k = 0; k < 5; k++) setTimeout(() => view && view.burst((Math.random() - .5) * 6, 3 + Math.random() * 2, -rows - 2 - Math.random() * 3, 40, LOOK.venecek.crowd, 5, { thin: 1, size: .2, g: 4, life: 2.6 }), k * 420); if (sound) sound.cue('finish'); if (!PREVIEW) setTimeout(() => { if (game.state !== 'end') return; const pars = list.map((_, i) => par(i)), r = ui.results(list, game.stats, game.first, pars); $('#end-line').textContent = r.hits ? `Dotančeno. Cestou ses rozbil ${r.hits}×.` : 'Dotančeno, a bez jediného nárazu!'; ui.screen('end'); $('#again').focus({ preventScroll: true }); }, 3400); },
+};
+try { view = new View(new Gfx($('#stage')), list, REDUCED); } catch (e) { console.error(e); ui.fail('Hra potřebuje WebGL 2. Otevři ji prosím v aktuálním Safari, Chromu, Edgi nebo Firefoxu.'); stopped = true; }
+if (!stopped) {
+  view.rows = rows; if (typeof Title !== 'undefined') view.title = new Title(); game = new Game(list, rows, hooks); game.touchy = TOUCH; game.con.rate = store.get('rate', 1);
+  const audio = () => { if (sound || typeof Sound === 'undefined') { if (sound) sound.ctx.resume(); return; } try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* older Safari */ } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const ctx = new AC({ latencyHint: 'interactive' }); sound = new Sound(ctx, list); clock.ctx = ctx; clock.drift = null; ctx.resume(); };
+  const play = i => { clock.silent = false; audio(); ui.screen('play'); view.bits.length = 0; const go = () => game.start(i, clock.audio() + .35); if (clock.ctx && clock.ctx.state !== 'running' && clock.manual === null) { let done = false; const f = () => { if (!done) { done = true; clock.drift = null; clock.silent = clock.ctx.state !== 'running'; go(); } }; clock.ctx.resume().then(f, f); setTimeout(f, 900); } else go(); if (document.activeElement) document.activeElement.blur(); };
+  const pause = () => { if (game.state !== 'play' || ui.name !== 'play') return; ui.screen('pause'); game.keys = []; game.touchDir = null; touch.clear(); if (clock.ctx) clock.ctx.suspend(); clock.held = clock.heard(); $('#resume').focus({ preventScroll: true }); };
+  const resume = () => { if (ui.name !== 'pause') return; ui.screen('play'); const f = () => { clock.held = null; clock.drift = null; game.safeUntil = clock.heard() + 2.2; game.p.safeT = game.safeUntil; }; if (clock.ctx) clock.ctx.resume().then(f, f); else f(); };
+  const home = () => { if (clock.ctx) clock.ctx.resume(); clock.held = null; if (sound) sound.stop(); game.state = 'title'; game.p = game.fresh(MID, -10); game.titleBeat = -1; view.bits.length = 0; ui.screen('title'); titleButtons(); };
+  const on = { active: () => ui.name === 'play' && game.state === 'play', press: (d, lag) => game.press(d, clock.heard() - lag), hold: d => { game.touchDir = d; }, pose: lag => game.pose(clock.heard() - lag) };
+  const touch = new Touch($('#stage'), on);
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return; const d = KEYS[e.code]; if (ui.name === 'play') { if (d) { e.preventDefault(); if (!e.repeat) { game.keys = game.keys.filter(k => k !== d).concat([d]); on.press(d, 0); } } else if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) on.pose(0); } else if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); pause(); } }
+    else if (ui.name === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) { e.preventDefault(); resume(); }
+  });
+  addEventListener('keyup', e => { const d = KEYS[e.code]; if (d) game.keys = game.keys.filter(k => k !== d); }); addEventListener('blur', () => { game.keys = []; game.touchDir = null; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); if (clock.ctx && ui.name !== 'pause') document.hidden ? clock.ctx.suspend() : clock.ctx.resume(); });
+  let ahead = 0; const warm = () => { if (PREVIEW) return; if (!sound && Sound.prepare(true) || ahead < list.length && par(ahead++)) setTimeout(warm, 40); }; setTimeout(warm, 700);
+  const titleButtons = () => { const last = store.get('last', 0); $('#play').textContent = last > 0 && list[last] ? 'Pokračovat: ' + list[last].name : 'Začít tančit'; $('#play').onclick = () => play(list[last] ? last : 0); };
+  $('#keys').textContent = TOUCH ? 'Táhni a drž = směr, ťukni = póza' : 'Šipky = směr, mezerník = póza'; ui.lessons(list, play); titleButtons(); $('#pause-btn').onclick = pause; $('#resume').onclick = resume; $('#restart').onclick = () => { const i = game.entered; if (clock.ctx) clock.ctx.resume(); clock.held = null; if (sound) sound.stop(); play(i); }; $('#skip').onclick = () => { resume(); if (!game.skip()) ui.say('Tady už není co přeskočit, dojdi do konce.'); }; $('#home').onclick = home; $('#again').onclick = () => { if (sound) sound.stop(); play(game.first); }; $('#end-home').onclick = home;
+  const rate = () => { for (const b of document.querySelectorAll('#rate button')) b.setAttribute('aria-pressed', String(+b.value === game.con.rate)); }; for (const b of document.querySelectorAll('#rate button')) b.onclick = () => { game.con.tempo(+b.value); store.set('rate', +b.value); rate(); }; rate();
+  const shift = d => { const v = clamp(Math.round(clock.shift * 1000) + d, -60, 400); clock.shift = v / 1000; store.set('shift', v); $('#shift').textContent = v + ' ms'; }; $('#less').onclick = () => shift(-20); $('#more').onclick = () => shift(20); shift(0);
+  let prev = performance.now(); const pace = { avg: 16, n: 0, before: 0, old: 1, off: TEST };
+  const draw = (now, dt) => { game.update(now, dt); const S = game.snapshot(now); if (S.lesson >= 0 && S.n !== null) ui.beat(list[S.lesson], S.n); view.frame(S, dt); };
+  // Fewer pixels when the picture can't keep up. If that doesn't help (a phone saving power), go back to full sharpness.
+  const tune = d => {
+    if (pace.off || d > 200) return; pace.avg += (d - pace.avg) * .04; if (++pace.n < 100) return; pace.n = 0; const g = view.g;
+    if (pace.before && pace.avg > pace.before * .9) { g.scale = pace.old; pace.off = true; return; } if (pace.avg > 24 && g.scale > .5) { pace.before = pace.avg; pace.old = g.scale; g.scale *= .8; } else pace.before = 0;
+  };
+  const loop = ms => {
+    if (stopped) return; requestAnimationFrame(loop); const dt = clamp((ms - prev) / 1000, .001, .05); tune(ms - prev); prev = ms;
+    if (ui.name === 'pause') { const S = game.snapshot(clock.held); view.frame(S, 0); return; }
+    if (game.state !== 'title') game.con.pump(clock.audio() + .16); draw(clock.heard(), dt);
+  };
+  ui.screen('title');
+  // Keep the music fed when the picture stalls.
+  setInterval(() => { if (game.state !== 'title' && ui.name !== 'pause' && clock.manual === null) game.con.pump(clock.audio() + .2); }, 60);
+  if (TEST) window.T = { Sound, SCORE, DRUMS, chord, midi, L4, game, view, ui, clock, list, rows, draw, play, par, autoplayer: o => { game.bot = autoplayer(game, o); }, get sound() { return sound; }, setSound: s => { sound = s; }, stop: () => { stopped = true; } };
+  const ready = document.fonts && document.fonts.load ? Promise.race([Promise.all([document.fonts.load('800 40px Jost', 'dup'), document.fonts.load('800 40px Jost', 'ťčř')]), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+  ready.then(() => { view.signs.clear(); if (PREVIEW) { document.body.classList.add('preview'); clock.manual = null; ui.screen('play'); game.bot = autoplayer(game); game.start(Math.floor(Math.random() * list.length), performance.now() / 1000 + .3); } requestAnimationFrame(t => { prev = t; loop(t); }); });
+}
+}
+
+})();
+</script>
+</body>
+</html>
