@@ -35,7 +35,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #hud{position:absolute;inset:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
 #where{width:min(296px,calc(100% - 66px));background:var(--ink);border-radius:14px;padding:9px 8px 10px 14px}
 #lesson{margin:0 0 3px;font-weight:600;font-size:15px;line-height:1.15;color:#C9C1E6}
-#beat{position:relative;height:35px}
+#where{display:grid;grid-template-columns:1fr auto;align-items:baseline}
+#pose{margin:0 6px 0 0;display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px;line-height:1.15;color:#8F87B5}
+#pose i{position:relative;width:13px;height:13px;border-radius:3.5px;background:linear-gradient(var(--gold),var(--gold)) 0 100%/100% var(--c,100%) no-repeat #3A3459}
+#pose.ready{color:var(--gold)}
+#pose.now{animation:now .36s ease-in-out infinite alternate}
+@keyframes now{to{transform:scale(1.14)}}
+#beat{grid-column:1/-1;position:relative;height:35px}
 #beat span{position:absolute;top:0;display:block}
 #beat b{display:block;font-weight:700;font-size:18px;line-height:20px;color:var(--cream);opacity:.55}
 #beat.dense b{font-size:15px;letter-spacing:-.01em}
@@ -55,6 +61,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #picks button{min-height:44px;padding:0 15px;border-radius:11px;background:var(--c);font-weight:700;border-bottom:4px solid var(--r)}
 #picks button:active{transform:translateY(2px)}
 
+/* Photos from the dance classes. */
+#print{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 66px);width:104px;border:6px solid #FFF9EC;border-bottom-width:20px;border-radius:3px;pointer-events:none;animation:print 2.1s both}
+@keyframes print{0%{transform:translateY(-70px) rotate(-14deg) scale(.5);opacity:0}14%{transform:rotate(5deg);opacity:1}82%{transform:rotate(5deg);opacity:1}100%{transform:translateX(40px) rotate(9deg);opacity:0}}
+#album{display:flex;gap:10px;overflow-x:auto;margin:0 -24px;padding:6px 24px 8px;scrollbar-width:thin;scrollbar-color:#5A5288 transparent;flex:none}
+#album:empty{display:none}
+#album figure{margin:0;flex:none;width:112px;background:#FFF9EC;color:var(--ink);padding:6px 6px 0;border-radius:3px;text-align:center;font-weight:600;font-size:14px;line-height:26px}
+#album figure:nth-child(odd){transform:rotate(-1.6deg)}
+#album figure:nth-child(3n){transform:rotate(1.8deg)}
+#album img{display:block;width:100px;height:100px;object-fit:cover;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .sheet{position:absolute;inset:0;margin:auto;width:min(440px,calc(100% - 28px));height:max-content;max-height:calc(100% - 28px);overflow:auto;background:var(--ink);border-radius:20px;padding:26px 24px 24px;display:flex;flex-direction:column;gap:16px}
 .sheet h2{margin:0;font-weight:800;font-size:34px;line-height:1}
 .sheet p{margin:0}
@@ -75,7 +90,7 @@ thead th:first-child{padding-left:0}
 /* Without 3D graphics there is at least the picture. */
 .still{background:#1D2F86 url(cover.jpg) center/cover no-repeat}
 .still #stage{visibility:hidden}
-.preview #hud,.preview #say,.preview #fail{display:none}
+.preview #hud,.preview #say,.preview #fail,.preview #print{display:none}
 
 @media (min-width:760px) and (min-height:560px){
   #title{gap:20px;padding-bottom:5vh}
@@ -84,9 +99,16 @@ thead th:first-child{padding-left:0}
   #pause-btn{top:18px;right:18px}
   #lesson{font-size:17px}
   #beat{height:40px}
+  #pose{font-size:17px}
   #beat b{font-size:21px;line-height:24px}
   #beat.dense b{font-size:18px}
   #where{width:352px;padding:12px 10px 13px 18px}
+}
+/* On a computer there is room to see all the photos at once. */
+@media (min-width:960px) and (min-height:620px){
+  #end{width:min(980px,calc(100% - 40px));display:grid;grid-template-columns:380px 1fr;column-gap:34px;row-gap:14px;grid-auto-rows:min-content;padding:32px 34px}
+  #end>*{grid-column:1}
+  #end #album{grid-column:2;grid-row:1/span 12;flex-wrap:wrap;align-content:flex-start;overflow:visible;margin:0;padding:4px 0;gap:14px}
 }
 @media (max-height:480px){
   #title{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px 16px;padding-bottom:12px}
@@ -95,15 +117,16 @@ thead th:first-child{padding-left:0}
   .sheet{gap:10px;padding:16px 18px;width:min(620px,calc(100% - 28px))}
   .sheet h2{font-size:26px}
 }
-@media (prefers-reduced-motion:reduce){#say,.big{transition:none}}
+@media (prefers-reduced-motion:reduce){#say,.big{transition:none}#pose.now,#print{animation:none}}
 </style>
 </head>
 <body data-screen="title">
 <canvas id="stage" aria-label="Taneční parket"></canvas>
 <div id="hud" hidden>
-  <div id="where"><p id="lesson"></p><div id="beat" aria-hidden="true"></div></div>
+  <div id="where"><p id="lesson"></p><p id="pose"><i></i><span></span></p><div id="beat" aria-hidden="true"></div></div>
   <button id="pause-btn" type="button" aria-label="Pauza"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
 </div>
+<img id="print" alt="" hidden>
 <p id="say" role="status"></p>
 <main id="title">
   <h1>Do taktu</h1>
@@ -123,6 +146,7 @@ thead th:first-child{padding-left:0}
 <section id="end" class="sheet" hidden aria-labelledby="end-h">
   <h2 id="end-h">Věneček</h2>
   <p id="end-line"></p>
+  <div id="album" role="group" aria-label="Tvoje fotky" tabindex="0"></div>
   <table id="table"><thead><tr><th scope="col">Lekce</th><th scope="col">Tvoje skoky</th><th scope="col">Nejkratší cesta</th><th scope="col">Nárazy</th></tr></thead><tbody></tbody></table>
   <p id="skipped" class="note" hidden>* Kousek jsi přeskočil.</p>
   <button id="again" class="big" type="button">Ještě jednou</button>
@@ -159,7 +183,7 @@ const store = {
 // Time is counted in ticks (sixteenth notes) from the start of a lesson. Every shape is a pure
 // function of the tick, so what you see, what you hear and what hits you can never drift apart.
 const W = 7, MID = 3;
-const HIT = { piston: 1, clamp: 2, rotor: 3, ball: 4, bolt: 5, saw: 6, fall: 7 };
+const HIT = { piston: 1, clamp: 2, rotor: 3, ball: 4, bolt: 5, saw: 6, fall: 7, photo: 8 };
 const UP = [0, 1], DOWN = [0, -1], LEFT = [-1, 0], RIGHT = [1, 0];
 
 // How many events of a repeating pattern have happened up to and including tick n.
@@ -171,7 +195,7 @@ function coveredBy(r, a) {
 }
 
 function compile(def) {
-  const L = { ...def, len: def.rows.length, pistons: [], clamps: [], rotors: [], lanes: [], guns: [], saws: [], plates: [], texts: def.texts || [], stars: [] };
+  const L = { ...def, len: def.rows.length, pistons: [], clamps: [], rotors: [], lanes: [], guns: [], saws: [], plates: [], photos: [], cams: [], texts: (def.texts || []).slice(), stars: [] };
   L.hold = def.hold || 2; L.solid = new Uint8Array(W * L.len); L.void = new Uint8Array(W * L.len);
   const plen = p => L.bar * (L.long && L.long[p] || 1);
   def.rows.forEach((row, z) => {
@@ -181,11 +205,13 @@ function compile(def) {
     for (let x = 0; x < W; x++) {
       const c = s[x], i = z * W + x;
       if (c === '#') L.solid[i] = 1;
+      else if (c === 'P') { L.solid[i] = 1; L.cams.push([x, z]); }
       else if (c === ' ') L.void[i] = 1;
       else if (c === 'o' || c === 'x') L.pistons.push({ x, z, pat: c === 'o' ? 'K' : 'X' });
       else if (c === '*') L.stars.push([x, z]);
       else if (c === 'R' || c === 'L') { L.solid[i] = 1; L.rotors.push({ x, z, dir: c === 'R' ? 1 : -1, a: o.a ? (Array.isArray(o.a) ? o.a[L.rotors.filter(q => q.z === z).length] : o.a) : 0, r: o.big || 1, pat: o.p || 'C' }); }
       else if (c >= 'A' && c <= 'D') L.plates.push({ x, z, set: c });
+      else if (c === 'f') { const q = L.photos[L.photos.length - 1]; if (q && q.z1 >= z - 1) q.z1 = z; else L.photos.push({ z0: z, z1: z, pat: 'F' }); }
       if (c === 'c') { if (run) run.n++; else L.clamps.push(run = { x, z, n: 1, pat: 'C' }); } else run = null;
     }
     for (const q of o.lane ? [].concat(o.lane) : []) L.lanes.push({ z, dir: q.d, form: q.f, pat: q.p || 'B' });
@@ -210,6 +236,8 @@ function compile(def) {
     const base = n * N, mark = (x, z, kind, fx, fz) => { if (x < 0 || x >= W || z < 0 || z >= L.len) return; const i = base + z * W + x; L.hit[i] = kind; if (fx !== undefined && fx >= 0 && fx < W && fz >= 0) L.from[i] = fz * W + fx; };
     for (const p of L.pistons) for (let h = 0; h < L.hold; h++) if (has(p.pat, mod(n - h, plen(p.pat)))) mark(p.x, p.z, HIT.piston);
     for (const c of L.clamps) for (let h = 0; h < L.hold; h++) if (has(c.pat, mod(n - h, plen(c.pat)))) for (let i = 0; i < c.n; i++) mark(c.x + i, c.z, HIT.clamp);
+    // The photographer's flash catches the whole corner at once. Only a pose survives it.
+    for (const q of L.photos) if (has(q.pat, mod(n, plen(q.pat)))) for (let z = q.z0; z <= q.z1; z++) for (let x = 0; x < W; x++) mark(x, z, HIT.photo);
     for (const r of L.rotors) for (const [x, z] of coveredBy(r, r.a + r.dir * countAt(L.pat[r.pat], plen(r.pat), n))) mark(x, z, HIT.rotor);
     for (const l of L.lanes) { const c = countAt(L.pat[l.pat], plen(l.pat), n), moved = has(l.pat, mod(n, plen(l.pat))); for (let x = 0; x < W; x++) if (l.form[mod(x - l.dir * c, l.form.length)] === 'o') mark(x, l.z, HIT.ball, moved ? x - l.dir : undefined, l.z); }
     for (const g of L.guns) { const pl = plen(g.pat); for (const t of L.pat[g.pat]) for (let age = mod(n - t, pl); age < g.n * g.sp; age += pl) { const k = Math.floor(age / g.sp), x = g.x + g.dx * (k + 1), z = g.z + g.dz * (k + 1); mark(x, z, HIT.bolt, age % g.sp === 0 && k > 0 ? x - g.dx : undefined, z - g.dz); } }
@@ -266,63 +294,75 @@ function solve(L, usePose = true, goal = L.len - 1) {
 // ───────── lessons ─────────
 // Rows run from the start (first line) to the end. '.' floor  '#' speaker (wall)  'o' 'x' pistons
 // 'c' clamps  'R' 'L' turning half-moons (counter/clockwise)  '*' a good spot for a pose  'A' 'B' lit plates
+// 'P' a camera on its stand  'f' the photographer's corner: as many rows as there are hops between two flashes, so nobody gets through without a pose
 const safe = n => Array(n).fill('.......');
+const photo = n => [...Array(n).fill('fffffff'), '......P'];
 const LANE = (d, f, p) => ({ r: '.......', lane: { d, f, p } }), GUN = (d, p) => ({ r: '.......', gun: { d, p } });
 const around3 = (x, dz) => [[x - 1, dz - 1], [x, dz - 1], [x + 1, dz - 1], [x + 1, dz], [x + 1, dz + 1], [x, dz + 1], [x - 1, dz + 1], [x - 1, dz]];
 const across = [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1].map(x => [x, 0]);
 const LESSONS_RAW = [
   {
     id: 'dupak', name: 'Dupák', bpm: 104, bar: 16, hops: [0, 4, 8, 12], words: ['dup', 'dup', 'tlesk', 'a'],
-    pat: { K: [0, 4], C: [8] },
+    pat: { F: [0], K: [0, 4], C: [8] },
     rows: [
       ...safe(8),
       'ooooooo', ...safe(3), 'ooooooo', ...safe(3), 'ooooooo',
-      ...safe(3),
+      ...safe(4),
+      ...photo(4),
+      ...safe(2),
       '##...##', '.......', '..#####', '.......', '#####..',
       ...safe(3),
       'ccccccc', ...safe(2), 'ooooooo', 'ccccccc', 'ccccccc',
-      ...safe(3),
+      ...safe(4),
       '###o###', '###o###', '###*###', '###o###', '###o###',
       ...safe(4),
+      ...photo(4),
+      ...safe(2),
       'ooooooo', 'ccccccc', 'ccccccc', '.......', 'ooooooo', 'ccccccc', 'ccccccc', '.......', 'ooooooo', 'ccccccc', 'ccccccc',
       ...safe(5),
     ],
-    checks: [19, 27, 35, 43],
-    hints: { 0: 'Počkej na druhé dup a pak drž směr dopředu.', 19: 'Do strany se chodí stejně jako dopředu.', 27: 'Lišty se sevřou jen na tlesk.', 35: 'Zapózuj na hvězdě. Jednu dobu zůstaneš stát.', 43: 'Vyraz hned po druhém dup a nepouštěj.' },
+    checks: [19, 26, 34, 44, 53, 60], soon: [44],
+    hints: { 0: 'Počkej na druhé dup a pak drž směr dopředu.', 26: 'Do strany se chodí stejně jako dopředu.', 34: 'Lišty se sevřou jen na tlesk.', 44: 'Zapózuj na hvězdě. Jednu dobu zůstaneš stát.', 60: 'Vyraz hned po druhém dup a nepouštěj.' },
     texts: [
       { z: 3.5, lines: ['drž šipku', 'a jdeš'], touch: ['táhni prstem', 'a drž'] }, { z: 6.1, lines: ['dup, dup… teď!'] },
-      { z: 35.5, lines: ['mezerník = póza', 'na chvíli stojíš'], touch: ['ťukni = póza', 'na chvíli stojíš'], size: 118 }, { z: 44.05, lines: ['teď rovně', 'a nezastavuj'] },
+      { z: 19.6, lines: ['na fotku zapózuj:', 'mezerník'], touch: ['na fotku zapózuj:', 'ťukni'], size: 112 }, { z: 44.6, lines: ['na hvězdě', 'zase póza'], size: 112 }, { z: 60.65, lines: ['rovně, nezastavuj'] },
     ],
   },
   {
     id: 'valcik', name: 'Valčík', bpm: 116, bar: 12, hops: [0, 4, 8], words: ['raz', 'dva', 'tři'],
-    pat: { K: [0], C: [4, 8] },
+    pat: { F: [0], K: [0], C: [4, 8] },
     rows: [
       ...safe(7),
       '##...##', '##.R.##', '##...##',
       ...safe(3),
+      ...photo(3),
+      ...safe(2),
       '...#...', { r: '.R.#.L.', a: [0, 2] }, '...#...',
       ...safe(3),
       'ooooooo', ...safe(2), 'ooooooo', ...safe(2), 'ooooooo',
       ...safe(3),
       '...####', { r: '.R.####', a: 1 }, '......#', { r: '###.L.#', a: 3 }, '###...#',
       ...safe(3),
+      ...photo(3),
+      ...safe(2),
       '#.....#', '#.....#', { r: '#..R..#', big: 2, a: 1 }, '#.....#', '#.....#',
       ...safe(3),
       'ooooooo', '.......', '...#...', { r: '.L.#.R.', a: [2, 0] }, '...#...', '.......', 'ooooooo',
       ...safe(5),
     ],
-    checks: [11, 17, 27, 35, 43],
-    hints: { 0: 'Otáčí se na dva a na tři. Jdi stejným směrem jako on.', 11: 'Vyber si jednu stranu a jdi s ním dokola.', 17: 'Písty kopou jen na raz.', 27: 'Obejdi prvního, přestup a pokračuj s druhým.', 35: 'I s velkým se jde dokola, jen těsně kolem středu.', 43: 'Písty kopou na raz, půlkruhy se točí na dva a na tři.' },
+    checks: [11, 17, 23, 33, 41, 47, 55],
+    hints: { 0: 'Otáčí se na dva a na tři. Jdi stejným směrem jako on.', 17: 'Vyber si jednu stranu a jdi s ním dokola.', 23: 'Písty kopou jen na raz.', 33: 'Obejdi prvního, přestup a pokračuj s druhým.', 47: 'I s velkým se jde dokola, jen těsně kolem středu.', 55: 'Písty kopou na raz, půlkruhy se točí na dva a na tři.' },
     texts: [{ z: 2, lines: ['valčík'], size: 210 }, { z: 4.8, lines: ['toč se s ním'] }],
   },
   {
     id: 'cacha', name: 'Ča-ča', bpm: 114, bar: 16, hops: [0, 4, 8, 10, 12], words: ['raz', 'dva', 'ča', 'ča', 'ča'],
-    pat: { K: [0, 4], T: [8, 10, 12], U: [0, 4] },
+    pat: { F: [0], K: [0, 4], T: [8, 10, 12], U: [0, 4] },
     rows: [
       ...safe(7),
       GUN(1), ...safe(2), GUN(-1), GUN(1),
       ...safe(3),
+      ...photo(5),
+      ...safe(2),
       'ooooooo', GUN(1), 'ooooooo',
       ...safe(3),
       GUN(1), GUN(-1), GUN(1), GUN(-1),
@@ -330,70 +370,84 @@ const LESSONS_RAW = [
       '.......', '.#...#.', '.......', '...#...', '.......', '.#...#.', '.......',
       { r: '.......', down: [{ x: 0, n: 8 }, { x: 2, n: 8, p: 'U' }, { x: 4, n: 8, p: 'U' }, { x: 6, n: 8 }] },
       ...safe(3),
+      ...photo(5),
+      ...safe(2),
       'ooooooo', GUN(1), GUN(-1), 'ooooooo', GUN(1), 'ooooooo',
       ...safe(5),
     ],
-    checks: [13, 19, 26, 37],
-    hints: { 0: 'Tři rány přijdou vždycky na ča-ča-ča. Vběhni za nimi.', 13: 'Písty kopou na raz a na dva.', 19: 'Mezi trojicemi je vždycky mezera.', 26: 'Za bednou jsi v bezpečí. Přebíhej mezi salvami.', 37: 'Počkej na poslední ča a běž.' },
+    checks: [13, 21, 27, 34, 45, 53],
+    hints: { 0: 'Tři rány přijdou vždycky na ča-ča-ča. Vběhni za nimi.', 21: 'Písty kopou na raz a na dva.', 27: 'Mezi trojicemi je vždycky mezera.', 34: 'Za bednou jsi v bezpečí. Přebíhej mezi salvami.', 53: 'Počkej na poslední ča a běž.' },
     texts: [{ z: 2, lines: ['ča-ča'], size: 210 }, { z: 4.6, lines: ['střílí na ča-ča-ča'] }],
   },
   {
     id: 'polka', name: 'Polka', bpm: 102, bar: 16, hops: [0, 2, 4, 8, 10, 12], words: ['raz', 'dva', 'tři', 'raz', 'dva', 'tři'],
-    pat: { K: [0, 8], B: [0, 4, 8, 12], Q: [0, 2, 4, 6, 8, 10, 12, 14], C: [4, 12] },
+    pat: { F: [0, 8], K: [0, 8], B: [0, 4, 8, 12], Q: [0, 2, 4, 6, 8, 10, 12, 14], C: [4, 12] },
     rows: [
       ...safe(7),
       LANE(1, 'o...'), ...safe(2), LANE(1, 'o...'), LANE(-1, 'o...'),
       ...safe(3),
+      ...photo(3),
+      ...safe(2),
       LANE(1, 'oo..'), LANE(-1, 'oo..'), LANE(1, 'oo..'),
       ...safe(3),
       LANE(-1, 'o.......', 'Q'), 'ccccccc', LANE(1, 'o.......', 'Q'),
       ...safe(3),
       '#..#..#', LANE(1, 'o...'), LANE(-1, 'o...'), '#..#..#', LANE(1, 'o...'), LANE(-1, 'o...'), '#..#..#',
       ...safe(3),
+      ...photo(3),
+      ...safe(2),
       LANE(1, 'o...'), LANE(1, '.o..'), LANE(1, '..o.'), LANE(1, '...o'), LANE(1, 'o...'), LANE(1, '.o..'),
       ...safe(5),
     ],
-    checks: [13, 19, 25, 35],
-    hints: { 0: 'Kroužek ukazuje, kam se koule odkutálí.', 13: 'Hledej mezeru a klidně uhni do strany.', 19: 'Tady jsou koule dvakrát rychlejší.', 25: 'Mezi bednami se houpej do stran, tam tě nic netrefí.', 35: 'Jdi šikmo ve směru koulí.' },
+    checks: [13, 19, 25, 31, 41, 47],
+    hints: { 0: 'Kroužek ukazuje, kam se koule odkutálí.', 19: 'Hledej mezeru a klidně uhni do strany.', 25: 'Tady jsou koule dvakrát rychlejší.', 31: 'Mezi bednami se houpej do stran, tam tě nic netrefí.', 47: 'Jdi šikmo ve směru koulí.' },
     texts: [{ z: 2, lines: ['polka'], size: 210 }, { z: 4.8, lines: ['tři rychlé kroky', 'a nádech'] }],
   },
   {
     id: 'disco', name: 'Disco', bpm: 118, bar: 16, hops: [0, 4, 8, 12], words: ['unc', 'unc', 'unc', 'unc'],
-    pat: { K: [0, 8], X: [4, 12], S: [2, 6, 10, 14] }, chordBars: 1, chordSets: ['A', 'B'], plateLead: 4,
+    pat: { F: [0], K: [0, 8], X: [4, 12], S: [2, 6, 10, 14] }, chordBars: 1, chordSets: ['A', 'B'], plateLead: 4,
     rows: [
       ...safe(7),
       ' AAABB ', ' AAABB ', ' BBBAA ', ' BBBAA ', ' AAABB ', ' AAABB ',
       ...safe(3),
+      ...photo(4),
+      ...safe(2),
       { r: '.......', saw: { path: across, at: [0] } }, '.......', { r: '.......', saw: { path: across, at: [6] } },
-      ...safe(3),
-      'xoxoxox', 'oxoxoxo', 'xoxoxox', 'oxoxoxo',
+      ...safe(3), '...*...',
+      'oxoxoxo', 'xoxoxox', 'oxoxoxo', 'xoxoxox',
       ...safe(3),
       '...#...', { r: '.#.#.#.', saw: [{ path: around3(1, 0), at: [0, 4] }, { path: around3(5, 0), at: [2, 6], d: -1 }] }, '...#...',
+      ...safe(3), '...*...',
+      'oxox#xo', 'xoxoxox', '#xoxox#', 'xoxoxox', 'ox#xoxo', 'xoxoxox', 'oxox#xo', 'xoxoxox',
       ...safe(3),
-      'xoxo#ox', 'oxoxoxo', '#oxoxo#', 'oxoxoxo', 'xo#oxox', 'oxoxoxo', 'xoxo#ox', 'oxoxoxo',
-      ...safe(5),
+      ...photo(4),
+      ...safe(4),
     ],
-    checks: [14, 20, 27, 33],
-    hints: { 0: 'Nová podlaha se rozsvítí o dobu dřív. Přeskoč, než stará zhasne.', 14: 'Kroužek ukazuje, kam pila skočí.', 20: 'Rozbije tě to hned na kraji? Zapózuj, posuneš se o dobu.', 27: 'Pila je stejně rychlá jako ty. Drž se za ní.', 33: 'Když jsi v rytmu, nic tě netrefí. Když ne, zapózuj.' },
-    texts: [{ z: 2, lines: ['disco'], size: 210 }, { z: 4.8, lines: ['co svítí, drží'] }, { z: 20.5, lines: ['jdeš mimo?', 'póza tě posune'], size: 118 }],
+    checks: [14, 21, 27, 35, 41, 53], soon: [27, 41],
+    hints: { 0: 'Nová podlaha se rozsvítí o dobu dřív. Přeskoč, než stará zhasne.', 21: 'Kroužek ukazuje, kam pila skočí.', 27: 'Rozbije tě to hned na kraji? Zapózuj, posuneš se o dobu.', 35: 'Pila je stejně rychlá jako ty. Drž se za ní.', 41: 'Zase jdeš mimo rytmus? Zapózuj, posuneš se o dobu.', },
+    texts: [{ z: 2, lines: ['disco'], size: 210 }, { z: 4.8, lines: ['co svítí, drží'] }, { z: 27.6, lines: ['jdeš mimo?', 'póza tě posune'], size: 112 }, { z: 41.6, lines: ['zase mimo?', 'zase póza'], size: 112 }],
   },
   {
     id: 'venecek', name: 'Věneček', bpm: 122, bar: 16, hops: [0, 4, 8, 12], words: ['a', 'teď', 'všich-', 'ni'],
-    pat: { K: [0, 4], C: [8], X: [4, 12], T: [0, 2, 4], B: [0, 4, 8, 12], S: [2, 6, 10, 14] }, chordBars: 1, chordSets: ['A', 'B'], plateLead: 4,
+    pat: { F: [0], K: [0, 4], C: [8], X: [4, 12], T: [0, 2, 4], B: [0, 4, 8, 12], S: [2, 6, 10, 14] }, chordBars: 1, chordSets: ['A', 'B'], plateLead: 4,
     rows: [
       ...safe(7),
       'ooooooo', GUN(1), 'ccccccc', GUN(-1),
       ...safe(3),
+      ...photo(4),
+      ...safe(2),
       '...#...', { r: '.R.#.L.', a: [0, 2], p: 'X' }, '...#...', '.......', LANE(1, 'o...'), LANE(-1, 'o...'),
       ...safe(3),
       ' AAABB ', ' AAABB ', ' BBBAA ', ' BBBAA ', '.......', { r: '.......', saw: { path: across, at: [0, 6] } },
       ...safe(3),
+      ...photo(4),
+      ...safe(2),
       'ooooooo', 'ccccccc', 'ccccccc', '.......', 'ooooooo', 'ccccccc', 'ccccccc', '.......', 'ooooooo', 'ccccccc', 'ccccccc', '.......', 'ooooooo', 'ccccccc', 'ccccccc', '.......',
       ...safe(4),
     ],
-    checks: [12, 21, 30],
-    hints: { 0: 'Po druhém dup vyraz a nezastavuj.', 12: 'Projdi s půlkruhem dokola a pak mezi koulemi.', 21: 'Nová podlaha se rozsvítí o dobu dřív.', 30: 'Vyraz hned po druhém dup a drž až na pódium.' },
-    texts: [{ z: 2, lines: ['věneček'], size: 200 }, { z: 4.6, lines: ['všichni dohromady'] }, { z: 30.65, lines: ['a teď rovně!'] }],
+    checks: [12, 19, 28, 37, 44],
+    hints: { 0: 'Po druhém dup vyraz a nezastavuj.', 19: 'Projdi s půlkruhem dokola a pak mezi koulemi.', 28: 'Nová podlaha se rozsvítí o dobu dřív.', 44: 'Vyraz hned po druhém dup a drž až na pódium.' },
+    texts: [{ z: 2, lines: ['věneček'], size: 200 }, { z: 4.6, lines: ['všichni dohromady'] }, { z: 44.65, lines: ['a teď rovně!'] }],
   },
 ];
 
@@ -722,6 +776,8 @@ const DRUMS = {
   crash(sr, len = 1.5) { const n = sr * len | 0, x = DSP.noise(n, 71), m = new Float32Array(n), F = [2210, 3170, 4090, 5330, 6470, 7910]; for (let i = 0; i < n; i++) { let s = 0; for (const f of F) s += Math.sin(TAU * f * i / sr + Math.sin(TAU * f * .37 * i / sr) * 1.5); m[i] = (s / 6 * .4 + x[i]) * Math.exp(-i / sr / (len * .24)) * Math.min(1, i / sr / .002); } return DSP.norm(DSP.filter(m, sr, 'hp', 3200, .7), .8, .2, sr); },
   // The square falls apart: little wooden blocks on a wooden floor.
   shatter(sr) { const n = sr * .75 | 0, x = new Float32Array(n), r = seeded(91); for (let k = 0; k < 17; k++) { const at = (k < 3 ? k * .006 : .02 + Math.pow(r(), 1.5) * .5) * sr | 0, f = 420 + r() * 900, g = (k < 3 ? 1 : .55 * Math.exp(-at / sr * 3)) * (.6 + r() * .4), m = sr * .1 | 0; for (let i = 0; i < m && i + at < n; i++) { const t = i / sr; x[i + at] += g * (Math.sin(TAU * f * t) * Math.exp(-t / .016) + .5 * Math.sin(TAU * f * 2.76 * t) * Math.exp(-t / .007)); } } let p = 0; for (let i = 0; i < n; i++) { const t = i / sr; p += TAU * (60 + 140 * Math.exp(-t / .04)) / sr; x[i] += 1.1 * Math.sin(p) * Math.exp(-t / .1); } return DSP.norm(x, .92, .05, sr); },
+  // Camera shutter: two curtains and the hiss of the flash.
+  shutter(sr) { const n = sr * .34 | 0, x = new Float32Array(n), a = DSP.filter(DSP.noise(n, 81), sr, 'bp', 2900, 1.1), b = DSP.filter(DSP.noise(n, 82), sr, 'hp', 5200, .7); for (let i = 0; i < n; i++) { const t = i / sr; for (const [at, g] of [[0, 1], [.012, .5], [.075, .85], [.09, .4]]) if (t >= at) x[i] += a[i] * g * Math.exp(-(t - at) / .0055) + .5 * g * Math.sin(TAU * 1250 * (t - at)) * Math.exp(-(t - at) / .004); x[i] += b[i] * .16 * Math.exp(-t / .07); } return DSP.norm(x, .9, .04, sr); },
   // The echo of a wooden hall.
   room(sr, c) { const n = 1.7 * sr | 0, d = new Float32Array(n), nz = DSP.filter(DSP.noise(n, 100 + c), sr, 'lp', t => 9000 * Math.exp(-t / .45) + 900, .6), pre = .011 * sr | 0; for (let i = pre; i < n; i++) { const t = (i - pre) / sr; d[i] = nz[i] * Math.exp(-t / .3) * .5; } for (let k = 0; k < 7; k++) d[pre + (.004 + .0071 * k * (1 + c * .13)) * sr | 0] += .5 * (k % 2 ? -1 : 1) * Math.exp(-k * .35); return d; },
   knock(sr, f = 900) { const n = sr * .09 | 0, x = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / sr; x[i] = Math.sin(TAU * f * t) * Math.exp(-t / .012) + .45 * Math.sin(TAU * f * 2.7 * t) * Math.exp(-t / .005); } return DSP.norm(x, .8, .01, sr); },
@@ -741,7 +797,7 @@ const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 // What has to be worked out before the first note. The title screen does it bit by bit.
 const PARTS = {
   kick: r => DRUMS.kick(r), soft: r => DRUMS.kick(r, { f: 52, d: .11, len: .3 }), stomp: r => DRUMS.stomp(r), crowd: r => DRUMS.clap(r), clap: r => DRUMS.clap(r, 5, .012, .075, 1500), snare: r => DRUMS.snare(r), brush: r => DRUMS.brush(r), hat: r => DRUMS.hat(r, .022), open: r => DRUMS.hat(r, .085), shaker: r => DRUMS.shaker(r), bell: r => DRUMS.cowbell(r), low: r => DRUMS.conga(r, 165), high: r => DRUMS.conga(r, 236), slap: r => DRUMS.conga(r, 310, true),
-  guiro: r => DRUMS.guiro(r, .2), scrape: r => DRUMS.guiro(r, .07), crash: r => DRUMS.crash(r), shatter: r => DRUMS.shatter(r), knock: r => DRUMS.knock(r), dull: r => DRUMS.knock(r, 300), hej: r => DRUMS.hej(r), roomL: r => DRUMS.room(r, 0), roomR: r => DRUMS.room(r, 1),
+  guiro: r => DRUMS.guiro(r, .2), scrape: r => DRUMS.guiro(r, .07), crash: r => DRUMS.crash(r), shatter: r => DRUMS.shatter(r), knock: r => DRUMS.knock(r), dull: r => DRUMS.knock(r, 300), hej: r => DRUMS.hej(r), shutter: r => DRUMS.shutter(r), roomL: r => DRUMS.room(r, 0), roomR: r => DRUMS.room(r, 1),
 };
 class Sound {
   static prepare(one) { const P = Sound.ready || (Sound.ready = {}); for (const k in PARTS) if (!P[k]) { P[k] = PARTS[k](44100); if (one) return true; } return one ? false : P; }
@@ -785,6 +841,8 @@ class Sound {
   box(m, t, vol, bus = 'lead') { const f = hz(m), a = this.osc('sine', f, t, t + 1.5), q = this.osc('sine', f * 4.01, t, t + .5), i = this.ctx.createGain(), e = this.env(t, .01, vol, .002, .5, 0, .34), h = this.osc('sine', f * 3, t, t + .5), he = this.env(t, .005, vol * .2, .001, .1, 0, .09); i.gain.setValueAtTime(f * 1.6, t); i.gain.setTargetAtTime(0, t, .05); q.connect(i); i.connect(a.frequency); a.connect(e); h.connect(he); he.connect(e); e.connect(this.bus[bus].in); he.connect(this.bus[bus].in); }
   mallet(m, t, vol, bus = 'lead') { const f = hz(m), a = this.osc('sine', f, t, t + .8), b = this.osc('sine', f * 3.94, t, t + .2), c = this.osc('triangle', f, t, t + .5), e = this.env(t, .01, vol, .002, .16, 0, .13), h = this.env(t, .004, vol * .42, .001, .03, 0, .026), k = this.env(t, .01, vol * .25, .002, .08, 0, .07); a.connect(e); b.connect(h); c.connect(k); for (const x of [e, h, k]) x.connect(this.bus[bus].in); }
 
+  pip(m, t, vol) { const o = this.osc('square', hz(m), t, t + .09), e = this.env(t, .035, vol, .002, .5, 1, .008), l = this.lp(t, 5200, 5200, .1); o.connect(l); l.connect(e); e.connect(this.bus.fx.in); }
+
   // ── cues that are not part of the score ──
   cue(kind, t, extra) {
     const now = this.ctx.currentTime, at = Math.max(now, t && t > now ? t : now); if (kind === 'no') return this.hit('dull', at, .5, 'fx'); if (kind === 'land') return this.hit('knock', at, .5, 'fx', .8); if (kind === 'check') { const c = this.chordNow; if (c) [0, 1, 2].forEach(i => this.box(this.near(c.pcs[i], 84), at + i * .07, .2, 'fx')); return; }
@@ -804,8 +862,10 @@ class Sound {
     const L = s.L, SC = SCORE[L.id], bar = Math.floor(n / L.bar), k = n % L.bar, b = bar % SC.chords.length, cs = SC.chords[b], half = cs.length > 1 && k >= L.bar / 2 ? 1 : 0, c = cs[half], tk = s.tick, level = game ? L.stops.filter(z => z > 0 && game.checkRow >= L.row0 + z).length + (game.state === 'end' ? 9 : 0) : (this.force === undefined ? 9 : this.force);
     if (k === 0) { this.echo.delayTime.setTargetAtTime(Math.min(.95, tk * 6), t, .02); this.sum.gain.setTargetAtTime({ dupak: .84, valcik: .98, cacha: .94, polka: .84, disco: .74, venecek: .74 }[L.id] || .85, t, .03); } if (k === 0 || k === L.bar / 2) this.chordNow = c; const z = { L, SC, bar, k, b, c, t, tk, level, n, root: this.near(c.bass, 40), half, first: k === 0 || (half && k === L.bar / 2) };
     this['play_' + L.id](z);
+    // the photographer: his timer beeps on your hops and the flash goes off on its beat
+    if (L.photos.length && L.hops.includes(k)) { const row = game ? game.p.z - L.row0 : -99; if (L.photos.some(q => row >= q.z0 - 8 && row <= q.z1 + 1)) { if (L.pat.F.includes(k)) { this.hit('shutter', t, .65, 'fx'); this.hit('crash', t, .16, 'fx', 1.5); } else { const step = L.hops.filter(h => h <= k && !L.pat.F.includes(h) && h > Math.max(...L.pat.F.filter(f => f <= k))).length; this.pip(this.near(c.pcs[0], 84), t, .08 + step * .02); } } }
     // your hops
-    if (L.hops.includes(k)) { const p = game ? game.p : { x: 3, z: n >> 2, alive: true }; if (p.alive && !(game && game.state === 'end')) { const i = L.hops.indexOf(k), gap = ((i + 1 < L.hops.length ? L.hops[i + 1] : L.bar) - k) * tk, d = game ? game.held : null; this.square(this.mine(c, p.x + (d ? d[0] : 0), p.z + (d ? d[1] : 0)), t, Math.min(gap * .55, .24), .2); this.hit('knock', t, .16, 'me', 1.05); } }
+    if (L.hops.includes(k)) { const p = game ? game.p : { x: 3, z: n >> 2, alive: true }; if (p.alive && !p.posing && !(game && game.state === 'end')) { const i = L.hops.indexOf(k), gap = ((i + 1 < L.hops.length ? L.hops[i + 1] : L.bar) - k) * tk, d = game ? game.held : null; this.square(this.mine(c, p.x + (d ? d[0] : 0), p.z + (d ? d[1] : 0)), t, Math.min(gap * .55, .24), .2); this.hit('knock', t, .16, 'me', 1.05); } }
   }
   lead(z, fn, key = 'lead') { const list = z.SC[key][z.b]; for (const [at, m, len] of list) if (at === z.k) fn(m, len * z.tk); }
 
@@ -871,7 +931,7 @@ for (const k in LOOK) for (const j in LOOK[k]) LOOK[k][j] = Array.isArray(LOOK[k
 // Ticks since the last and until the next event of a pattern, at any moment.
 function around(pat, len, n) { const k = mod(n, len); let s = 1e9, u = 1e9; for (const t of pat) { const a = mod(k - t, len), b = len - a; if (a < s) s = a; const c = a === 0 ? len : b; if (c < u) u = c; } return { s, u }; }
 
-const POSES = ['diamant', 'vez', 'placka', 'pirueta', 'kriz', 'stojka'];
+const POSES = ['ruce', 'vez', 'diamant', 'uklon', 'placka', 'pirueta'];
 
 class View {
   constructor(gfx, lessons, reduced) {
@@ -911,7 +971,7 @@ class View {
       if (row >= this.rows + 9) break; const i = this.lessonAt(Math.max(0, row)), L = this.lessons[i], P = LOOK[L.id], z = row - L.row0, inside = row >= 0 && z < L.len, live = S.lesson === i && S.n !== null, stage = row >= this.rows;
       for (let x = 0; x < W; x++) {
         const k = z * W + x; if (inside && (L.void[k] || L.plateAt && L.plateAt[k])) continue; let y = -.2; for (const d of this.dips) { const r = Math.hypot(x - d.x, row - d.z), w = d.t * 9 - r; if (w > 0 && r < 3.2) y -= d.a * Math.exp(-w * .55) * Math.sin(Math.min(w * 1.25, TAU)) * Math.exp(-r * .9); }
-        g.put('tile', x - MID, y, -row, .975, .4, .975, (x + row) & 1 ? P.a : P.b, Q.id, 0, 1);
+        const tone = (x + row) & 1 ? P.a : P.b; g.put('tile', x - MID, y, -row, .975, .4, .975, inside && L.photoRow[z] ? mixc(tone, C.white, .4) : tone, Q.id, 0, 1);
       }
       if (row % 4 === 0) for (const s of [-1, 1]) g.put('tile', s * 3.63, -.13, -row - 1.5, .2, .5, 3.96, P.rim, Q.id, 0, 0);
       if (!S.title && !portrait || portrait) for (const s of [-1, 1]) { const on = S.beatIndex !== null && mod(row, S.beats) === S.beatIndex ? beat : 0; g.put('bit', s * 3.63, .17, -row, .13, .1, .13, mixc(P.rim, C.white, .5), Q.id, on * 1.3); }
@@ -951,6 +1011,15 @@ class View {
       const e = E(q.pat), sh = e.s < .5 ? outCubic(e.s / .5) : e.s < L.hold - .3 ? 1 : 1 - smooth((e.s - L.hold + .3) / 1.3), ch = clamp(1 - e.u / 4) * (e.s > L.hold + .4 ? 1 : 0) * wake, cx = X(q.x) + (q.n - 1) / 2, h = lerp(.16, .62, sh), off = lerp(.44, .125, sh) + ch * .03, c = mixc(P.clamp, P.b, .35 * (1 - wake));
       for (const s of [-1, 1]) g.put('box', cx, h / 2, Z(q.z) + s * off, q.n - .06, h, .22, c, Q.id, Math.max(0, 1 - e.s / 2) * .3 * wake);
       if (ch > .02) for (let i = 0; i < q.n; i++) g.paint(0, X(q.x + i), .013, Z(q.z), .66, .62, C.white, .75, ch);
+    }
+    // the photographer's corner: everyone who is not posing gets blown over by the flash
+    for (const q of L.photos) if (seen(q.z0) || seen(q.z1)) {
+      const e = E(q.pat), d = q.z1 - q.z0 + 1, mz = Z((q.z0 + q.z1) / 2), ch = clamp(1 - e.u / 4) * (e.s > 1 ? 1 : 0) * wake, fl = quiet ? 0 : Math.exp(-e.s * .8) * (this.reduced ? .35 : 1);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { g.paint(0, sx * 3.02, .012, mz + sz * (d / 2 - .1), .8, .09, C.white, .95, 1, 0, 0, 1); g.paint(0, sx * 3.4, .012, mz + sz * (d / 2 - .45), .09, .78, C.white, .95, 1, 0, 0, 1); }
+      if (ch > .02) for (let z = q.z0; z <= q.z1; z++) for (let x = 0; x < W; x++) g.paint(0, X(x), .013, Z(z), .86, .86, C.white, .8, ch);
+      const t = this.signFor('poza', ['póza!'], 270), w = 5.4 * (1 + .07 * ch); this.draws.push({ tex: t.tex, x: 0, y: .016, z: mz, w, h: w * t.ratio, c: P.bg, a: .55 + .45 * Math.max(ch, fl) });
+      if (fl > .01) { g.paint(0, 0, .02, mz, 7, d, C.white, fl * .85, 1, 0, 0, 1); g.paint(5, 0, .024, mz, 14, d * 2.6, C.white, fl * .8, 1, 0, 0, 2); }
+      for (const [x, z] of L.cams) if (z === q.z1 + 1) this.camera(X(x), Z(z), fl, ch, S.now);
     }
     // half-moons
     for (const q of L.rotors) if (seen(q.z)) {
@@ -992,6 +1061,13 @@ class View {
     for (const z of L.stops) if (seen(z)) { const on = S.checkRow >= z + r0; g.paint(0, 0, .012, Z(z) + .5, 7, .12, on ? C.gold : P.sign, on ? .95 : .5, 1); for (const s of [-1, 1]) { const up = L['flag' + z] = approach(L['flag' + z] || 0, on ? 1 : 0, 7, dt / 2); g.put('bit', s * 3.63, .5, Z(z) + .5, .09, 1, .09, C.cream); g.put('tri', s * 3.63 + .24 * 1, .42 + up * .44, Z(z) + .5, .46, .07, .42, on ? C.gold : P.sign, Q.mul(Q.axis(1, 0, 0, Math.PI / 2 * .55), Q.y(Math.sin(S.now * 5 + z) * .15))); } }
   }
 
+  // A camera on a stand, looking back at whoever is in the corner.
+  camera(x, z, fl, ch, now) {
+    const g = this.g, body = mixc(C.ink, C.violet, .16), y = .98 + ch * .05, front = Q.axis(1, 0, 0, Math.PI / 2); for (const [dx, dz] of [[-.26, .2], [.26, .2], [0, -.26]]) g.put('bit', x + dx * .8, .36, z + dz * .8, .09, .76, .09, C.cream, Q.mul(Q.axis(0, 0, 1, dx * .7), Q.axis(1, 0, 0, -dz * .7)));
+    g.put('box', x, y, z, .98, .62, .46, body); g.put('disc', x - .1, y - .02, z + .2, .56, .24, .56, C.cream, front); g.put('disc', x - .1, y - .02, z + .26, .42, .22, .42, C.ink, front); g.put('disc', x - .1, y - .02, z + .3, .15, .2, .15, C.blue, front, .5);
+    g.put('box', x + .26, y + .4, z, .36, .24, .26, C.white, Q.id, fl * 2.5 + ch * .3); g.put('disc', x - .28, y + .28, z, .2, .12, .2, C.red); if (fl > .02) g.paint(5, x, y + .55, z + .3, 3.4, 3.4, C.white, fl, 1, 0, 0, 2);
+  }
+
   podium(S) {
     const g = this.g, r = this.rows + 3, L = this.lessons[this.lessons.length - 1], P = LOOK[L.id], end = this.cam.end; for (let k = 0; k < 2; k++) g.put('puck', 0, -.84 + k * .16, -r, 4.4 - k * 1.5, 1, 4.4 - k * 1.5, k ? C.cream : P.rim);
     for (const s of [-1, 1]) { g.put('box', s * 2.95, .55, -r - 2.6, 1.1, 1.1, 1.1, P.wall, Q.id, 0, 6, S.beatPulse); g.put('box', s * 2.95, 1.6, -r - 2.6, .95, .95, .95, P.wall, Q.id, 0, 6, S.beatPulse * .7); g.put('box', s * 1.8, .45, -r - 2.7, .9, .9, .9, P.wall, Q.id, 0, 6, S.beatPulse); }
@@ -1008,15 +1084,15 @@ class View {
     if (wait !== null && wait < .13 && k >= 1) { const a = 1 - wait / .13; sy *= 1 - .16 * a; sx *= 1 + .08 * a; }
     if (p.dropT) { const d = clamp((S.now - p.dropT) / .32); y += (1 - inCubic(d)) * 5; if (d < 1) sy *= 1.15; }
     let gx = 0, sz = .7; const onStage = Math.hypot(x, z + this.rows + 3), base = onStage < 1.45 ? .32 : onStage < 2.2 ? .16 : 0; y += base;
-    if (p.posing) { const t = clamp((S.now - p.poseT) / p.poseDur), a = Math.min(outBack(t / .22, 2.2), 1.3) * (1 - smooth((t - .82) / .18)); sz *= 1 + .24 * a; y += .1 * a; switch (POSES[p.pose]) { case 'diamant': q = Q.axis(0, 0, 1, a * Math.PI / 4); y += a * .15; break; case 'vez': sy *= 1 + a * .75; sx *= 1 - a * .3; break; case 'placka': sy *= 1 - a * .62; sx *= 1 + a * .38; break; case 'pirueta': q = Q.y(smooth(t) * TAU); sy *= 1 + a * .3; y += a * .12; break; case 'kriz': extra = a; break; case 'stojka': q = Q.axis(1, 0, 0, smooth(t * 1.6) * Math.PI); y += Math.sin(clamp(t * 1.6) * Math.PI) * .6; break; } }
+    if (p.posing) { const since = S.now - p.poseT, t = clamp(since / .5), a = Math.min(outBack(since / .12, 2.2), 1.3) * smooth((p.poseDur - since) / .1); sz *= 1 + .24 * a; y += .1 * a; switch (POSES[p.pose]) { case 'diamant': q = Q.axis(0, 0, 1, a * Math.PI / 4); y += a * .15; break; case 'vez': sy *= 1 + a * .75; sx *= 1 - a * .3; break; case 'placka': sy *= 1 - a * .62; sx *= 1 + a * .38; break; case 'pirueta': q = Q.y(smooth(t) * TAU); sy *= 1 + a * .3; y += a * .12; break; case 'ruce': extra = a; sy *= 1 + a * .12; break; case 'uklon': q = Q.mul(Q.axis(0, 0, 1, -a * .5), Q.axis(1, 0, 0, a * .18)); sy *= 1 + a * .34; y += a * .12; break; } }
     const X0 = x + gx, h = sz * sy; const blinkGhost = S.now < p.safeT && Math.sin(S.now * 26) > .2;
     g.put('box', X0, y + h / 2 + (POSES[p.pose] === 'diamant' && p.posing ? 0 : 0), z, sz * sx, h, sz * sx, C.cream, q, blinkGhost ? .6 : 0, 5);
-    if (extra) for (const [dx, dy] of [[-1, .1], [1, .1], [0, 1]]) g.put('box', X0 + dx * extra * .68, y + .3 + dy * extra * .78, z, .38, .38, .38, C.gold, Q.id, .15);
+    if (extra) for (const dx of [-1, 1]) { const up = .62 + .16 * Math.sin(S.now * 22 + dx); g.put('box', X0 + dx * extra * .7, y + .35 + up * extra, z, .34, .34, .34, C.gold, Q.axis(0, 0, 1, dx * .4), .15); }
     // eyes look where the next hop goes
-    const d = S.nextDir || [0, 1], look = S.title ? [Math.sin(S.now * .8) * .5, .2] : d; eye.x = approach(eye.x, look[0] * .15, 16, dt); eye.z = approach(eye.z, -look[1] * .15, 16, dt); eye.blink -= dt; if (eye.blink < 0) eye.blink = 2 + Math.random() * 3; const open = p.posing ? .12 : eye.blink < .13 ? .1 : 1; eye.open = approach(eye.open, open, 40, dt); const flip = p.posing && POSES[p.pose] === 'stojka' ? 0 : 1; env.face = [eye.x, eye.z, eye.open * flip + .02, S.charge]; env.face2 = [S.charge >= 1 ? .35 + .35 * S.beatPulse : .05, 0, 0, 0];
+    const d = S.nextDir || [0, 1], look = S.title ? [Math.sin(S.now * .8) * .5, .2] : d; eye.x = approach(eye.x, look[0] * .15, 16, dt); eye.z = approach(eye.z, -look[1] * .15, 16, dt); eye.blink -= dt; if (eye.blink < 0) eye.blink = 2 + Math.random() * 3; const open = p.posing ? .12 : eye.blink < .13 ? .1 : 1; eye.open = approach(eye.open, open, 40, dt); env.face = [eye.x, eye.z, eye.open + .02, S.charge]; env.face2 = [S.charge >= 1 ? .35 + .35 * S.beatPulse : .05, 0, 0, 0];
     // where the next hop lands
     if (S.nextTile && !S.title && !p.posing) { const [nx, nz] = S.nextTile, t = S.hopProgress, s = lerp(1.3, .9, outCubic(t)); g.paint(3, X(nx), .016, -nz, s, s, C.white, .25 + .7 * t, 1, 0, .03 + .012 * t, 1); }
-    if (p.posing) { const t = clamp((S.now - p.poseT) / p.poseDur); g.paint(4, X0, .02, z, 4.4 * outCubic(t * 3), 4.4 * outCubic(t * 3), C.gold, .85 * (1 - smooth((t - .6) / .4)), S.now * .5, 0, 0, 1); g.paint(5, X0, .018, z, 4, 4, C.gold, .5 * (1 - t), 1, 0, 0, 2); }
+    if (p.posing) { const since = S.now - p.poseT, left = clamp((p.poseDur - since) / .2), w = 4.4 * outCubic(since / .17); g.paint(4, X0, .026, z, w, w, C.gold, .85 * smooth(left), S.now * .5, 0, 0, 1); g.paint(5, X0, .018, z, 4, 4, C.gold, .5 * Math.exp(-since * 3), 1, 0, 0, 2); }
   }
 
   effects(S, dt) {
@@ -1054,7 +1130,7 @@ function prepareLessons() {
   let row = 0; const list = LESSONS_RAW.map(d => compile(d));
   for (const L of list) {
     L.row0 = row; row += L.len; L.pivot = new Uint8Array(L.N); for (const r of L.rotors) L.pivot[r.z * W + r.x] = 1; L.plateAt = L.plates.length ? new Uint8Array(L.N) : null; for (const q of L.plates) L.plateAt[q.z * W + q.x] = 1;
-    L.stops = [0, ...L.checks]; for (const g of L.guns) if (g.dz) L.pivot[g.z * W + g.x] = 1;
+    L.stops = [0, ...L.checks]; L.photoRow = new Uint8Array(L.len); for (const q of L.photos) { L.photoRow.fill(1, q.z0, q.z1 + 1); if (!L.texts.some(t => t.z > q.z0 - 3 && t.z < q.z0)) L.texts.push({ z: q.z0 - 1.42, lines: ['mezerník = póza'], touch: ['ťukni = póza'], w: 6 }); } for (const g of L.guns) if (g.dz) L.pivot[g.z * W + g.x] = 1; for (const [x, z] of L.cams) L.pivot[z * W + x] = 1;
   }
   return { list, rows: row };
 }
@@ -1062,14 +1138,14 @@ function prepareLessons() {
 class Game {
   constructor(lessons, rows, hooks) {
     this.L = lessons; this.rows = rows; this.on = hooks; this.con = new Conductor(lessons, (s, n, t) => hooks.tick(s, n, t)); this.state = 'title'; this.keys = []; this.touchDir = null; this.pressed = null; this.wantPose = -9; this.now = 0; this.fx = { cheer: 0, gasp: 0 };
-    this.p = this.fresh(MID, -10); this.stats = null; this.tick = 0; this.bot = null; this.safeUntil = -9; this.titleBeat = -1;
+    this.p = this.fresh(MID, -10); this.stats = null; this.tick = 0; this.bot = null; this.safeUntil = -9; this.titleBeat = -1; this.poseNo = -1;
   }
   fresh(x, z) { return { x, z, prev: [x, z], fromX: x - MID, fromZ: -z, hopT: -9, hopDur: .2, lift: .5, dir: [0, 1], last: [0, 1], alive: true, posing: false, pose: 0, poseT: 0, poseDur: .5, cool: 0, dropT: 0, safeT: -9, pending: null }; }
   lessonOf(row) { let i = 0; while (i + 1 < this.L.length && row >= this.L[i + 1].row0) i++; return i; }
   get held() { return this.touchDir || (this.keys.length ? this.keys[this.keys.length - 1] : null); }
 
   start(i, time, checkRow) {
-    const L = this.L[i], row = checkRow === undefined ? L.row0 + 1 : checkRow; this.state = 'play'; this.con.start(i, time); this.tick = 0; this.lesson = i; this.entered = i; this.check = row; this.checkRow = checkRow === undefined ? L.row0 : row; this.p = this.fresh(MID, row); this.p.dropT = time - .32; this.p.alive = false; this.respawn = { n: 0, row }; this.keys = []; this.touchDir = null; this.pressed = null; this.wantPose = -9; this.camRow = row; this.deaths = 0; this.streak = 0; this.finished = false;
+    const L = this.L[i], row = checkRow === undefined ? L.row0 + 1 : checkRow; this.state = 'play'; this.con.start(i, time); this.tick = 0; this.lesson = i; this.entered = i; this.check = row; this.checkRow = checkRow === undefined ? L.row0 : row; this.p = this.fresh(MID, row); this.p.dropT = time - .32; this.p.alive = false; this.respawn = { n: 0, row }; this.keys = []; this.touchDir = null; this.pressed = null; this.wantPose = -9; this.camRow = row; this.deaths = 0; this.finished = false; this.group = false;
     this.stats = this.L.map(() => ({ hops: 0, crashes: 0, poses: 0, done: false, skipped: false })); this.first = i; this.on.lesson(i, true);
   }
 
@@ -1081,7 +1157,10 @@ class Game {
   }
   pose(t) {
     if (this.state !== 'play') return; const p = this.p; if (!p.alive || p.posing) return; if (p.cool > 0) { this.on.sound('no'); this.nope = this.now; return; }
-    const q = p.pending; if (q && t <= q.due) { p.x = p.prev[0]; p.z = p.prev[1]; this.strike(q.n, q.tt); return; } this.wantPose = this.now;
+    const q = p.pending, late = q && t <= q.due, spot = this.corner();
+    // In front of the camera the pose starts at once, wherever you are in the beat, and holds until the click.
+    if (spot) { if (late && spot.L.pat[spot.q.pat].includes(q.n % spot.L.bar)) { p.pending = null; this.strike(q.n - 1, q.tt, true); return; } if (q) this.land(); if (p.alive) this.strike(this.tick - 1, this.now, true); return; }
+    if (late) { p.x = p.prev[0]; p.z = p.prev[1]; this.strike(q.n, q.tt); return; } this.wantPose = this.now;
   }
 
   // ── every frame ──
@@ -1107,6 +1186,7 @@ class Game {
     const p = this.p, L = s.L; if (this.state === 'end') return this.stageStep(s, n, tt);
     if (this.isHop(L, n) && !this.finished) { const i = this.entered; this.stats[i].hops++; }
     if (!p.alive) { if (this.respawn && n >= this.respawn.n && n % (L.bar % 16 ? L.bar : 8) === 0 && s.i === this.lesson) this.spawn(tt); return; }
+    if (p.posing && n < p.poseEnd) { const spot = this.corner(); if (spot && spot.L.pat[spot.q.pat].includes(n % L.bar)) this.photo(spot, tt); return; }
     if (p.posing && n >= p.poseEnd) { p.posing = false; p.fromX = p.x - MID; p.fromZ = -p.z; }
     if (this.isHop(L, n)) {
       if (this.now - this.wantPose < .7 && p.cool <= 0) { this.wantPose = -9; this.pressed = null; return this.strike(n, tt); }
@@ -1124,9 +1204,13 @@ class Game {
     p.lift = Math.min(.62, .3 + gap * .55); p.before = late ? p.before : p.last; p.prev = from; p.x += d[0]; p.z += d[1]; p.dir = d; p.last = d; p.dropT = 0; p.pending = { n, tt, due: tt + Math.min(GRACE, this.con.seg.tick * .82), dir: d }; return true;
   }
   shown() { const p = this.p, e = outCubic(clamp((this.now - p.hopT) / p.hopDur)); return [lerp(p.fromX, p.x - MID, e), lerp(p.fromZ, -p.z, e)]; }
-  strike(n, tt) {
-    const p = this.p, s = this.con.seg, L = s.L; p.pending = null; p.posing = true; p.poseEnd = this.nextHop(L, n); p.poseT = tt; p.poseDur = (p.poseEnd - n) * s.tick; p.pose = (p.pose + 1 + Math.floor(hash(n, p.z) * 4)) % POSES.length; p.cool = p.coolMax = L.coolHops; p.fromX = p.x - MID; p.fromZ = -p.z; p.hopT = tt - 1; p.prev = [p.x, p.z]; this.stats[this.entered].poses++; this.fx.cheer = 1; this.on.pose(p);
+  strike(n, tt, atOnce) {
+    const p = this.p, s = this.con.seg, L = s.L; p.pending = null; p.posing = true; const spot = this.corner(); let click = atOnce ? n + 1 : n; if (spot) while (!spot.L.pat[spot.q.pat].includes(click % L.bar)) click++; p.poseEnd = this.nextHop(L, click); p.poseT = tt; p.poseDur = s.t0 + p.poseEnd * s.tick - tt; p.pose = this.poseNo = (this.poseNo + 1) % POSES.length; p.cool = p.coolMax = L.coolHops; if (!atOnce) { p.fromX = p.x - MID; p.fromZ = -p.z; p.hopT = tt - 1; } p.prev = [p.x, p.z]; this.stats[this.entered].poses++; this.fx.cheer = 1; this.on.pose(p);
+    if (spot && click <= Math.max(n, this.tick - 1)) this.photo(spot, tt);
   }
+  // The photographer's corner you are standing in, if his lesson is playing.
+  corner() { const p = this.p, L = this.awake(p.z), z = L ? p.z - L.row0 : 0, q = L && L.photos.find(o => z >= o.z0 && z <= o.z1); return q ? { L, q } : null; }
+  photo(spot, tt) { this.on.photo(this.p, spot.L.row0 + spot.q.z0, this.con.seg.i, tt); }
   awake(row) { const i = this.lessonOf(row); return row >= 0 && row < this.rows && i === this.con.seg.i ? this.L[i] : null; }
   land() {
     const p = this.p, q = p.pending; p.pending = null; if (!q || !p.alive) return; const L = this.awake(p.z), s = this.con.seg; this.on.fx.dip(p.x, p.z, .1);
@@ -1148,7 +1232,7 @@ class Game {
 
   finish() { if (this.finished) return; this.finished = true; this.stats[this.entered].done = true; this.state = 'end'; this.endT = this.now; this.p.pending = null; this.on.finish(); }
   // On the stage at the end: one pose after another.
-  stageStep(s, n, tt) { const p = this.p; if (n % 8 !== 0) return; const c = [MID, this.rows + 3]; if (p.x !== c[0] || p.z !== c[1]) { p.fromX = p.x - MID; p.fromZ = -p.z; p.dir = [Math.sign(c[0] - p.x), c[0] !== p.x ? 0 : Math.sign(c[1] - p.z)]; p.x += p.dir[0]; p.z += p.dir[1]; p.hopT = tt; p.hopDur = .22; p.lift = .5; p.posing = false; p.dropT = 0; return; } p.posing = true; p.fromX = 0; p.fromZ = -p.z; p.hopT = tt - 1; p.poseT = tt; p.poseDur = 8 * s.tick; p.pose = (p.pose + 1) % POSES.length; this.fx.cheer = 1; this.on.pose(p, true); }
+  stageStep(s, n, tt) { const p = this.p; if (n % 8 !== 0) return; const c = [MID, this.rows + 3]; if (p.x !== c[0] || p.z !== c[1]) { p.fromX = p.x - MID; p.fromZ = -p.z; p.dir = [Math.sign(c[0] - p.x), c[0] !== p.x ? 0 : Math.sign(c[1] - p.z)]; p.x += p.dir[0]; p.z += p.dir[1]; p.hopT = tt; p.hopDur = .22; p.lift = .5; p.posing = false; p.dropT = 0; return; } p.posing = true; p.fromX = 0; p.fromZ = -p.z; p.hopT = tt - 1; p.poseT = tt; p.poseDur = 8 * s.tick; p.pose = this.poseNo = (this.poseNo + 1) % POSES.length; this.fx.cheer = 1; this.on.pose(p, true); if (!this.group) { this.group = true; this.on.photo(p, 'stage', this.L.length - 1, tt); } }
 
   // What the picture needs to know about this instant.
   snapshot(now) {
@@ -1156,7 +1240,7 @@ class Game {
     if (S.title) { const b = now / .566; S.beatPhase = b; S.beatPulse = Math.exp(-mod(b, 1) * 4) * .7; S.beatIndex = Math.floor(mod(b, 4)); return S; } if (!s) return S;
     const n = (now - s.t0) / s.tick, L = s.L, b = n / 4; S.lesson = s.i; S.n = n < 0 ? null : n; S.beats = L.bar / 4; if (n < 0) return S; S.beatPhase = b; S.beatIndex = Math.floor(mod(b, S.beats)); S.beatPulse = Math.exp(-mod(b, 1) * 4);
     const f = Math.floor(n), nx = this.nextHop(L, f), pv = this.isHop(L, f) ? f : (() => { let k = f; while (k > 0 && !this.isHop(L, k)) k--; return k; })(); S.toHop = (nx - n) * s.tick; S.hopProgress = clamp((n - pv) / (nx - pv));
-    const d0 = this.pressed || this.held; let d = d0; if (!d || !this.free(p.x + d[0], p.z + d[1])) { d = [-p.last[0], -p.last[1]]; if (!this.free(p.x + d[0], p.z + d[1])) d = [UP, LEFT, RIGHT, DOWN].find(o => this.free(p.x + o[0], p.z + o[1])) || [0, 0]; } S.nextDir = d; S.nextTile = p.alive && this.state === 'play' ? [p.x + d[0], p.z + d[1]] : null;
+    const d0 = this.pressed || this.held; let d = d0; if (!d || !this.free(p.x + d[0], p.z + d[1])) { d = [-p.last[0], -p.last[1]]; if (!this.free(p.x + d[0], p.z + d[1])) d = [UP, LEFT, RIGHT, DOWN].find(o => this.free(p.x + o[0], p.z + o[1])) || [0, 0]; } S.nextDir = d; S.nextTile = p.alive && this.state === 'play' ? [p.x + d[0], p.z + d[1]] : null; const z = p.z - L.row0; S.wantsPose = p.alive && p.cool <= 0 && !p.posing && L.photos.some(q => z >= q.z0 && z <= q.z1);
     S.charge = p.cool > 0 ? Math.min(.985, 1 - (p.cool - S.hopProgress) / p.coolMax) : 1; return S;
   }
 }
@@ -1185,6 +1269,10 @@ class UI {
     $('#lesson').textContent = (i + 1) + '. ' + L.name; const box = $('#beat'); box.replaceChildren(); box.className = L.hops.length > 5 ? 'dense' : ''; this.words = L.hops.map((t, k) => { const e = document.createElement('span'); e.style.left = (t / L.bar * 100) + '%'; e.style.width = ((k + 1 < L.hops.length ? L.hops[k + 1] : L.bar) - t) / L.bar * 100 + '%'; e.innerHTML = '<b></b><i></i>'; e.firstChild.textContent = L.words[k]; box.append(e); return e; }); this.word = -1;
   }
   beat(L, n) { if (n === null) return; const k = n % L.bar; let w = -1; L.hops.forEach((t, i) => { if (k >= t) w = i; }); if (w === this.word) return; if (this.words[this.word]) this.words[this.word].className = ''; if (this.words[w]) this.words[w].className = 'on'; this.word = w; }
+  // Is the pose ready, how much of it is back, and do you need it right now?
+  pose(charge, now) { const step = Math.round(clamp(charge) * 12), key = step + (now ? 'n' : ''); if (key === this.poseKey) return; this.poseKey = key; const e = $('#pose'); e.firstElementChild.style.setProperty('--c', step / 12 * 100 + '%'); e.className = (step === 12 ? 'ready' : '') + (now ? ' now' : ''); }
+  print(url) { const e = $('#print'); e.hidden = true; e.src = url; void e.offsetWidth; e.hidden = false; clearTimeout(this.printT); this.printT = setTimeout(() => { e.hidden = true; }, 2100); }
+  album(list) { $('#album').replaceChildren(...list.map(q => { const f = document.createElement('figure'), i = document.createElement('img'), c = document.createElement('figcaption'); i.src = q.url; i.alt = 'Póza, ' + q.name; c.textContent = q.name; f.append(i, c); return f; })); }
   say(text, ms = 2600) { const e = $('#say'); e.textContent = text; e.classList.add('show'); clearTimeout(this.sayT); this.sayT = setTimeout(() => e.classList.remove('show'), ms); }
   lessons(list, go) { const box = $('#picks'); box.replaceChildren(...list.map((L, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = L.name; b.style.setProperty('--c', RAW_LOOK[L.id].a); b.style.setProperty('--r', RAW_LOOK[L.id].rim); b.onclick = () => go(i); return b; })); }
   results(list, stats, first, par) {
@@ -1226,20 +1314,24 @@ const clock = {
   latency() { if (!this.ctx || this.silent || this.manual !== null) return 0; const o = this.ctx.outputLatency; return clamp((o > 0 ? o : (this.ctx.baseLatency || .01) + .012) , 0, .35) + this.shift; },
   heard() { return this.audio() - this.latency(); },
 };
+let shot = null; const album = new Map();
 const par = i => { const L = list[i]; if (L.par === undefined) { const s = solve(L, true); let b = 1e9; for (let j = 0; j <= 4; j++) { const d = s.get(MID, j, 0); if (d >= 0) b = Math.min(b, d + j + 1); } L.par = b; } return L.par; };
 const hooks = {
   tick: (s, n, t) => { if (sound && !clock.silent) sound.tick(s, n, t, game); }, sound: (k, t) => { if (sound) sound.cue(k, t); }, fx: { dip: (x, z, a) => view.dip(x, z, a) },
   lesson: (i, first) => { ui.lesson(list[i], i); store.set('last', i); if (sound) sound.lesson(i, first); },
   pose: (p, stage) => { view.cam.shake = .5; view.ring(p.x - MID, -p.z, C.gold, 5, .5); view.burst(p.x - MID, .5, -p.z, stage ? 26 : 14, LOOK[list[game.lessonOf(Math.min(rows - 1, p.z))].id].crowd, stage ? 6 : 4.6, { thin: 1, size: .16, g: 8, up: .8, flat: 1.1, life: 1.1, from: .55 }); if (sound) sound.cue('pose', p.poseT); },
+  // The photographer got you mid-pose. The picture is taken a moment later, when the pose is at its best.
+  photo: (p, key, i, at) => { if (!PREVIEW) shot = { key, i, t: at + Math.min(.25, Math.max(.12, p.poseT + p.poseDur - at - .11)), wide: key === 'stage' }; },
   check: row => { for (const s of [-1, 1]) view.burst(s * 3.6, 1, -row + .5, 8, [C.gold, C.cream], 2.6, { thin: 1 }); if (sound) sound.cue('check'); },
   passed: (i, s) => { if (s.skipped) return; const b = store.get('best' + i, 0), rec = b && s.hops < b; if (!b || rec) store.set('best' + i, s.hops); ui.say(`${list[i].name} za ${sklonuj(s.hops, 'skok', 'skoky', 'skoků')}${rec ? ', tvůj nový rekord' : ''}. Nejkratší cesta má ${par(i)}.`, 3800); },
   crash: (kind, p, deaths) => {
-    view.cam.shake = 1.4; const push = { 1: [0, 5, 0], 2: [0, 2, 1], 3: [0, 2, 0], 4: [p.dir[0] * -1, 2, 1], 5: [0, 2, 1], 6: [0, 3, 0], 7: [0, -1, 0] }[kind] || [0, 2, 0]; view.burst(p.x - MID, .35, -p.z, 22, [C.cream, mixc(C.cream, C.ink, .25), C.white], 3.6, { size: .2, vx: push[0], vz: push[2], up: kind === 7 ? .3 : 1.2 + push[1] * .08, life: 1 }); view.ring(p.x - MID, -p.z, C.white, 3, .35);
-    if (sound) sound.cue('crash', 0, kind); if (navigator.vibrate) try { navigator.vibrate(35); } catch (e) { /* no */ } const L = list[game.lessonOf(game.checkRow)], hint = L.hints[game.checkRow - L.row0]; if (deaths % 6 === 5) ui.say('Nejde to? V pauze můžeš zpomalit nebo kousek přeskočit.', 4200); else if (deaths % 6 === 2 && hint) ui.say(hint, 4200);
+    view.cam.shake = 1.4; const push = { 8: [0, 3, 0], 1: [0, 5, 0], 2: [0, 2, 1], 3: [0, 2, 0], 4: [p.dir[0] * -1, 2, 1], 5: [0, 2, 1], 6: [0, 3, 0], 7: [0, -1, 0] }[kind] || [0, 2, 0]; view.burst(p.x - MID, .35, -p.z, 22, [C.cream, mixc(C.cream, C.ink, .25), C.white], 3.6, { size: .2, vx: push[0], vz: push[2], up: kind === 7 ? .3 : 1.2 + push[1] * .08, life: 1 }); view.ring(p.x - MID, -p.z, C.white, 3, .35);
+    if (sound) sound.cue('crash', 0, kind); if (navigator.vibrate) try { navigator.vibrate(35); } catch (e) { /* no */ } const L = list[game.lessonOf(game.checkRow)], at = game.checkRow - L.row0, hint = L.hints[at], again = deaths % 6;
+    if (again === 5) ui.say('Nejde to? V pauze můžeš zpomalit nebo kousek přeskočit.', 4200); else if (kind === HIT.photo) ui.say(TOUCH ? 'Na fotku zapózuj: ťukni a čtverec vydrží, než to cvakne.' : 'Na fotku zapózuj: zmáčkni mezerník a čtverec vydrží, než to cvakne.', 4200); else if (hint && (again === 2 || deaths === 1 && L.soon && L.soon.includes(at))) ui.say(hint, 4200);
   },
   finish: () => {
     $('#hud').hidden = true; store.set('last', 0);
-    if (PREVIEW) { setTimeout(() => game.start(Math.floor(Math.random() * list.length), clock.audio() + .3), 4500); } for (let k = 0; k < 5; k++) setTimeout(() => view && view.burst((Math.random() - .5) * 6, 3 + Math.random() * 2, -rows - 2 - Math.random() * 3, 40, LOOK.venecek.crowd, 5, { thin: 1, size: .2, g: 4, life: 2.6 }), k * 420); if (sound) sound.cue('finish'); if (!PREVIEW) setTimeout(() => { if (game.state !== 'end') return; const pars = list.map((_, i) => par(i)), r = ui.results(list, game.stats, game.first, pars); $('#end-line').textContent = r.hits ? `Dotančeno. Cestou ses rozbil ${r.hits}×.` : 'Dotančeno, a bez jediného nárazu!'; ui.screen('end'); $('#again').focus({ preventScroll: true }); }, 3400); },
+    if (PREVIEW) { setTimeout(() => game.start(Math.floor(Math.random() * list.length), clock.audio() + .3), 4500); } for (let k = 0; k < 5; k++) setTimeout(() => view && view.burst((Math.random() - .5) * 6, 3 + Math.random() * 2, -rows - 2 - Math.random() * 3, 40, LOOK.venecek.crowd, 5, { thin: 1, size: .2, g: 4, life: 2.6 }), k * 420); if (sound) sound.cue('finish'); if (!PREVIEW) setTimeout(() => { if (game.state !== 'end') return; const pars = list.map((_, i) => par(i)), r = ui.results(list, game.stats, game.first, pars); ui.album([...album.values()]); $('#end-line').textContent = r.hits ? `Dotančeno. Cestou ses rozbil ${r.hits}×.` : 'Dotančeno, a bez jediného nárazu!'; ui.screen('end'); $('#again').focus({ preventScroll: true }); }, 3400); },
 };
 if (PREVIEW) document.body.classList.add('preview');
 try { view = new View(new Gfx($('#stage')), list, REDUCED); } catch (e) { console.error(e); ui.fail('Hra potřebuje WebGL 2. Otevři ji prosím v aktuálním Safari, Chromu, Edgi nebo Firefoxu.'); stopped = true; }
@@ -1251,7 +1343,7 @@ if (!stopped) {
   };
   // Sound that wakes up late (some headphones take seconds): begin again from the last line, this time with music.
   const late = ctx => { if (ctx.state !== 'running' || !clock.silent) return; clock.silent = false; clock.drift = null; if (ui.name === 'play' && game.state === 'play') game.start(game.entered, clock.audio() + .35, game.checkRow === list[game.entered].row0 ? undefined : game.check); };
-  const play = i => { clock.silent = false; audio(); ui.screen('play'); view.bits.length = 0; const go = () => game.start(i, clock.audio() + .35); if (clock.ctx && clock.ctx.state !== 'running' && clock.manual === null) { let done = false; const f = () => { if (!done) { done = true; clock.drift = null; clock.silent = clock.ctx.state !== 'running'; go(); } }; clock.ctx.resume().then(f, f); setTimeout(f, 2000); } else go(); if (document.activeElement) document.activeElement.blur(); };
+  const play = i => { clock.silent = false; album.clear(); shot = null; audio(); ui.screen('play'); view.bits.length = 0; const go = () => game.start(i, clock.audio() + .35); if (clock.ctx && clock.ctx.state !== 'running' && clock.manual === null) { let done = false; const f = () => { if (!done) { done = true; clock.drift = null; clock.silent = clock.ctx.state !== 'running'; go(); } }; clock.ctx.resume().then(f, f); setTimeout(f, 2000); } else go(); if (document.activeElement) document.activeElement.blur(); };
   const pause = () => { if (game.state !== 'play' || ui.name !== 'play') return; ui.screen('pause'); game.keys = []; game.touchDir = null; touch.clear(); if (clock.ctx) clock.ctx.suspend(); clock.held = clock.heard(); $('#resume').focus({ preventScroll: true }); };
   const resume = () => { if (ui.name !== 'pause') return; ui.screen('play'); const f = () => { clock.held = null; clock.drift = null; game.safeUntil = clock.heard() + 2.2; game.p.safeT = game.safeUntil; }; if (clock.ctx) clock.ctx.resume().then(f, f); else f(); };
   const home = () => { if (clock.ctx) clock.ctx.resume(); clock.held = null; if (sound) sound.stop(); game.state = 'title'; game.p = game.fresh(MID, -10); game.titleBeat = -1; view.bits.length = 0; ui.screen('title'); titleButtons(); };
@@ -1265,11 +1357,16 @@ if (!stopped) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); if (clock.ctx && ui.name !== 'pause') document.hidden ? clock.ctx.suspend() : clock.ctx.resume(); });
   let ahead = 0; const warm = () => { if (PREVIEW) return; if (!sound && Sound.prepare(true) || ahead < list.length && par(ahead++)) setTimeout(warm, 40); }; setTimeout(warm, 700);
   const titleButtons = () => { const last = store.get('last', 0); $('#play').textContent = last > 0 && list[last] ? 'Pokračovat: ' + list[last].name : 'Začít tančit'; $('#play').onclick = () => play(list[last] ? last : 0); };
-  $('#keys').textContent = TOUCH ? 'Táhni a drž = směr, ťukni = póza' : 'Šipky = směr, mezerník = póza'; ui.lessons(list, play); titleButtons(); $('#pause-btn').onclick = pause; $('#resume').onclick = resume; $('#restart').onclick = () => { const i = game.entered; if (clock.ctx) clock.ctx.resume(); clock.held = null; if (sound) sound.stop(); play(i); }; $('#skip').onclick = () => { resume(); if (!game.skip()) ui.say('Tady už není co přeskočit, dojdi do konce.'); }; $('#home').onclick = home; $('#again').onclick = () => { if (sound) sound.stop(); play(game.first); }; $('#end-home').onclick = home;
+  $('#keys').textContent = TOUCH ? 'Táhni a drž = směr, ťukni = póza' : 'Šipky = směr, mezerník = póza'; $('#pose span').textContent = TOUCH ? 'ťukni = póza' : 'mezerník = póza'; ui.lessons(list, play); titleButtons(); $('#pause-btn').onclick = pause; $('#resume').onclick = resume; $('#restart').onclick = () => { const i = game.entered; if (clock.ctx) clock.ctx.resume(); clock.held = null; if (sound) sound.stop(); play(i); }; $('#skip').onclick = () => { resume(); if (!game.skip()) ui.say('Tady už není co přeskočit, dojdi do konce.'); }; $('#home').onclick = home; $('#again').onclick = () => { if (sound) sound.stop(); play(game.first); }; $('#end-home').onclick = home;
   const rate = () => { for (const b of document.querySelectorAll('#rate button')) b.setAttribute('aria-pressed', String(+b.value === game.con.rate)); }; for (const b of document.querySelectorAll('#rate button')) b.onclick = () => { game.con.tempo(+b.value); store.set('rate', +b.value); rate(); }; rate();
   const shift = d => { const v = clamp(Math.round(clock.shift * 1000) + d, -60, 400); clock.shift = v / 1000; store.set('shift', v); $('#shift').textContent = v + ' ms'; }; $('#less').onclick = () => shift(-20); $('#more').onclick = () => shift(20); shift(0);
+  // Cut a square out of the picture that has just been drawn.
+  const snap = () => {
+    const q = shot, c = view.g.canvas, p = game.p; shot = null; if (view.g.lost || !view.g.vp) return; const a = M4.point(view.g.vp, [p.x - MID, .55, -p.z]), b = M4.point(view.g.vp, [p.x - MID + 1, .55, -p.z]), u = (b[0] - a[0]) / 2 * c.width, x = (a[0] + 1) / 2 * c.width, y = (1 - a[1]) / 2 * c.height, r = u * (q.wide ? 3.1 : 1.35), o = document.createElement('canvas'); o.width = o.height = 300;
+    try { const g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 300); g.drawImage(c, x - r, y - r, r * 2, r * 2, 0, 0, 300, 300); const url = o.toDataURL('image/jpeg', .86); album.set(q.key, { url, name: list[q.i].name }); if (!q.wide) ui.print(url); } catch (e) { /* no picture this time */ }
+  };
   let prev = performance.now(); const pace = { avg: 16, n: 0, before: 0, old: 1, off: TEST };
-  const draw = (now, dt) => { game.update(now, dt); const S = game.snapshot(now); if (S.lesson >= 0 && S.n !== null) ui.beat(list[S.lesson], S.n); view.frame(S, dt); };
+  const draw = (now, dt) => { game.update(now, dt); const S = game.snapshot(now); if (S.lesson >= 0 && S.n !== null) ui.beat(list[S.lesson], S.n); ui.pose(S.charge, S.wantsPose); view.frame(S, dt); if (shot && now >= shot.t) snap(); };
   // Fewer pixels when the picture can't keep up. If that doesn't help (a phone saving power), go back to full sharpness.
   const tune = d => {
     if (pace.off || d > 200) return; pace.avg += (d - pace.avg) * .04; if (++pace.n < 100) return; pace.n = 0; const g = view.g;
