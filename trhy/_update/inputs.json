@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-25",
   "method": {
     "shrink": 0.5,
     "cap": 0.5,
@@ -234,6 +234,14 @@
           "date": "2026-12-03",
           "source": "Briefs / Bloomberg",
           "url": "https://www.briefs.co/news/wall-street-banks-see-10-year-treasury-yields-easing-by-end/"
+        },
+        {
+          "who": "Deutsche Bank",
+          "value": 5.05,
+          "horizon": "konec 2027",
+          "date": "2026-11-27",
+          "source": "EconoTimes",
+          "url": "https://econotimes.com/Deutsche-Bank-Sees-S-P-500-at-9-000-by-2027-Amid-AI-Investment-and-Tech-Spending-Risks-1780955"
         }
       ]
     },
@@ -293,6 +301,22 @@
           "date": "2026-12-03",
           "source": "Skillings (cituje Citi)",
           "url": "https://skillings.net/gold-price-forecast-stabilization-as-iran-reopens-strait-of-hormuz/"
+        },
+        {
+          "who": "J.P. Morgan (4. čtvrtletí 2027)",
+          "value": 4500,
+          "horizon": "konec 2027",
+          "date": "2026-12-10",
+          "source": "BeInCrypto / Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/crypto/articles/jpmorgan-leaves-bitcoin-2027-outlook-200000176.html"
+        },
+        {
+          "who": "OCBC",
+          "value": 4500,
+          "horizon": "konec 2027",
+          "date": "2026-12-04",
+          "source": "FinScans (cituje FXStreet)",
+          "url": "https://finscans.com/news/2026/12/04/ocbc-maintains-4500-gold-target-for-2027-amid-bitcoin-sell"
         }
       ]
     },
