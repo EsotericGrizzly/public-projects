@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Gremliní rozhodčí</title>
+<meta name="claude:search" content="Chat, který rozhoduje spory o pravidla karetní hry Gremlins, Inc. Napíšeš otázku nebo vyfotíš kartu a dostaneš krátkou odpověď s označením, jestli to říkají pravidla, autoři hry na fóru, nebo jde o výklad. Vedle je přehled pravidel a karet s hledáním. Vypadá jako modrý technický výkres s ozubenými koly. Rules helper, rulebook, FAQ.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Zeptej se na pravidla karetní hry Gremlins, Inc. Odpovídá podle oficiálních pravidel a odpovědí autorů z fóra.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Crect x='-12' y='-12' width='24' height='24' rx='5' fill='%231d56b8'/%3E%3Ccircle r='6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M0-10V-6M0 10V6M-10 0H-6M10 0H6M-7-7l3 3M7 7l-3-3M-7 7l3-3M7-7l-3 3' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gremliní rozhodčí">
+<meta property="og:description" content="Zeptej se na pravidla karetní hry Gremlins, Inc. Zná oficiální pravidla i odpovědi autorů z fóra.">
+<meta property="og:url" content="https://esotericgrizzly.github.io/public-projects/gremlins-rozhodci/">
+<meta property="og:image" content="https://esotericgrizzly.github.io/public-projects/gremlins-rozhodci/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Technický výkres (blueprint) + bílé karty s pruhem pěti symbolů, jako mají karty ve hře */
+:root{color-scheme:light dark;--field:light-dark(#1d56b8,#0f3072);--deep:light-dark(#174795,#0a2254);--grid:light-dark(rgb(255 255 255/.12),rgb(255 255 255/.06));--soft:light-dark(#dfe9fc,#bccff5);--sheet:light-dark(#fff,#091c45);--ink:light-dark(#10213f,#edf3ff);--ink2:light-dark(#4b5f83,#a7bbe6);--rule:light-dark(#d6e0f0,#27457f);--gold:light-dark(#eda90c,#ffc845);--green:light-dark(#12865a,#52cf9d);--red:light-dark(#d1263a,#ff7079);--link:light-dark(#1d56b8,#9dbdff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--field);color:#fff;font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}button,textarea,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/28px 28px,var(--field)}
+.web .app{height:100dvh}
+@media(min-width:1000px){.app{grid-template-columns:minmax(0,1fr) 410px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="gold" viewBox="-10 -10 20 20"><circle r="8.4" fill="currentColor"/><circle r="5.2" fill="none" stroke="var(--sheet)" stroke-width="1.6"/></symbol>
+  <symbol id="green" viewBox="-10 -10 20 20"><path fill="currentColor" d="M4.8 -1.3L8.6 -1.1L8.6 1.1L4.8 1.3L4.3 2.5L6.8 5.3L5.3 6.8L2.5 4.3L1.3 4.8L1.1 8.6L-1.1 8.6L-1.3 4.8L-2.5 4.3L-5.3 6.8L-6.8 5.3L-4.3 2.5L-4.8 1.3L-8.6 1.1L-8.6 -1.1L-4.8 -1.3L-4.3 -2.5L-6.8 -5.3L-5.3 -6.8L-2.5 -4.3L-1.3 -4.8L-1.1 -8.6L1.1 -8.6L1.3 -4.8L2.5 -4.3L5.3 -6.8L6.8 -5.3L4.3 -2.5Z" transform="scale(1.1)"/><circle r="2.3" fill="var(--sheet)"/></symbol>
+  <symbol id="red" viewBox="-10 -10 20 20"><path fill="currentColor" d="M0 -9L2.6 -3.4L8.4 -5.2L5 0L8.4 5.2L2.6 3.4L0 9L-2.6 3.4L-8.4 5.2L-5 0L-8.4 -5.2L-2.6 -3.4Z"/></symbol>
+  <symbol id="ring" viewBox="-10 -10 20 20"><circle r="6.6" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+</svg>
+
+<div class="app">
+<style>
+claude-header{grid-column:1/-1;display:flex;align-items:center;gap:4px;height:52px;padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));background:var(--deep);--claude-color:#fff;--claude-background:transparent;--claude-height:40px;--claude-radius:8px}
+claude-header b{font:700 22px/1 "Barlow Condensed","Arial Narrow",sans-serif;margin-right:auto;white-space:nowrap}
+.tool{min-height:44px;padding:0 11px;border:0;border-radius:8px;background:none;color:#fff;font-size:15px;font-weight:500;white-space:nowrap}.tool:hover{background:rgb(255 255 255/.14)}
+@media(min-width:1000px){#open-rules{display:none}}
+</style>
+<claude-header>
+  <b>Gremliní rozhodčí</b>
+  <button class="tool" id="open-rules" type="button">Pravidla</button>
+  <button class="tool" id="new-chat" type="button" hidden>Nový chat</button>
+</claude-header>
+
+<main>
+<style>
+main{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#log{overflow-y:auto;overscroll-behavior:contain;padding:0 max(16px,calc(50% - 340px)) 24px}
+#intro svg{display:block;width:100%;max-width:560px;height:auto;margin:8px auto 0}
+#intro h1{font-size:clamp(33px,8.6vw,50px);font-weight:700;margin-top:6px}
+#intro>p{color:var(--soft);font-size:17px;margin-top:8px;max-width:56ch}
+.ideas{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ideas button{min-height:44px;padding:8px 14px;border:1.5px solid rgb(255 255 255/.55);border-radius:6px;background:rgb(255 255 255/.07);color:#fff;font-weight:500;text-align:left;line-height:1.25}.ideas button:hover{background:rgb(255 255 255/.18)}
+.turnL{animation:turn 32s linear infinite}.turnR{animation:turn 20s linear infinite reverse}.turnS{animation:turn 16s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+</style>
+<div id="log" role="log" aria-label="Rozhovor">
+  <section id="intro">
+    <svg viewBox="0 0 640 368" role="img" aria-label="Výkres stroje: dotaz padá do násypky, kola ho proženou pravidly a fóry a ven vyjede verdikt">
+      <g fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+        <!-- karty s dotazy padají do násypky -->
+        <g transform="translate(118 62) rotate(-16)"><rect x="-23" y="-33" width="46" height="66" rx="5" fill="var(--field)"/><g stroke-width="1.6"><path d="M-14 -24h3M-7 -24h3M0 -24h3M7 -24h3M13 -24h2M-12 4h24M-12 12h24M-12 20h15"/></g></g>
+        <g transform="translate(166 50) rotate(11)"><rect x="-25" y="-36" width="50" height="72" rx="5" fill="#fff" stroke="none"/><path d="M-8 -9c0-13 18-13 18-1 0 8-9 8-9 17" stroke="var(--field)" stroke-width="5.5"/><circle cx="1" cy="17" r="3.6" fill="var(--field)" stroke="none"/></g>
+        <!-- násypka -->
+        <path d="M78 96H222V110H78Z" fill="var(--field)"/><path d="M90 110H210L178 160H122Z" fill="var(--field)"/><path d="M104 118H196M116 136H184" stroke-width="1.3" opacity=".6"/>
+        <path d="M128 160H172V178H128Z" fill="var(--field)"/>
+        <!-- tělo stroje -->
+        <rect x="58" y="178" width="376" height="142" rx="10" fill="var(--deep)"/>
+        <g stroke="none" fill="#fff"><circle cx="70" cy="190" r="2.6"/><circle cx="422" cy="190" r="2.6"/><circle cx="70" cy="308" r="2.6"/><circle cx="422" cy="308" r="2.6"/></g>
+        <!-- budík tlaku -->
+        <circle cx="94" cy="226" r="18" fill="var(--field)"/><path d="M94 226L104 215" stroke-width="3"/><path d="M80 232A15 15 0 0 1 107 218" stroke-width="1.4"/><path d="M94 244V282H112" /><circle cx="94" cy="282" r="5" fill="var(--field)"/>
+        <!-- okno s ozubenými koly -->
+        <clipPath id="win"><rect x="124" y="190" width="282" height="118" rx="7"/></clipPath>
+        <rect x="124" y="190" width="282" height="118" rx="7" fill="var(--field)"/>
+        <g clip-path="url(#win)">
+          <g transform="translate(196 266)"><g class="turnL"><path fill="rgb(255 255 255/.16)" d="M54.4 -7.0L71.5 -4.5L71.5 4.5L54.4 7.0L52.9 14.4L67.8 23.2L64.3 31.5L47.5 27.2L43.4 33.5L53.7 47.3L47.3 53.7L33.5 43.4L27.2 47.5L31.5 64.3L23.2 67.8L14.4 52.9L7.0 54.4L4.5 71.5L-4.5 71.5L-7.0 54.4L-14.4 52.9L-23.2 67.8L-31.5 64.3L-27.2 47.5L-33.5 43.4L-47.3 53.7L-53.7 47.3L-43.4 33.5L-47.5 27.2L-64.3 31.5L-67.8 23.2L-52.9 14.4L-54.4 7.0L-71.5 4.5L-71.5 -4.5L-54.4 -7.0L-52.9 -14.4L-67.8 -23.2L-64.3 -31.5L-47.5 -27.2L-43.4 -33.5L-53.7 -47.3L-47.3 -53.7L-33.5 -43.4L-27.2 -47.5L-31.5 -64.3L-23.2 -67.8L-14.4 -52.9L-7.0 -54.4L-4.5 -71.5L4.5 -71.5L7.0 -54.4L14.4 -52.9L23.2 -67.8L31.5 -64.3L27.2 -47.5L33.5 -43.4L47.3 -53.7L53.7 -47.3L43.4 -33.5L47.5 -27.2L64.3 -31.5L67.8 -23.2L52.9 -14.4Z"/><circle r="40" stroke-width="1.4"/><path d="M0 -40V-13M0 40V13M-40 0H-13M40 0H13"/><circle r="13" fill="var(--field)"/></g></g>
+          <g transform="translate(290.3 222)"><g class="turnR"><g transform="rotate(25)"><path fill="rgb(255 255 255/.3)" d="M30.2 -6.2L47.4 -4.8L47.4 4.8L30.2 6.2L28.1 12.7L41.1 23.9L35.5 31.7L20.7 22.8L15.3 26.8L19.2 43.6L10.1 46.5L3.4 30.6L-3.4 30.6L-10.1 46.5L-19.2 43.6L-15.3 26.8L-20.7 22.8L-35.5 31.7L-41.1 23.9L-28.1 12.7L-30.2 6.2L-47.4 4.8L-47.4 -4.8L-30.2 -6.2L-28.1 -12.7L-41.1 -23.9L-35.5 -31.7L-20.7 -22.8L-15.3 -26.8L-19.2 -43.6L-10.1 -46.5L-3.4 -30.6L3.4 -30.6L10.1 -46.5L19.2 -43.6L15.3 -26.8L20.7 -22.8L35.5 -31.7L41.1 -23.9L28.1 -12.7Z"/><circle r="10" fill="var(--field)"/></g></g></g>
+          <g transform="translate(357.9 246.7)"><g class="turnS"><g transform="rotate(36.25)"><path fill="rgb(255 255 255/.16)" d="M22.1 -5.8L39.3 -5.0L39.3 5.0L22.1 5.8L19.7 11.5L31.3 24.2L24.2 31.3L11.5 19.7L5.8 22.1L5.0 39.3L-5.0 39.3L-5.8 22.1L-11.5 19.7L-24.2 31.3L-31.3 24.2L-19.7 11.5L-22.1 5.8L-39.3 5.0L-39.3 -5.0L-22.1 -5.8L-19.7 -11.5L-31.3 -24.2L-24.2 -31.3L-11.5 -19.7L-5.8 -22.1L-5.0 -39.3L5.0 -39.3L5.8 -22.1L11.5 -19.7L24.2 -31.3L31.3 -24.2L19.7 -11.5Z"/><circle r="8" fill="var(--field)"/></g></g></g>
+        </g>
+        <!-- gremlin u páky -->
+        <path d="M300 178C300 158 312 148 330 148S360 158 360 178Z" fill="var(--field)"/>
+        <path d="M306 116C290 98 270 88 252 90C262 110 280 128 302 132ZM354 116C370 98 390 88 408 90C398 110 380 128 358 132Z" fill="var(--field)"/><path d="M298 118C288 108 278 102 268 99M362 118C372 108 382 102 392 99" stroke-width="1.4"/>
+        <path d="M301 124C301 104 313 92 330 92S359 104 359 124S347 152 330 152S301 144 301 124Z" fill="var(--field)"/>
+        <path d="M302 113H358" stroke-width="4.5"/><circle cx="317" cy="116" r="11.5" fill="#fff"/><circle cx="343" cy="116" r="11.5" fill="#fff"/><circle cx="319" cy="118" r="4.4" fill="var(--field)" stroke="none"/><circle cx="345" cy="118" r="4.4" fill="var(--field)" stroke="none"/>
+        <path d="M316 137C324 144 337 144 345 136"/><path d="M325 141L327.500 147L330 142" fill="#fff" stroke-width="1.4"/>
+        <path d="M358 166C374 166 384 158 393 146" stroke-width="7"/><path d="M414 178L394 130" stroke-width="4.5"/><circle cx="392" cy="126" r="8.500" fill="#fff"/>
+        <!-- výstup: verdikt -->
+        <path d="M434 236H452V274H434Z" fill="var(--deep)"/><path d="M434 296H606L620 280" stroke-width="3"/><path d="M590 296V320M456 296V320"/>
+        <g transform="translate(532 210) rotate(5)"><rect x="-52" y="-76" width="112" height="156" rx="9" fill="rgb(0 0 0/.22)" stroke="none"/><rect x="-58" y="-82" width="112" height="156" rx="9" fill="#fff" stroke="none"/>
+          <g fill="#eda90c" stroke="none"><circle cx="-42" cy="-66" r="6"/><circle cx="-22" cy="-66" r="6"/><circle cx="-2" cy="-66" r="6"/><circle cx="18" cy="-66" r="6"/><circle cx="38" cy="-66" r="6"/></g>
+          <path d="M-30 -16L-10 8L30 -38" stroke="#1d56b8" stroke-width="11"/><path d="M-42 32H38M-42 45H38M-42 58H6" stroke="#9db4dc" stroke-width="4"/></g>
+        <!-- zem -->
+        <path d="M22 320H624" stroke-width="3"/>
+        <!-- kóty -->
+        <g stroke-width="1.5"><path d="M58 328V352M434 328V352M58 342H142M350 342H434M66 338L58 342L66 346M426 338L434 342L426 346"/><path d="M74 37H86L94 45"/></g>
+      </g>
+      <g fill="#fff" font-family="Barlow,sans-serif" font-size="25" font-weight="500"><text x="246" y="350" text-anchor="middle">pravidla a fóra</text><text x="6" y="44">dotaz</text><text x="528" y="350" text-anchor="middle">verdikt</text></g>
+    </svg>
+    <h1>Zeptej se na pravidla Gremlins, Inc.</h1>
+    <p>Rozhoduju podle oficiálních pravidel karetní hry a podle toho, co autoři odpověděli hráčům na fóru.</p>
+    <div class="ideas" id="ideas"></div>
+  </section>
+</div>
+
+<style>
+.me{display:grid;justify-items:end;gap:6px;margin:22px 0 10px;scroll-margin-top:10px}
+.me p{max-width:88%;padding:9px 14px;border:1.5px solid rgb(255 255 255/.6);border-radius:14px 14px 3px 14px;background:rgb(255 255 255/.12);white-space:pre-wrap;overflow-wrap:anywhere}
+.me img{max-width:150px;max-height:190px;border-radius:10px;border:2px solid #fff}
+.card{background:var(--sheet);color:var(--ink);border-radius:10px;padding:12px 16px 14px;box-shadow:0 3px 0 rgb(0 0 0/.2)}
+.pips{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:500;color:var(--ink2);padding-bottom:9px;margin-bottom:10px;border-bottom:1.5px solid var(--rule)}
+.pips svg{width:17px;height:17px;flex:none}.pips span{margin-left:7px;line-height:1.2}
+.src-pravidla{color:var(--gold)}.src-autor{color:var(--green)}.src-otevrene{color:var(--red)}.src-vyklad,.src-hraci{color:var(--ink2)}
+.card h3{font-size:23px;font-weight:700;margin-bottom:5px}
+.txt p+p,.txt p+ul,.txt ul+p{margin-top:8px}.txt{overflow-wrap:anywhere}.txt ul{margin:6px 0 0;padding-left:20px}.txt li+li{margin-top:3px}
+.refs{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.refs button,.refs a{display:inline-flex;align-items:center;min-height:40px;padding:5px 12px;border:1.5px solid var(--rule);border-radius:6px;background:none;color:var(--link);font-size:15px;font-weight:500;line-height:1.2;text-align:left;text-decoration:none}.refs button:hover,.refs a:hover{border-color:var(--link)}
+.source{display:inline-block;margin-top:9px;color:var(--link);font-size:15px}
+.ai{margin-top:14px;border:0}.ai summary{display:inline-flex;min-height:44px;padding:0 16px;border-radius:6px;background:var(--link);color:var(--sheet);font-weight:600}.ai summary::after{display:none}.ai[open] summary{margin-bottom:10px}.ai p{font-size:15px;color:var(--ink2)}.ai .refs{margin-top:10px}
+.note{color:var(--ink2);font-size:15px;margin-top:12px}
+.wait{display:flex;align-items:center;gap:10px;color:var(--ink2);font-weight:500}.wait svg{width:30px;height:30px;color:var(--link);animation:turn 3s linear infinite}
+.hint{margin-top:12px;padding-top:11px;border-top:1.5px solid var(--rule);color:var(--ink2)}.hint b{color:var(--ink);font-weight:600}
+form{background:var(--deep);padding:10px max(12px,calc(50% - 344px)) max(8px,env(safe-area-inset-bottom,0px))}
+.row{display:flex;align-items:flex-end;gap:8px}
+textarea{flex:1;min-height:46px;max-height:140px;padding:11px 16px;border:0;border-radius:23px;background:var(--sheet);color:var(--ink);font-size:16px;line-height:1.5;resize:none}textarea::placeholder{color:var(--ink2);opacity:1}
+.round{flex:none;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:#174795;cursor:pointer}.round svg{width:22px;height:22px}[aria-label=Zastavit] path{fill:currentColor}
+.cam{background:rgb(255 255 255/.16);color:#fff}.cam input{position:absolute;opacity:0;width:1px;height:1px}.cam:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+#shot{display:flex;align-items:center;gap:10px;margin-bottom:8px}#shot img{height:62px;border-radius:7px}#shot button{min-height:40px;padding:0 10px;border:0;background:none;color:#fff;text-decoration:underline}
+#mode{text-wrap:balance;margin-top:6px;font-size:13px;line-height:1.35;color:var(--soft);text-align:center}
+</style>
+<form id="ask">
+  <div id="shot" hidden><img alt="Fotka karty k dotazu"><button type="button" id="drop-shot">Odebrat fotku</button></div>
+  <div class="row">
+    <label class="round cam" id="cam" title="Vyfotit kartu" hidden><input type="file" id="photo" accept="image/*" aria-label="Vyfotit nebo vybrat kartu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.600"/></svg></label>
+    <textarea id="q" rows="1" enterkeyhint="send" placeholder="Pravidlo, karta, spor…" aria-label="Tvoje otázka"></textarea>
+    <button class="round" id="send" aria-label="Odeslat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="send-icon" d="M12 19V5M5.500 11.500L12 5l6.500 6.500"/></svg></button>
+  </div>
+  <p id="mode">Neoficiální pomůcka hráčů.</p>
+</form>
+</main>
+
+<style>
+#rules{background:var(--sheet);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;padding:14px 18px 32px}
+@media(max-width:999px){#rules{position:fixed;inset:0;z-index:5}#rules:not(.on){display:none}}
+@media(min-width:1000px){#close-rules{display:none}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.top h2{font-size:32px;font-weight:700}
+#close-rules{min-height:44px;padding:0 14px;border:1.5px solid var(--rule);border-radius:8px;background:none;font-weight:500}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 16px;padding:0;list-style:none}.facts li{font-size:14px;line-height:1.25;color:var(--ink2)}.facts .num{display:block;font-size:44px;font-weight:700;color:var(--link)}
+#find{width:100%;min-height:46px;padding:0 14px;border:1.5px solid var(--rule);border-radius:8px;background:none;font-size:16px}#find::placeholder{color:var(--ink2);opacity:1}
+#list h3{font-size:22px;font-weight:700;margin:24px 0 4px}
+details{border-bottom:1.5px solid var(--rule);scroll-margin-top:12px}summary{display:flex;align-items:center;min-height:46px;padding:7px 0;font-weight:500;line-height:1.3;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-left:auto;padding-left:12px;font-size:22px;color:var(--link)}details[open] summary::after{content:"–"}
+details .txt{padding-bottom:4px}.from{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0 13px;font-size:14px;color:var(--ink2)}.from svg{width:15px;height:15px}.from a{color:var(--link)}
+.lit{animation:lit 1.8s ease-out}@keyframes lit{0%{background:color-mix(in srgb,var(--gold) 45%,transparent)}}
+.fine{margin-top:26px;font-size:14px;color:var(--ink2)}
+</style>
+<aside id="rules" aria-label="Přehled pravidel">
+  <div class="top"><h2>Pravidla v kostce</h2><button type="button" id="close-rules">Zavřít</button></div>
+  <ul class="facts"><li><span class="num">6</span>karet v ruce</li><li><span class="num">2</span>akce za tah</li><li><span class="num">3</span>projekty najednou</li><li><span class="num">129</span>karet v balíčku</li></ul>
+  <input type="search" id="find" placeholder="Hledat pravidlo nebo kartu" aria-label="Hledat v pravidlech">
+  <div id="list"></div>
+  <p class="fine">Neoficiální pomůcka od hráčů pro hráče. Hru vytvořilo studio Charlie Oscar a Alexey Bokulev. Texty jsou převyprávěné z oficiálních pravidel a z odpovědí autorů na fóru Steamu, stav k 25. 12. 2026. Celé texty všech 129 karet tu nejsou.</p>
+</aside>
+</div>
+
+<script src="kb.js"></script>
+<script src="search.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const { sections, entries } = GREMLINS;
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  const find = makeSearch(entries);
+  const PUBLIC = "https://esotericgrizzly.github.io/public-projects/gremlins-rozhodci/";
+  const KEY = "gremlini-rozhodci-1";
+  const inClaude = !!window.claude?.use;
+  if (!inClaude) document.documentElement.classList.add("web");
+
+  // Odkud odpověď je: symbol na pruhu a popisek
+  const FROM = {
+    pravidla: ["gold", "Oficiální pravidla"],
+    autor: ["green", "Odpověď autorů z fóra"],
+    hraci: ["ring", "Zkušenost hráčů z fóra"],
+    vyklad: ["ring", "Výklad, pravidla to přímo neříkají"],
+    otevrene: ["red", "Tohle pravidla neřeší"],
+  };
+  const TAG = { PRAVIDLA: "pravidla", AUTORI: "autor", HRACI: "hraci", VYKLAD: "vyklad", NEVIM: "otevrene" };
+
+  const icon = (name) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("aria-hidden", "true"); const u = document.createElementNS("http://www.w3.org/2000/svg", "use"); u.setAttribute("href", "#" + name); s.append(u); return s; };
+  const pips = (src) => { const [sym, label] = FROM[src]; const row = make("div", "pips"); for (let i = 0; i < 5; i++) { const s = icon(sym); s.classList.add("src-" + src); row.append(s); } row.append(make("span", "", label)); return row; };
+
+  // Text odpovědi: odstavce, odrážky „- “ a **tučně**, všechno jen jako text
+  const fill = (box, text) => {
+    box.replaceChildren();
+    let list = null;
+    for (const raw of text.split("\n")) {
+      const line = raw.trim().replace(/^#+\s*/, "");
+      if (!line) { list = null; continue; }
+      const item = line.match(/^[-•*]\s+(.*)/);
+      const into = item ? (list ||= box.appendChild(make("ul"))).appendChild(make("li")) : ((list = null), box.appendChild(make("p")));
+      (item ? item[1] : line).split(/\*\*(.+?)\*\*/).forEach((part, i) => part && into.append(i % 2 ? make("strong", "", part) : part));
+    }
+    return box;
+  };
+
+  // ---------- Přehled pravidel
+  const list = $("list");
+  for (const [sid, title] of sections) {
+    const sec = make("section"); sec.append(make("h3", "", title));
+    for (const e of entries.filter((x) => x.s === sid)) {
+      const d = make("details"); d.id = "r-" + e.id;
+      const from = make("div", "from"); const s = icon(FROM[e.src][0]); s.classList.add("src-" + e.src); from.append(s, FROM[e.src][1]);
+      if (e.url) { const a = make("a", "", "Otevřít zdroj"); a.href = e.url; a.target = "_blank"; a.rel = "noopener"; from.append(a); }
+      d.append(make("summary", "", e.q), fill(make("div", "txt"), e.a), from); sec.append(d);
+    }
+    list.append(sec);
+  }
+  const rules = $("rules");
+  const openRules = () => { rules.classList.add("on"); $("close-rules").focus({ preventScroll: true }); };
+  const closeRules = () => { rules.classList.remove("on"); };
+  $("open-rules").onclick = openRules;
+  $("close-rules").onclick = closeRules;
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeRules(); });
+  $("find").oninput = () => {
+    const t = $("find").value.trim();
+    const hits = t ? new Set(find(t, 14).filter((r, i) => i < 3 || r.sure > 0.3).map((r) => r.entry.id)) : null;
+    for (const sec of list.children) { let any = false; for (const d of sec.querySelectorAll("details")) { const on = !hits || hits.has(d.id.slice(2)); d.hidden = !on; any ||= on; } sec.hidden = !any; }
+  };
+  const showRule = (id) => {
+    $("find").value = ""; $("find").oninput(); openRules();
+    const d = $("r-" + id); d.open = true; d.scrollIntoView({ block: "start" }); d.classList.remove("lit"); void d.offsetWidth; d.classList.add("lit");
+  };
+  const refs = (ids) => { const row = make("div", "refs"); for (const id of ids) { const e = byId.get(id); if (!e) continue; const b = make("button", "", e.q); b.type = "button"; b.onclick = () => showRule(id); row.append(b); } return row.childElementCount ? row : null; };
+
+  // ---------- Zadání pro AI
+  const BRIEF = `Jsi rozhodčí karetní hry Gremlins, Inc. (tisknutelná verze, 129 karet). Odpovídáš hráčům přímo u stolu, takže rychle, jasně a přátelsky.
+
+Jak odpovídat:
+- Vycházej jen z podkladů níže. Nikdy si nevymýšlej text, cenu ani body karty.
+- Začni verdiktem v jedné větě (třeba „Ano, můžeš.“). Pak nejvýš čtyři krátké věty proč, případně příklad. Když se někdo ptá na víc věcí nebo chce vysvětlit celou hru, může být odpověď delší.
+- Když odpověď v podkladech není, řekni to rovnou. Můžeš nabídnout nejrozumnější výklad, ale výslovně ho označ jako výklad a navrhni, ať se na něm stůl shodne.
+- Neznáš texty všech karet. Když na nich odpověď závisí, popros o opsání textu karty${"$FOTO"}. Text karty má přednost před obecným pravidlem.
+- Rozlišuj „pay“ (musí se zaplatit celé) a „lose“ (jde ztratit i míň, nejhůř na nulu), „assign“ (karta z ruky) a „move“ (surovina ze stolu), jednotné a množné číslo.
+- Nemíchej sem videohru Gremlins, Inc. Herní plán, peníze, hlasy, neštěstí ani vězení v karetní hře nejsou.
+- Odpovídej jazykem otázky. Karty nazývej tak jako podklady. Piš prostý text, seznam jen s pomlčkami na začátku řádku.
+- Otázky mimo tuhle hru zdvořile odmítni jednou větou.
+
+Formát, dodrž ho přesně:
+1. řádek: jeden štítek podle nejslabšího zdroje, o který se verdikt opírá: [PRAVIDLA], [AUTOŘI], [HRÁČI], [VÝKLAD] nebo [NEVÍM].
+Pak samotná odpověď.
+Poslední řádek: ZDROJE: a nejvýš tři id použitých podkladů oddělená čárkou, bez #. Když žádný nesedí, řádek vynech.`;
+  const FACTS = "\n\nPODKLADY\n" + sections.map(([sid, title]) => "\n== " + title + " ==\n" + entries.filter((e) => e.s === sid).map((e) => `#${e.id} (${FROM[e.src][1]}) ${e.q}\n${e.a}`).join("\n")).join("\n");
+
+  // Z odpovědi AI vytáhne štítek, text a zdroje; funguje i na rozepsaný text
+  const parse = (raw) => {
+    let t = raw.trimStart(), src = "", ids = [];
+    if (t.startsWith("[")) {
+      const m = t.match(/^\[([^\]\n]{3,12})\]\s*/);
+      if (m) { src = TAG[m[1].toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")] || ""; t = t.slice(m[0].length); }
+      else if (t.length < 14) t = "";
+    }
+    const z = t.match(/\n\s*\**ZDROJE:?\**\s*([\s\S]*)$/i);
+    if (z) { ids = [...new Set(z[1].match(/[a-z][a-z0-9-]+/g) || [])].filter((id) => byId.has(id)).slice(0, 3); t = t.slice(0, z.index); }
+    else t = t.replace(/\n\s*Z(D(R(O(J(E)?)?)?)?)?$/, "");
+    return { src, ids, text: t.trim() };
+  };
+
+  // ---------- Rozhovor
+  const log = $("log"), intro = $("intro"), q = $("q"), send = $("send");
+  let turns = [], shot = null, running = null, ai = null;
+  const ready = inClaude ? claude.use("sample").catch(() => null) : Promise.resolve(null);
+  const later = (ms) => new Promise((r) => setTimeout(() => r(null), ms));
+  const say = (t) => { $("mode").textContent = t; };
+  const LOCAL = "Rychlé odpovědi jsou přímo z pravidel, AI otevřeš tlačítkem pod nimi.";
+  ready.then(async (s) => {
+    ai = s;
+    if (!s) return say(LOCAL);
+    say("Odpovídá Claude podle pravidel a fóra.");
+    const caps = await s.limits().catch(() => null);
+    if (caps?.images) { $("cam").hidden = false; $("photo").accept = caps.images.mediaTypes.join(","); }
+  });
+
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(turns.slice(-30))); } catch {} };
+  const drawMe = (t, img) => { const m = make("div", "me"); if (img) { const i = make("img"); i.src = img; i.alt = "Fotka karty"; m.append(i); } m.append(make("p", "", t)); log.append(m); return m; };
+  const drawAnswer = (card, a) => {
+    card.replaceChildren(pips(a.src || "vyklad"));
+    if (a.head) card.append(make("h3", "", a.head));
+    card.append(fill(make("div", "txt"), a.text));
+    if (a.note) card.append(make("p", "note", a.note));
+    if (a.url) { const l = make("a", "source", "Zdroj na Steamu"); l.href = a.url; l.target = "_blank"; l.rel = "noopener"; card.append(l); }
+    const r = refs(a.ids || []); if (r) card.append(r);
+    if (a.ask) card.append(handoff(a.ask));
+  };
+  // Kdo tu AI nemá, otevře si s pravidly svoji
+  const handoff = (question) => {
+    const box = make("details", "ai"), row = make("div", "refs");
+    box.append(make("summary", "", "Probrat s AI"), make("p", "", "Otevře se chat, který si pravidla nejdřív přečte. Kdyby odkaz neotevřel, pravidla zkopíruj a vlož mu je."), row);
+    const prompt = `Přečti si pravidla na ${PUBLIC}pravidla.md a dělej mi podle nich rozhodčího karetní hry Gremlins, Inc. Odpovídej krátce a jen podle nich. Otázka: ${question}`;
+    for (const [name, base] of [["ChatGPT", "https://chatgpt.com/?q="], ["Claude", "https://claude.ai/new?q="]]) { const a = make("a", "", name); a.href = base + encodeURIComponent(prompt); a.target = "_blank"; a.rel = "noopener"; row.append(a); }
+    const copy = make("button", "", "Zkopírovat pravidla"); copy.type = "button";
+    copy.onclick = async () => { try { await navigator.clipboard.writeText(BRIEF.replace("$FOTO", "") + FACTS + "\n\nOTÁZKA: " + question); copy.textContent = "Zkopírováno"; } catch { copy.textContent = "Kopírování tu nejde"; } };
+    row.append(copy); return box;
+  };
+  const localAnswer = (text, hits, note) => {
+    const [first, ...rest] = hits;
+    if (first && first.sure >= 0.6) return { src: first.entry.src, head: first.entry.q, text: first.entry.a, url: first.entry.url, ids: rest.filter((r) => r.sure >= 0.66).slice(0, 2).map((r) => r.entry.id), note, ask: text };
+    const close = hits.filter((r) => r.sure >= 0.33).slice(0, 3).map((r) => r.entry.id);
+    return { src: "otevrene", text: close.length ? "Přesně na tohle odpověď nemám. Nejblíž je tomu:" : "Tohle v pravidlech nenacházím. Zkus jiná slova nebo jméno karty.", ids: close, note, ask: text };
+  };
+  const OOPS = {
+    not_granted: "Claude tu nemá povolení odpovídat, takže beru odpověď přímo z pravidel.",
+    sampling_disabled: "Claude pro tvůj účet na téhle stránce není dostupný, takže beru odpověď přímo z pravidel.",
+    rate_limited: "Claude má teď vyčerpaný limit, tohle je přímo z pravidel. Zkus to za chvíli znovu.",
+    session_expired: "Přihlášení do Claudea vypršelo, tohle je přímo z pravidel.",
+    image_rejected: "Tuhle fotku se nepodařilo přečíst. Zkus ji vyfotit znovu, nebo text karty opiš.",
+  };
+  const busy = (on) => { running = on; $("send-icon").setAttribute("d", on ? "M7.500 7.500h9v9h-9z" : "M12 19V5M5.500 11.500L12 5l6.500 6.500"); send.setAttribute("aria-label", on ? "Zastavit" : "Odeslat"); };
+
+  const ask = async (text, photo) => {
+    if (running) return;
+    text = text.trim() || (photo ? "Co dělá karta na fotce?" : "");
+    if (!text) return;
+    intro.hidden = true; $("new-chat").hidden = false;
+    turns.push({ role: "user", content: text + (photo ? " (s fotkou karty)" : "") });
+    const mine = drawMe(text, photo && URL.createObjectURL(photo));
+    const hits = find(text, 4);
+    const card = make("article", "card"); card.setAttribute("aria-busy", "true");
+    const wait = make("div", "wait"); wait.append(icon("green"), "Listuju v pravidlech…"); card.append(wait);
+    if (hits[0]?.sure >= 0.6 && !photo && (ai || inClaude)) { const h = make("div", "hint"); h.append(make("b", "", hits[0].entry.q)); h.append(fill(make("div", "txt"), hits[0].entry.a)); card.append(h); }
+    log.append(card); mine.scrollIntoView({ block: "start" });
+    const ctl = new AbortController(); busy(ctl);
+    let done;
+    const s = ai || (await Promise.race([ready, later(12000)]));
+    if (!s) done = localAnswer(text, hits, photo ? "Fotku umím přečíst jen ve verzi s Claudem, opiš mi text karty." : "");
+    else {
+      const past = turns.slice(-13);
+      while (past[0].role !== "user") past.shift();
+      let shown = "";
+      try {
+        const res = await s([{ role: "user", content: BRIEF.replace("$FOTO", photo || !$("cam").hidden ? " nebo o fotku" : "") + FACTS }, ...past.map(({ role, content }) => ({ role, content }))], {
+          cache: false, signal: ctl.signal, ...(photo ? { images: [photo] } : {}),
+          onText: ({ text: t }) => { const a = parse(t); if (a.text) { shown = t; drawAnswer(card, { ...a, ids: [] }); } },
+        });
+        done = { ...parse(res.text), raw: res.text, note: res.truncated ? "Odpověď se nevešla celá, zeptej se na menší kousek." : "" };
+      } catch (e) {
+        const part = e?.text ? parse(e.text) : null;
+        if (e?.code === "cancelled") done = part?.text ? { ...part, raw: e.text, note: "Zastaveno." } : { src: "otevrene", text: "Zastaveno." };
+        else if (e?.code === "image_rejected") done = { src: "otevrene", text: OOPS.image_rejected };
+        else {
+          done = localAnswer(text, hits, OOPS[e?.code] || "Claude teď neodpověděl, tohle je přímo z pravidel. Zkus to za chvíli znovu.");
+          if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].includes(e?.code)) say(LOCAL);
+        }
+      }
+    }
+    card.removeAttribute("aria-busy"); drawAnswer(card, done);
+    const { raw, ask: _, ...keep } = done;
+    turns.push({ role: "assistant", content: raw || (done.head ? done.head + "\n" : "") + done.text, view: keep });
+    busy(null); save();
+  };
+
+  const drop = () => { shot = null; $("photo").value = ""; $("shot").hidden = true; };
+  $("photo").onchange = () => { shot = $("photo").files[0] || null; if (!shot) return drop(); $("shot").querySelector("img").src = URL.createObjectURL(shot); $("shot").hidden = false; q.focus(); };
+  $("drop-shot").onclick = drop;
+  const grow = () => { q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 140) + "px"; };
+  q.oninput = grow;
+  q.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!running) $("ask").requestSubmit(); } };
+  $("ask").onsubmit = (e) => {
+    e.preventDefault();
+    if (running) return running.abort();
+    const t = q.value, p = shot; if (!t.trim() && !p) return q.focus();
+    q.value = ""; grow(); drop(); if (matchMedia("(pointer:coarse)").matches) q.blur();
+    ask(t, p);
+  };
+  $("new-chat").onclick = () => { running?.abort(); turns = []; save(); for (const n of [...log.children]) if (n !== intro) n.remove(); intro.hidden = false; $("new-chat").hidden = true; log.scrollTop = 0; };
+  for (const t of ["Vysvětli mi hru ve zkratce", "Můžu platit kartami z ruky?", "Co když mi někdo ukradne projekt?", "Funguje permanent hned?", "Jak funguje The Usurper?", "Do kolika bodů hrajeme ve třech?"]) {
+    const b = make("button", "", t); b.type = "button"; b.onclick = () => ask(t); $("ideas").append(b);
+  }
+
+  // ---------- Obnova rozhovoru (nová verze stránky, zavřený tab)
+  const start = (d) => {
+    let old = d?.turns;
+    if (!old) try { old = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch {}
+    if (d?.draft) { q.value = d.draft; grow(); }
+    if (!Array.isArray(old) || !old.length) return;
+    turns = old.filter((t) => t && typeof t.content === "string" && (t.role === "user" || t.role === "assistant"));
+    if (turns.at(-1)?.role === "user") turns.pop();
+    if (!turns.length) return;
+    intro.hidden = true; $("new-chat").hidden = false;
+    for (const t of turns) { if (t.role === "user") drawMe(t.content); else { const c = make("article", "card"); drawAnswer(c, t.view || { ...parse(t.content) }); log.append(c); } }
+    log.scrollTop = log.scrollHeight;
+  };
+  window.claude?.hot?.snapshot?.(() => ({ turns, draft: q.value }));
+  if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
