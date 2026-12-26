@@ -617,7 +617,7 @@ Zdroj: odpověď autorů nebo moderátora na fóru, https://steamcommunity.com/a
 
 ### Co s kartou, kterou tu nenajdu?
 
-Texty všech 129 karet nikde veřejně nejsou. Drž se přesně toho, co je na kartě napsané. Všímej si jednotného a množného čísla a slov assign, move, pay a lose.
+Texty všech 129 karet tu nejsou, veřejně jsem je nenašel. Drž se přesně toho, co je na kartě napsané. Všímej si jednotného a množného čísla a slov assign, move, pay a lose.
 
 Zdroj: výklad, pravidla to přímo neříkají, https://steamcommunity.com/app/369990/discussions/0/1489992080499189485/
 

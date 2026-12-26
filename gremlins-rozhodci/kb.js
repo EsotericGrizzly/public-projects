@@ -325,7 +325,7 @@
     { id: "damn", s: "karty", card: 1, src: "autor", url: U.karty, q: "Čert to vem (rusky Чёрт побери)",
       a: "Kdo se nemůže ubránit zaplacením prestiže, musí projekt vydat tomu, kdo kartu zahrál.", k: "чёрт побери čert to vem sakra" },
     { id: "neznama", s: "karty", src: "vyklad", url: U.pravidla, q: "Co s kartou, kterou tu nenajdu?",
-      a: "Texty všech 129 karet nikde veřejně nejsou. Drž se přesně toho, co je na kartě napsané. Všímej si jednotného a množného čísla a slov assign, move, pay a lose.",
+      a: "Texty všech 129 karet tu nejsou, veřejně jsem je nenašel. Drž se přesně toho, co je na kartě napsané. Všímej si jednotného a množného čísla a slov assign, move, pay a lose.",
       k: "neznámá karta nenajdu chybí text karty seznam karet všechny karty" },
 
     // ---------- Taktika
