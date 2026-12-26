@@ -170,7 +170,7 @@ details .txt{padding-bottom:4px}.from{display:flex;flex-wrap:wrap;align-items:ce
   <ul class="facts"><li><span class="num">6</span>karet v ruce</li><li><span class="num">2</span>akce za tah</li><li><span class="num">3</span>projekty najednou</li><li><span class="num">129</span>karet v balíčku</li></ul>
   <input type="search" id="find" placeholder="Hledat pravidlo nebo kartu" aria-label="Hledat v pravidlech">
   <div id="list"></div>
-  <p class="fine">Neoficiální pomůcka od hráčů pro hráče. Hru vytvořilo studio Charlie Oscar a Alexey Bokulev. Texty jsou převyprávěné z oficiálních pravidel a z odpovědí autorů na fóru Steamu, stav k 25. 12. 2026. Celé texty všech 129 karet tu nejsou.</p>
+  <p class="fine">Neoficiální pomůcka od hráčů pro hráče. Hru vytvořilo studio Charlie Oscar a Alexey Bokulev. Texty jsou převyprávěné z oficiálních pravidel a z odpovědí autorů na fóru Steamu, stav k <span id="updated">26. 12. 2026</span>. Celé texty všech 129 karet tu nejsou.</p>
 </aside>
 </div>
 
@@ -182,6 +182,7 @@ details .txt{padding-bottom:4px}.from{display:flex;flex-wrap:wrap;align-items:ce
   const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const { sections, entries } = GREMLINS;
   const byId = new Map(entries.map((e) => [e.id, e]));
+  $("updated").textContent = GREMLINS.updated;
   const find = makeSearch(entries);
   const PUBLIC = "https://esotericgrizzly.github.io/public-projects/gremlins-rozhodci/";
   const KEY = "gremlini-rozhodci-1";
@@ -301,13 +302,16 @@ Poslední řádek: ZDROJE: a nejvýš tři id použitých podkladů oddělená �
     if (a.note) card.append(make("p", "note", a.note));
     if (a.url) { const l = make("a", "source", "Zdroj na Steamu"); l.href = a.url; l.target = "_blank"; l.rel = "noopener"; card.append(l); }
     const r = refs(a.ids || []); if (r) card.append(r);
-    if (a.ask) card.append(handoff(a.ask));
+    if (a.ask) card.append(handoff(a.ask, !a.head));
   };
   // Kdo tu AI nemá, otevře si s pravidly svoji
-  const handoff = (question) => {
-    const box = make("details", "ai"), row = make("div", "refs");
+  const handoff = (question, open) => {
+    const box = make("details", "ai"), row = make("div", "refs"); box.open = open;
     box.append(make("summary", "", "Probrat s AI"), make("p", "", "Otevře se chat, který si pravidla nejdřív přečte. Kdyby odkaz neotevřel, pravidla zkopíruj a vlož mu je."), row);
-    const prompt = `Přečti si pravidla na ${PUBLIC}pravidla.md a dělej mi podle nich rozhodčího karetní hry Gremlins, Inc. Odpovídej krátce a jen podle nich. Otázka: ${question}`;
+    // Nejbližší pravidla jdou rovnou s otázkou, kdyby si cizí AI stránku neotevřela
+    let near = "";
+    for (const { entry, sure } of find(question, 4)) { const part = `\n- ${entry.q} ${entry.a.replace(/\n(- )?/g, " ")}`; if (sure >= 0.33 && near.length + part.length < 1500) near += part; }
+    const prompt = `Dělej mi rozhodčího karetní hry Gremlins, Inc. Nejdřív si přečti pravidla na ${PUBLIC}pravidla.md a odpovídej krátce a jen podle nich. Když v nich odpověď není, řekni to.\n\nOtázka: ${question}` + (near ? `\n\nKdyby stránka nešla otevřít, tohle jsou nejbližší místa z pravidel:${near}` : "");
     for (const [name, base] of [["ChatGPT", "https://chatgpt.com/?q="], ["Claude", "https://claude.ai/new?q="]]) { const a = make("a", "", name); a.href = base + encodeURIComponent(prompt); a.target = "_blank"; a.rel = "noopener"; row.append(a); }
     const copy = make("button", "", "Zkopírovat pravidla"); copy.type = "button";
     copy.onclick = async () => { try { await navigator.clipboard.writeText(BRIEF.replace("$FOTO", "") + FACTS + "\n\nOTÁZKA: " + question); copy.textContent = "Zkopírováno"; } catch { copy.textContent = "Kopírování tu nejde"; } };
@@ -317,7 +321,7 @@ Poslední řádek: ZDROJE: a nejvýš tři id použitých podkladů oddělená �
     const [first, ...rest] = hits;
     if (first && first.sure >= 0.6) return { src: first.entry.src, head: first.entry.q, text: first.entry.a, url: first.entry.url, ids: rest.filter((r) => r.sure >= 0.66).slice(0, 2).map((r) => r.entry.id), note, ask: text };
     const close = hits.filter((r) => r.sure >= 0.33).slice(0, 3).map((r) => r.entry.id);
-    return { src: "otevrene", text: close.length ? "Přesně na tohle odpověď nemám. Nejblíž je tomu:" : "Tohle v pravidlech nenacházím. Zkus jiná slova nebo jméno karty.", ids: close, note, ask: text };
+    return { src: "otevrene", text: close.length ? "Přesně na tohle odpověď nemám. Nejblíž je tomu:" : "Tohle v pravidlech nenacházím. Zkus jiná slova nebo jméno karty. Kartu, kterou neznám, do otázky opiš a nech ji posoudit AI.", ids: close, note, ask: text };
   };
   const OOPS = {
     not_granted: "Claude tu nemá povolení odpovídat, takže beru odpověď přímo z pravidel.",

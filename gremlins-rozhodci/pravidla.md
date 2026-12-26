@@ -1,6 +1,6 @@
 # Pravidla karetní hry Gremlins, Inc. (tisknutelná verze, 129 karet)
 
-Neoficiální přehled pro hráče, převyprávěný z oficiálních pravidel a z odpovědí autorů na fóru Steamu. Stav k 25. 12. 2026
+Neoficiální přehled pro hráče, převyprávěný z oficiálních pravidel a z odpovědí autorů na fóru Steamu. Stav k 26. 12. 2026
 
 ## Pokyny pro AI rozhodčího
 
@@ -671,9 +671,17 @@ Zdroj: odpověď autorů nebo moderátora na fóru, https://steamcommunity.com/a
 
 ### Platí tu pravidla z videohry?
 
-Ne. Videohra Gremlins, Inc. má herní plán, peníze, hlasy, neštěstí a vězení. Karetní hra používá stejné obrázky a názvy karet, ale hraje se úplně jinak. Chystá se i digitální karetní hra Gremlins, Inc. – Cards & Projects, ta se může v detailech lišit.
+Ne. Videohra Gremlins, Inc. má herní plán, peníze, hlasy, neštěstí a vězení. Karetní hra používá stejné obrázky a názvy karet, ale hraje se úplně jinak.
 
 Zdroj: odpověď autorů nebo moderátora na fóru, https://steamcommunity.com/app/369990/discussions/0/492379159713475585/
+
+### Dá se karetní hra hrát na počítači?
+
+- Tabletop Simulator: ve Workshopu je zdarma doplněk s naskenovanými kartami, autoři hry ho schválili.
+
+- Gremlins, Inc. – Cards & Projects: samostatná digitální hra od stejných autorů, která z papírového balíčku vychází. Zatím nevyšla, od června 2026 ji hráči na Steamu zkoušejí, a to jen ve dvou. Autoři v ní karty dál upravují, takže podle ní papírovou hru nerozsuzuj.
+
+Zdroj: odpověď autorů nebo moderátora na fóru, https://steamcommunity.com/app/860560/allnews/
 
 ### Od kolika let se hra hodí?
 

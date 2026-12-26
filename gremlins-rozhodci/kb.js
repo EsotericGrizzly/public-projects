@@ -27,6 +27,7 @@
     kdyOdkryt: T + "12/458604254455806055/",
     kroky: T + "12/458604254455803247/",
     obchod: "https://store.steampowered.com/app/748260/",
+    digitalni: "https://steamcommunity.com/app/860560/allnews/",
   };
 
   const sections = [
@@ -350,11 +351,14 @@
       a: "Ano, v tisknutelné verzi jsou na to prázdné karty. Autoři další karty pro tuhle verzi neplánují.",
       k: "vlastní karty přidat vymyslet nové rozšíření prázdné" },
     { id: "videohra", s: "verze", src: "autor", url: U.vlakno, q: "Platí tu pravidla z videohry?",
-      a: "Ne. Videohra Gremlins, Inc. má herní plán, peníze, hlasy, neštěstí a vězení. Karetní hra používá stejné obrázky a názvy karet, ale hraje se úplně jinak. Chystá se i digitální karetní hra Gremlins, Inc. – Cards & Projects, ta se může v detailech lišit.",
+      a: "Ne. Videohra Gremlins, Inc. má herní plán, peníze, hlasy, neštěstí a vězení. Karetní hra používá stejné obrázky a názvy karet, ale hraje se úplně jinak.",
       k: "videohra počítačová steam digitální rozdíl peníze hlasy vězení guvernér mapa" },
+    { id: "digitalni", s: "verze", src: "autor", url: U.digitalni, q: "Dá se karetní hra hrát na počítači?",
+      a: "- Tabletop Simulator: ve Workshopu je zdarma doplněk s naskenovanými kartami, autoři hry ho schválili.\n- Gremlins, Inc. – Cards & Projects: samostatná digitální hra od stejných autorů, která z papírového balíčku vychází. Zatím nevyšla, od června 2026 ji hráči na Steamu zkoušejí, a to jen ve dvou. Autoři v ní karty dál upravují, takže podle ní papírovou hru nerozsuzuj.",
+      k: "online počítač digitální verze tabletop simulator tts workshop cards projects playtest hrát na dálku internet" },
     { id: "vek", s: "verze", src: "otevrene", url: U.pravidla, q: "Od kolika let se hra hodí?",
       a: "Autoři věk neuvádějí a na dotaz na fóru nikdo neodpověděl.", k: "věk děti od kolika let dítě" },
   ];
 
-  globalThis.GREMLINS = { sections, entries, updated: "25. 12. 2026" };
+  globalThis.GREMLINS = { sections, entries, updated: "26. 12. 2026" };
 }
