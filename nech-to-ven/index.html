@@ -63,7 +63,8 @@ a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
 #zvuk{right:max(8px,env(safe-area-inset-right))}
 #zvuk[aria-pressed=true] .ne,#zvuk[aria-pressed=false] .ano{display:none}
 [data-svet=venku] .roh{color:var(--ink)}
-#titulek{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 4px);left:50%;width:max-content;max-width:min(33ch,100% - 128px);transform:translateX(-50%);padding:7px 16px 9px;font-size:clamp(17px,min(4.7vw,2.2svh + 12px),28px);line-height:1.26;font-weight:600;text-align:center;text-wrap:balance;opacity:0;background:rgba(12,16,18,.8);color:var(--chalk)}
+#titulek{position:absolute;top:0;left:50%;width:max-content;max-width:min(34ch,100% - 28px);padding:7px 16px 9px;font-size:clamp(18px,5vw,22px);line-height:1.27;font-weight:600;text-align:center;text-wrap:balance;opacity:0;background:rgba(12,16,18,.8);color:var(--chalk)}
+@media (min-width:700px){#titulek{font-size:clamp(19px,2.2svh + 9px,29px);max-width:min(66ch,100% - 136px)}}
 #titulek.je{opacity:1}
 [data-svet=venku] #titulek{background:#fff;color:var(--ink);border-radius:var(--ruka);font-variation-settings:'INFM' 60,'BNCE' 0}
 [data-svet=noc] #titulek{background:#1b1d5c;color:#fff;border-radius:var(--ruka);font-variation-settings:'INFM' 60,'BNCE' 0}
@@ -72,7 +73,7 @@ a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
 .bublina.seda{background:#a9b3ae;border-color:#14181b;color:#20282a;border-radius:0;font-variation-settings:'INFM' 0,'BNCE' 0}
 .bublina.seda::after{background:#14181b}
 .bublina.smich{background:var(--yellow)}
-.veta{position:absolute;left:0;top:0;width:max-content;max-width:94vw;font-size:clamp(30px,9.4vw,60px);line-height:1.05;font-weight:800;color:var(--c);white-space:nowrap;opacity:0;text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px 2px #fff,2px -2px #fff,-2px -2px #fff,0 6px 0 rgba(28,34,80,.32)}
+.veta{position:absolute;left:0;top:0;width:max-content;max-width:94vw;font-size:clamp(28px,min(9.4vw,12svh),60px);line-height:1.05;font-weight:800;color:var(--c);white-space:nowrap;opacity:0;text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px 2px #fff,2px -2px #fff,-2px -2px #fff,0 6px 0 rgba(28,34,80,.32)}
 .veta.radost{text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),2px 2px var(--ink),-2px 2px var(--ink),2px -2px var(--ink),-2px -2px var(--ink),0 6px var(--ink)}
 .veta .zbytek{visibility:hidden}
 .pocit{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 3.5vh);transform:translateX(-50%);min-width:min(262px,78vw);min-height:86px;padding:10px 30px 13px;display:grid;place-content:center;font-size:clamp(25px,6.6vw,31px);line-height:1.12;font-weight:800;border:3.5px solid var(--ink);color:var(--ink);touch-action:none}
@@ -107,8 +108,8 @@ a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
 #konec h2{font-size:clamp(46px,min(14.5vw,17svh),132px);line-height:.96;font-weight:800;font-variation-settings:'INFM' 100,'BNCE' 60;text-shadow:4px 0 #fff,-4px 0 #fff,0 4px #fff,0 -4px #fff,3px 3px #fff,-3px 3px #fff,3px -3px #fff,-3px -3px #fff}
 #konec p{width:fit-content;font-size:clamp(16px,4.3vw,21px);line-height:1.34;margin:10px auto 0;background:#fff;padding:3px 15px 5px;border-radius:14px;font-weight:600}
 #konec .akce{position:absolute;left:0;right:0;bottom:calc(max(4px,env(safe-area-inset-bottom)) + 1vh + 178px);flex-wrap:nowrap;gap:12px}
-#konec .hlavni{font-size:clamp(19px,5vw,23px);padding:0 20px 2px;min-height:56px;white-space:nowrap;box-shadow:0 0 0 3px #fff}
-#konec .druhe{min-height:56px}
+#konec .hlavni{font-size:clamp(16px,4.7vw,23px);padding:0 clamp(12px,4vw,20px) 2px;min-height:56px;white-space:nowrap;box-shadow:0 0 0 3px #fff}
+#konec .druhe{min-height:56px;padding:0 clamp(12px,4vw,20px) 2px;font-size:clamp(16px,4.7vw,21px)}
 @media (min-width:900px) and (min-height:561px){#konec{text-align:left;padding-left:max(5vw,56px)}#konec p{margin-left:4px}#konec .akce{position:static;justify-content:flex-start;margin-top:20px}}
 .druhe{font-weight:700;min-height:50px;padding:0 20px 2px;background:#fff;border:3px solid var(--ink);border-radius:var(--ruka2)}
 .konci #titulek{display:none}
@@ -124,7 +125,7 @@ a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
 .fixa.pise svg{animation:pis .5s steps(6)}
 @keyframes pis{25%{transform:translate(-5px,-13px) rotate(-14deg)}50%{transform:translate(5px,-9px) rotate(9deg)}75%{transform:translate(-3px,-12px) rotate(-8deg)}}
 
-@media (max-height:480px){#fixy{padding:6px 10px}#fixy .fixa{width:86px;min-height:44px;align-content:center;background:var(--c);border:2.5px solid var(--ink);border-radius:var(--ruka2);padding:0}#fixy .fixa:not([data-e=radost]){color:#fff}#fixy .fixa svg{display:none}#fixy{gap:8px}#konec .akce{left:auto;right:14px;bottom:78px;flex-direction:column;align-items:flex-end}#konec p{font-size:16px;margin-top:4px}#otazka{font-size:24px}#volba{gap:7px}#volba button{min-height:60px}}
+@media (max-height:480px){.pocit{left:auto;right:max(16px,env(safe-area-inset-right));transform:none;min-height:74px;padding:8px 22px 10px}#fixy{padding:6px 10px}#fixy .fixa{width:86px;min-height:44px;align-content:center;background:var(--c);border:2.5px solid var(--ink);border-radius:var(--ruka2);padding:0}#fixy .fixa:not([data-e=radost]){color:#fff}#fixy .fixa svg{display:none}#fixy{gap:8px}#konec .akce{left:auto;right:14px;bottom:78px;flex-direction:column;align-items:flex-end}#konec p{font-size:16px;margin-top:4px}#otazka{font-size:24px}#volba{gap:7px}#volba button{min-height:60px}}
 
 /* below the game: out of the dungeon, onto paper, into the sun */
 .pas{padding:clamp(56px,9vw,116px) max(20px,calc((100% - 1040px)/2))}
@@ -898,7 +899,7 @@ let time = 0, W = 1, H = 1, DPR = 1, S0 = 1, portrait = true, anchor = .6;
 let mode = 'title', paused = false, done = false, L = null, main = null, wipe = null;
 let tasks = [], parts = [], party = [], trail = [], actors = [];
 const input = { l: 0, r: 0, jump: 0, hold: 0, armed: 0 };
-const cam = { x: 0, y: 0, z: 1, tz: 1, fx: null, fy: null, shake: 0 };
+const cam = { x: 0, y: 0, z: 1, tz: 1, fx: null, fy: null, shake: 0, lift: 0 };
 const hero = {};
 const G = 1500, STEP = 9, REACH = 10;
 function resetHero() {
@@ -1278,9 +1279,11 @@ function resize() {
   W = Math.max(280, r.width); H = Math.max(260, r.height); DPR = Math.min(window.devicePixelRatio || 1, 2);
   if (W * H * DPR * DPR > 6e6) DPR = Math.sqrt(6e6 / (W * H));
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  portrait = H > W * .95; anchor = portrait ? .59 : .74; S0 = clamp(Math.min(W / 385, H / 395), .72, 2.5);
+  portrait = H > W * .95; anchor = portrait ? .59 : H < 480 ? .74 : clamp(1 - 214 / H, .6, .74); // leaves room under the floor for the narrator and the buttons
+  S0 = clamp(Math.min(W / 385, H / 395), .72, 2.5);
 }
-const toScreen = (x, y) => [W / 2 + (x - cam.x) * S, anchor * H + (y - cam.y) * S];
+const base = () => anchor * H - cam.lift; // where the floor sits on the screen
+const toScreen = (x, y) => [W / 2 + (x - cam.x) * S, base() + (y - cam.y) * S];
 function moveCamera(dt, snap) {
   S = S0 * cam.z; const half = W / 2 / S;
   let tx = cam.fx !== null ? cam.fx : hero.x + hero.dir * Math.min(46, half * .16), ty = cam.fy !== null ? cam.fy : hero.on ? hero.y : Math.min(cam.y + 30, Math.max(cam.y - 40, hero.y));
@@ -1290,9 +1293,9 @@ function moveCamera(dt, snap) {
 }
 function world(c, par = 1, parY = par) {
   const k = REDUCED ? 0 : cam.shake * .32, sx = Math.sin(time * 71) * k, sy = Math.cos(time * 83) * k;
-  c.setTransform(DPR * S, 0, 0, DPR * S, DPR * (W / 2 - cam.x * par * S + sx), DPR * (anchor * H - cam.y * parY * S + sy));
+  c.setTransform(DPR * S, 0, 0, DPR * S, DPR * (W / 2 - cam.x * par * S + sx), DPR * (base() - cam.y * parY * S + sy));
 }
-function view() { const x0 = cam.x - W / 2 / S - 12, y0 = cam.y - anchor * H / S - 12; return { x0, y0, x1: x0 + W / S + 24, y1: y0 + H / S + 24 }; }
+function view() { const x0 = cam.x - W / 2 / S - 12, y0 = cam.y - base() / S - 12; return { x0, y0, x1: x0 + W / S + 24, y1: y0 + H / S + 24 }; }
 
 /* ---------- worlds ---------- */
 function outline(l) {
@@ -1413,7 +1416,7 @@ function layoutTitle() {
   const s = cv.parentElement.style; s.setProperty('--gy', Math.round(ti.gy) + 'px'); cv.parentElement.classList.toggle('siroka', wide);
 }
 function drawTitle(c) {
-  cam.x = 0; cam.y = 0; cam.shake = 0; cam.z = 1; S = ti.S; const kx = W / 2 - ti.x, ky = ti.gy - anchor * H;
+  cam.x = 0; cam.y = 0; cam.shake = 0; cam.lift = 0; cam.z = 1; S = ti.S; const kx = W / 2 - ti.x, ky = ti.gy - anchor * H;
   cam.x = kx / S; cam.y = -ky / S; const v = view();
   if (done) {
     drawOutside(c, v); const b = Snd.beat(), hop = REDUCED ? 0 : Math.abs(Math.sin(time * 4.4)) * 6;
@@ -1436,14 +1439,27 @@ function drawTitle(c) {
 /* ---------- what the player reads and presses ---------- */
 const scene = $('#scena'), hud = $('#hud'), capEl = $('#titulek'), feelEl = $('#pocit'), sayEl = $('#veta'), choiceEl = $('#volba');
 let touch = matchMedia('(pointer: coarse)').matches;
-let capT = 0, bubbles = [], sentence = null, crew = [], stats = { stones: 0, out: 0 }, picked = null, saved = null, finished = false;
+let capT = 0, capH = 0, capY = null, bubbles = [], sentence = null, crew = [], stats = { stones: 0, out: 0 }, picked = null, saved = null, finished = false;
 const showTouch = () => { document.body.classList.toggle('dotyk', touch); $('#pocit small').textContent = touch ? 'podrž tlačítko' : 'podrž mezerník'; };
 showTouch(); addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !touch) { touch = true; showTouch(); } }, true);
-function cap(s, d = 5.6) { capEl.textContent = nb(s); capEl.classList.toggle('je', !!s); capT = s ? d : 0; }
+function cap(s, d = 5.6) { if (s && capT <= 0) capY = null; capEl.textContent = nb(s); capEl.classList.toggle('je', !!s); if (s) fitCap(); capT = s ? d : 0; }
+function fitCap() { // the strip of paper is only as wide as its longest line
+  capEl.style.width = ''; const r = document.createRange(); r.selectNodeContents(capEl); const w = Math.max(0, ...Array.from(r.getClientRects(), q => q.width)); if (w) capEl.style.width = Math.ceil(w + 35) + 'px'; capH = capEl.offsetHeight;
+}
+/* the narrator speaks right under the hero's feet, between the eyes and the thumbs; if there is no room, the picture moves up a little */
+function placeCap(dt) {
+  if (H < 480) { cam.lift = 0; capEl.style.transform = 'translate(-50%,10px)'; return; }
+  const pens = $('#fixy'), el = !choiceEl.hidden ? choiceEl : !pens.hidden ? pens : !feelEl.hidden ? feelEl : touch && !hud.classList.contains('citi') ? $('#pad') : null, edge = el ? el.getBoundingClientRect().top : H - 14;
+  const f = anchor * H + (floorAt(hero.x) - cam.y) * S, want = capT > 0 && f < H * .93 ? clamp(f + 26 + capH - edge, 0, H * .3) : 0;
+  cam.lift += (want - cam.lift) * (1 - Math.exp(-dt * (want > cam.lift ? 6 : 1.1)));
+  const y = Math.min(f - cam.lift + 16, edge - 10 - capH); capY = capY === null ? y : capY + (y - capY) * (1 - Math.exp(-dt * 9));
+  capEl.style.transform = 'translate(-50%,' + capY.toFixed(1) + 'px)';
+}
 function say(a, text, d = 2.2, cls = '') { const el = document.createElement('div'); el.className = 'bublina ' + cls; el.textContent = nb(text); $('#bubliny').append(el); bubbles.push({ a, el, d, w: 0 }); }
 function speak(text, type) { sayEl.innerHTML = ''; const a = document.createElement('span'), b = document.createElement('span'); b.className = 'zbytek'; sayEl.append(a, b); sayEl.style.setProperty('--c', EMO[type].c); sayEl.className = 'veta je ' + type; b.textContent = nb(text); sayEl.style.fontSize = ''; const w = sayEl.offsetWidth * 1.08; if (w > W - 30) sayEl.style.fontSize = (parseFloat(getComputedStyle(sayEl).fontSize) * (W - 30) / w).toFixed(1) + 'px'; sentence = { text: nb(text), a, b, p: 0, out: 0 }; }
 function moveUi(dt) {
   if (capT > 0 && (capT -= dt) <= 0) cap('');
+  placeCap(dt);
   bubbles = bubbles.filter(b => { if ((b.d -= dt) <= 0) { b.el.remove(); return false; } return true; });
   for (const b of bubbles) {
     if (!b.w) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; }
@@ -1500,7 +1516,7 @@ function* reveal(s = .7) { if (!wipe) return; wipe.m = 2; wipe.p = 0; yield; whi
 function enter(l) {
   L = l; tasks = []; parts = []; actors = []; party = []; bubbles.forEach(b => b.el.remove()); bubbles = [];
   Object.assign(hero, { x: l.x0, y: floorAt(l.x0), vx: 0, vy: 0, on: 1, plat: null, dir: 1, auto: null, lock: 0, alpha: 1, emo: null, sit: 0, look: null, lastSprout: l.x0 });
-  Object.assign(cam, { fx: null, fy: null, tz: 1, z: 1 }); trailReset(); moveCamera(0, true); space();
+  Object.assign(cam, { fx: null, fy: null, tz: 1, z: 1, lift: 0 }); trailReset(); moveCamera(0, true); space();
   for (const k of crew) { const a = actor(k, hero.x - 20); a.join = 1; a.fromX = a.x; a.fromY = a.y; party.push(a); } space(true);
   scene.dataset.svet = l.night ? 'noc' : l.kind === 'in' ? 'kobka' : 'venku';
 }
@@ -1515,7 +1531,11 @@ function* floor(make, script) {
   enter(make()); Snd.quiet(); Snd.drone(1); burden(); yield* reveal(); yield* script();
   yield* reach(L.stairs - 78); hero.lock = 1; hero.dir = 1;
 }
-function lookUp() { cam.fx = L.stairs + (portrait ? 20 : 44); if (portrait) { cam.tz = 1; cam.fy = -66; } else { cam.tz = .84; cam.fy = Math.max(16, (170 - .26 * H) / (S0 * .84)); } hero.look = [1, -1]; }
+function lookUp() { // from the top down: the light, the floor, the narrator, the question
+  const was = choiceEl.hidden; choiceEl.hidden = false; const top = choiceEl.getBoundingClientRect().top; choiceEl.hidden = was;
+  const gy = top - (H < 480 ? 14 : 28 + capH), z = clamp((gy - 62) / (318 * S0), .62, portrait ? 1 : .9);
+  cam.tz = z; cam.fy = (anchor * H - gy) / (S0 * z); cam.fx = L.stairs + (portrait ? 20 : 44); hero.look = [1, -1];
+}
 const SPLATS = [[-74, -118, 34], [62, -140, 32], [-20, -168, 28], [104, -84, 28], [-122, -66, 27], [30, -96, 24], [-60, -190, 24], [138, -150, 24], [-150, -140, 26]];
 /* the oldest stone lies at the bottom: it cracks, and the rest of the tower drops by one */
 function* stoneOut(i, need, o) {
@@ -1526,7 +1546,7 @@ function* stoneOut(i, need, o) {
 }
 /* the first two floors: let one thing out and get told off, or stay fine and get praised. Either way it goes on down. */
 function* upperFloor(make, script, say1) {
-  yield* floor(make, script); lookUp(); cap(say1.line, 9); yield* wait(2.1);
+  yield* floor(make, script); cap(say1.line, 9); lookUp(); yield* wait(2.1);
   const p = yield* choose(say1.stay, say1.out), porter = L.hatch.st; chosen(); hero.look = null;
   const shutter = to => go((function* () { while (porter.open !== to) porter.open = to ? Math.min(1, porter.open + (yield) * 5) : Math.max(0, porter.open - (yield) * 5); })());
   if (p === 'b') {
@@ -1542,7 +1562,7 @@ function* upperFloor(make, script, say1) {
 /* the bottom: here it changes */
 function* lastFloor(make, script) {
   yield* floor(make, script); hero.look = [1, -1]; cam.tz = .94; cam.fx = L.stairs + 240; cam.fy = -L.rise + (portrait ? 96 : 60); cap('Kousek světla je až úplně nahoře.', 5); yield* wait(3);
-  lookUp(); hero.look = null; cap('Chodíš, dýcháš, odpovídáš. Jako zombík.', 9); yield* wait(2.2);
+  cap('Chodíš, dýcháš, odpovídáš. Jako zombík.', 9); lookUp(); hero.look = null; yield* wait(2.2);
   if ((yield* choose('V pohodě.', 'Není mi dobře. Chci to změnit.')) === 'a') { $('#volbaA').className = 'kamenne spadne'; Snd.crack(); cap('Tomu už nevěříš ani ty.', 9); picked = null; yield* wait(.6); $('#volbaB').className = 'zive'; yield* until(() => picked === 'b'); }
   $('#volbaB').className = 'zive'; Snd.pop(); yield* wait(.5); chosen(); hero.look = null; yield* release();
 }
@@ -1824,7 +1844,7 @@ document.querySelectorAll('.kamen').forEach(b => b.addEventListener('click', () 
 let ready = false;
 try { done = localStorage.getItem('nech-to-ven') === '1'; } catch (e) { /* storage is off in previews */ }
 if (/[?&]preview\b/.test(location.search)) done = false;
-const settle = () => { resize(); layoutTitle(); if (mode === 'play') moveCamera(0, true); };
+const settle = () => { resize(); layoutTitle(); if (mode === 'play') { moveCamera(0, true); if (capT > 0) fitCap(); } };
 addEventListener('resize', settle); new ResizeObserver(settle).observe(scene);
 titleRoom(); settle(); requestAnimationFrame(frame);
 Promise.race([Promise.all([document.fonts.load('700 20px Shantell', 'Nech'), document.fonts.load('700 20px Shantell', 'ěščřž')]), new Promise(r => setTimeout(r, 2500))]).then(() => { ready = true; }, () => { ready = true; });
