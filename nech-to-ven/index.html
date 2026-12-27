@@ -144,6 +144,9 @@ a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
 #fixy .fixa svg{width:31px}
 #fixy .pouzita span::after{content:" \2713"}
 .fixa.pise svg{animation:pis .5s steps(6)}
+#fixy .fixa:not(.pouzita):not(.pise) svg{animation:pobidka 2.6s ease-in-out infinite}
+#fixy .fixa:nth-child(2) svg{animation-delay:.32s}#fixy .fixa:nth-child(3) svg{animation-delay:.64s}#fixy .fixa:nth-child(4) svg{animation-delay:.96s}
+@keyframes pobidka{0%,28%,100%{transform:none}9%{transform:translateY(-10px) rotate(-6deg)}18%{transform:translateY(-2px) rotate(3deg)}}
 @keyframes pis{25%{transform:translate(-5px,-13px) rotate(-14deg)}50%{transform:translate(5px,-9px) rotate(9deg)}75%{transform:translate(-3px,-12px) rotate(-8deg)}}
 
 @media (max-height:480px){.pocit,#dal{left:auto;right:max(16px,env(safe-area-inset-right));transform:none;min-height:74px;padding:8px 22px 10px}#fixy{padding:6px 10px}#fixy .fixa{width:86px;min-height:44px;align-content:center;background:var(--c);border:2.5px solid var(--ink);border-radius:var(--ruka2);padding:0}#fixy .fixa:not([data-e=radost]){color:#fff}#fixy .fixa svg{display:none}#fixy{gap:8px}#konec .akce{left:auto;right:14px;bottom:78px;flex-direction:column;align-items:flex-end}#konec p{font-size:16px;margin-top:4px}#otazka{font-size:24px}#volba{gap:7px}#volba button{min-height:60px}}
@@ -1595,11 +1598,13 @@ function lookUp() { // from the top down: the light, the floor, the narrator, th
   cam.tz = z; cam.fy = (anchor * H - gy) / (S0 * z); cam.fx = L.stairs + (portrait ? 20 : 44); hero.look = [1, -1];
 }
 const SPLATS = [[-74, -118, 34], [62, -140, 32], [-20, -168, 28], [104, -84, 28], [-122, -66, 27], [30, -96, 24], [-60, -190, 24], [138, -150, 24], [-150, -140, 26]];
+const doodle = (i, kind, alt, x, born = time) => { const s = SPLATS[i % 9]; L.splats.push({ x: x + s[0], y: s[1], r: s[2] * .8, col: EMO[kind].c, k: DRAWS[kind][alt ? 1 : 0], seed: i * 11 + 4, born }); };
+function wallHole(hx) { const bricks = []; for (const [r, w] of [[-4, 1], [-3, 2], [-2, 3], [-1, 2]]) { const off = (r % 2 + 2) % 2 ? 36 : 0, a = Math.round((hx - w * 36 - off) / 72) * 72 + off; for (let k = 0; k < w; k++) bricks.push([a + k * 72, r * 36]); } return { x: hx, y: -84, p: 0, bricks }; }
 /* the oldest stone lies at the bottom: it cracks, and the rest of the tower drops by one */
 function* stoneOut(i, need, o) {
-  const b = hero.blocks[0], kind = b.type === 'cizi' ? 'vztek' : b.text === '…' ? 'tady' : b.type === 'nic' ? 'zas' : b.type, s = SPLATS[(i + (L.hatch ? 1 : 0)) % 9];
+  const b = hero.blocks[0], kind = b.type === 'cizi' ? 'vztek' : b.text === '…' ? 'tady' : b.type === 'nic' ? 'zas' : b.type;
   yield* letOut(kind, TRUTH[b.type === 'cizi' ? 'cizi' : b.text], need, Object.assign({ tick: p => { b.crack = p; } }, o));
-  L.splats.push({ x: hero.x + s[0], y: s[1], r: s[2] * .8, col: EMO[kind].c, k: DRAWS[kind][b.type === 'cizi' || i > 4 ? 1 : 0], seed: i * 11 + 4, born: time });
+  doodle(i + (L.hatch ? 1 : 0), kind, b.type === 'cizi' || i > 4, hero.x);
   Snd.crack(); shards(hero.x, hero.y - 56, 12); for (let t = 0; t < 1;) { t += (yield) * 7; b.fall = 1 - Math.min(1, t); } hero.blocks.shift(); hero.sqv = -5; if (hero.blocks.length) Snd.thud(1);
 }
 /* the first two floors: let one thing out and get told off, or stay fine and get praised. Either way it goes on down. */
@@ -1626,21 +1631,28 @@ function* lastFloor(make, script) {
 }
 function* release() {
   cap(stats.out ? 'Nadechni se. Tentokrát řekni všechno.' : 'Nadechni se. První věta je nejtěžší.', 20); cam.tz = 1.12; cam.fx = hero.x - 26; cam.fy = -14; yield* wait(1.1);
-  const need = [stats.out ? 2.4 : 2.9, 1.8, 1.5, 1.3, 1.2, 1.1, 1, 1, 1.3], hx = hero.x - 84, bricks0 = []; let i = 0;
-  for (const [r, w] of [[-4, 1], [-3, 2], [-2, 3], [-1, 2]]) { const off = (r % 2 + 2) % 2 ? 36 : 0, a = Math.round((hx - w * 36 - off) / 72) * 72 + off; for (let k = 0; k < w; k++) bricks0.push([a + k * 72, r * 36]); }
+  const need = [stats.out ? 2.4 : 2.9, 1.8, 1.5, 1.3, 1.2, 1.1, 1, 1, 1.3], hole = wallHole(hero.x - 84), bricks0 = hole.bricks; let i = 0;
   while (hero.blocks.length) {
     const last = hero.blocks.length === 1; yield* stoneOut(i, need[Math.min(i, 8)], { keep: i > 0, stay: !last });
     const n = hero.blocks.length; Snd.muffle(Math.min(18000, 1200 + 16000 * (1 - n / 9))); Snd.heart(70 + i * 4, .7); L.light = Math.max(L.light, .1 + .5 * (i + 1) / (i + 1 + n));
     if (i === 0) {
       feelEl.hidden = true; cap('Vidíš? Svět se nezbořil.', 6); yield* wait(1); yield* tap();
-      Snd.rumble(); cam.shake = 15; L.hole = { x: hx, y: -84, p: 0, bricks: bricks0 }; go((function* () { let k = 0; while (L.hole.p < 1.01) { L.hole.p += (yield) * 1.15; while (k < bricks0.length && k / bricks0.length < L.hole.p) { const q = bricks0[k++]; for (let m = 0; m < 4; m++) part({ k: 'bit', x: q[0] + 36, y: q[1] + 18, vx: rnd(-90, 90), vy: rnd(-170, 0), g: 900, r: rnd(6, 13), d: 1, a: rnd(0, 6), va: rnd(-6, 6), col: '#59666d' }); } } })());
+      Snd.rumble(); cam.shake = 15; L.hole = hole; go((function* () { let k = 0; while (L.hole.p < 1.01) { L.hole.p += (yield) * 1.15; while (k < bricks0.length && k / bricks0.length < L.hole.p) { const q = bricks0[k++]; for (let m = 0; m < 4; m++) part({ k: 'bit', x: q[0] + 36, y: q[1] + 18, vx: rnd(-90, 90), vy: rnd(-170, 0), g: 900, r: rnd(6, 13), d: 1, a: rnd(0, 6), va: rnd(-6, 6), col: '#59666d' }); } } })());
       yield* wait(1.15); cap('Jenom tahle zeď.', 5); yield* wait(.9); yield* tap(); cap('A teď ten zbytek. Drž a nepouštěj.', 9);
     } else { if (i === 1) cap(''); yield* wait(last ? .1 : .22); }
     i++;
   }
   hero.lifeT = 1; hero.sqv = 9; Snd.chord(); Snd.heart(92, .8); Snd.drone(0); go((function* () { while (L.light < 1) L.light = Math.min(1, L.light + (yield) * .7); })());
   for (let k = 0; k < 4; k++) burst(hero.x + rnd(-30, 30), hero.y - 50, [C.red, C.blue, C.yellow, C.green][k], 9, 240);
-  cam.tz = 1; yield* wait(1); hud.dataset.uc = 'skok'; cap(touch ? 'A teď zkus ty schody. Jedním palcem drž šipku, druhým ťukej na skok.' : 'A teď zkus ty schody. Drž šipku doprava a skákej mezerníkem.', 1.5, () => hero.y < -120); cam.fx = cam.fy = null; hero.lock = 0;
+  cam.tz = 1; yield* wait(1);
+}
+/* the way up is a chapter of its own: whoever drops out here must not lose what they have just let go of */
+function* climb() {
+  if (L.id !== 'k3') {
+    enter(K3()); hero.lock = 1; hero.x = L.stairs - 78; hero.y = 0; trailReset(); L.light = 1; L.hole = wallHole(hero.x - 84); L.hole.p = 1.01; moveCamera(0, true);
+    ['smutek', 'radost', 'strach', 'vztek', 'vztek', 'smutek', 'zas', 'tady'].forEach((k, i) => doodle(i, k, i === 3 || i > 4, hero.x, -9)); Snd.quiet(); Snd.muffle(18000); Snd.heart(92, .8); yield* reveal();
+  }
+  hud.dataset.uc = 'skok'; cap(touch ? 'A teď zkus ty schody. Jedním palcem drž šipku, druhým ťukej na skok.' : 'A teď zkus ty schody. Drž šipku doprava a skákej mezerníkem.', 1.5, () => hero.y < -120); cam.fx = cam.fy = null; hero.lock = 0;
   yield* reach(L.exit); hud.dataset.uc = ''; hero.lock = 1; hero.auto = L.exit + 40; cap(''); go((function* () { for (let t = 0; t < .5;) { t += yield; hero.alpha = 1 - t * 2; } })()); yield* cover(C.yellow);
 }
 function* cellScript() {
@@ -1761,18 +1773,18 @@ function express(k) {
 const CHAPTERS = [
   () => upperFloor(K1, cellScript, { line: 'Nahoře svítí slunce. S tímhle na hlavě tam nevyskočíš.', stay: 'V pohodě. Jdu dál.', out: 'Nic moc. Řeknu to nahlas.', praise: 'Takhle je to správně.', kept: 'Nikdo nic nepoznal.', hush: 'Pšt! Tady se nekřičí.', less: 'O kámen míň. Na schody to ale nestačí.' }),
   () => upperFloor(K2, deeperScript, { line: 'Zase ty schody. Světlo už je sotva vidět.', stay: 'Fakt v pohodě. Jdu dál.', out: 'Čím dál hůř. Řeknu to nahlas.', praise: 'S tebou nejsou žádné starosti.', kept: 'Úsměv drží. Nohy už moc ne.', hush: 'Kdo to tu dělá scény?', less: 'O kámen lehčí. Zbytek si neseš dolů.' }),
-  () => lastFloor(K3, bottomScript), meadow, neighbour, forest, function* () { yield* hill(); yield* finale(); }
-], PLACES = ['V kobce', 'O patro níž', 'Úplně dole', 'Na louce', 'U souseda', 'V lese', 'Na kopci'], SAVE = 'nech-to-ven-hra';
-function keepPlace(k) { try { localStorage.setItem(SAVE, JSON.stringify({ v: 1, k, out: stats.out, stones: stats.stones, crew, knit: KNIT.filter(q => hero.knitT[q]), blocks: hero.blocks.map(b => [b.type, b.text]) })); } catch (e) { /* storage is off */ } }
+  () => lastFloor(K3, bottomScript), climb, meadow, neighbour, forest, function* () { yield* hill(); yield* finale(); }
+], PLACES = ['V kobce', 'O patro níž', 'Úplně dole', 'Na schodech ven', 'Na louce', 'U souseda', 'V lese', 'Na kopci'], SAVE = 'nech-to-ven-hra'; let chapter = 0;
+function keepPlace(k) { try { localStorage.setItem(SAVE, JSON.stringify({ v: 2, k, out: stats.out, stones: stats.stones, crew, knit: KNIT.filter(q => hero.knitT[q]), blocks: hero.blocks.map(b => [b.type, b.text]) })); } catch (e) { /* storage is off */ } }
 function dropPlace() { try { localStorage.removeItem(SAVE); } catch (e) { /* storage is off */ } }
-function lastPlace() { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && s.v === 1 && s.k > 0 && s.k < CHAPTERS.length && s.blocks.every(b => EMO[b[0]]) && Array.isArray(s.crew) && Array.isArray(s.knit) ? s : null; } catch (e) { return null; } }
+function lastPlace() { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && s.v === 2 && s.k > 0 && s.k < CHAPTERS.length && s.blocks.every(b => EMO[b[0]]) && Array.isArray(s.crew) && Array.isArray(s.knit) ? s : null; } catch (e) { return null; } }
 function* story(from) {
   resetHero(); crew = []; stats = { stones: 0, out: 0 };
   if (from) {
     stats = { stones: from.stones, out: from.out }; crew = from.crew.slice(); hero.blocks = from.blocks.map((b, i) => ({ type: b[0], text: b[1], drop: 1, seed: i * 7 + 3 })); hero.z = clamp(hero.blocks.length / 8.4);
     for (const k of from.knit) hero.knit[k] = hero.knitT[k] = 1; if (from.k > 2) { hero.life = hero.lifeT = 1; hero.tuft = 1; }
   }
-  for (let k = from ? from.k : 0; k < CHAPTERS.length; k++) { if (k) keepPlace(k); yield* CHAPTERS[k](); }
+  for (let k = from ? from.k : 0; k < CHAPTERS.length; k++) { chapter = k; if (k) keepPlace(k); yield* CHAPTERS[k](); }
 }
 
 /* ---------- loop ---------- */
@@ -1864,8 +1876,8 @@ scene.addEventListener('contextmenu', e => { if (mode === 'play') e.preventDefau
 addEventListener('pointermove', e => { if (mode === 'title') { const r = cv.getBoundingClientRect(); ti.look = [clamp((e.clientX - r.left - ti.x) / 190, -1, 1), clamp((e.clientY - r.top - ti.gy + 40 * ti.S) / 190, -1, 1)]; } }, { passive: true });
 
 /* ---------- opening and closing the game ---------- */
-const rooms = [TITLE(), TITLE2()], WHERE = ['k1', 'k2', 'k3', 'l1', 'l2', 'l3', 'l4'];
-function titleRoom() { L = rooms[done ? 1 : 0]; scene.dataset.svet = done ? 'venku' : 'kobka'; $('#perex').textContent = nb(done ? 'Kameny jsou pryč. Postavička už ví, jak na to.' : 'Malá hra o postavičce, která nedává nic najevo. Zatím.'); const at = finished ? null : main ? saved && saved.k : (lastPlace() || {}).k, going = !finished && (main || at); $('#hrat').textContent = going ? 'Pokračovat' : done ? 'Hrát znovu' : 'Hrát'; $('#precist').textContent = nb(done ? 'Přečíst si o tom' : 'Nejdřív si o tom přečíst'); $('#precist').hidden = !!going; $('#odznova').hidden = !going; $('#pozn').textContent = nb(going ? 'Rozehráno: ' + PLACES[at || 0] + '.' : 'Asi šest minut, nejlíp se zvukem.'); }
+const rooms = [TITLE(), TITLE2()];
+function titleRoom() { L = rooms[done ? 1 : 0]; scene.dataset.svet = done ? 'venku' : 'kobka'; $('#perex').textContent = nb(done ? 'Kameny jsou pryč. Postavička už ví, jak na to.' : 'Malá hra o postavičce, která nedává nic najevo. Zatím.'); const at = finished ? null : main ? chapter : (lastPlace() || {}).k, going = !finished && (main || at); $('#hrat').textContent = going ? 'Pokračovat' : done ? 'Hrát znovu' : 'Hrát'; $('#precist').textContent = nb(done ? 'Přečíst si o tom' : 'Nejdřív si o tom přečíst'); $('#precist').hidden = !!going; $('#odznova').hidden = !going; $('#pozn').textContent = nb(going ? 'Rozehráno: ' + PLACES[at || 0] + '.' : 'Asi šest minut, nejlíp se zvukem.'); }
 /* going back in the browser only pauses the game, the way the cross does */
 let guard = false, goTo = null;
 function holdBack() { if (guard) return; try { history.scrollRestoration = 'manual'; if (!(history.state && history.state.hra)) history.pushState({ hra: 1 }, ''); guard = true; } catch (e) { /* not allowed in some previews */ } }
@@ -1876,13 +1888,13 @@ function play() {
   if (mixPlays) stopMix(); holdBack(); mode = 'play'; document.body.classList.add('hraje'); hud.hidden = false; $('#uvod').hidden = true; scrollTo(0, 0); resize();
   if (!main || finished) {
     const from = finished ? null : lastPlace(); if (!from) dropPlace();
-    finished = false; tasks = []; actors = []; party = []; wipe = { m: 1, p: 1, col: from && from.k > 2 ? C.yellow : C.coal }; $('#konec').hidden = pensEl.hidden = dalEl.hidden = true; document.querySelectorAll('#fixy .pouzita').forEach(b => b.classList.remove('pouzita')); hud.className = 'hud'; hud.dataset.uc = ''; feelEl.hidden = choiceEl.hidden = true; cap('');
+    finished = false; tasks = []; actors = []; party = []; wipe = { m: 1, p: 1, col: from && from.k > 3 ? C.yellow : C.coal }; $('#konec').hidden = pensEl.hidden = dalEl.hidden = true; document.querySelectorAll('#fixy .pouzita').forEach(b => b.classList.remove('pouzita')); hud.className = 'hud'; hud.dataset.uc = ''; feelEl.hidden = choiceEl.hidden = true; cap('');
     main = story(from); main.next();
-  } else { L = saved.L; ambience(); scene.dataset.svet = L.night ? 'noc' : L.kind === 'in' ? 'kobka' : 'venku'; }
+  } else { L = saved; ambience(); scene.dataset.svet = L.night ? 'noc' : L.kind === 'in' ? 'kobka' : 'venku'; }
   moveCamera(0, true); if (document.activeElement) document.activeElement.blur();
 }
 function close(to) {
-  saved = { L, k: WHERE.indexOf(L.id) }; mode = 'title'; letGo(); input.l = input.r = input.hold = 0; document.body.classList.remove('hraje'); hud.hidden = true; $('#uvod').hidden = false; Snd.pause(true); parts = []; titleRoom(); resize(); layoutTitle();
+  saved = L; mode = 'title'; letGo(); input.l = input.r = input.hold = 0; document.body.classList.remove('hraje'); hud.hidden = true; $('#uvod').hidden = false; Snd.pause(true); parts = []; titleRoom(); resize(); layoutTitle();
   if (to) $(to).scrollIntoView({ behavior: 'auto' }); else $('#hrat').focus({ preventScroll: true });
 }
 function ambience() { Snd.quiet(); if (L.kind === 'in') { if (!hero.lifeT) Snd.drone(1); burden(); } else { Snd.muffle(18000); Snd.layers(Object.assign({ base: 1 }, layersSoFar())); } }
