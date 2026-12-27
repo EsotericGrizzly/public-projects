@@ -37,7 +37,7 @@ a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
 .scena{position:relative;height:100vh;height:100svh;min-height:420px;overflow:hidden;background:#1d2428;color:var(--chalk);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .scena :focus-visible{outline-color:var(--yellow)}
 #platno{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hraje{overflow:hidden}
+.hraje{overflow:hidden;overscroll-behavior:none}
 .hraje .scena{position:fixed;inset:0;height:auto;min-height:0;z-index:50;touch-action:none}
 .hraje main{visibility:hidden}
 .uvod{position:absolute;left:0;right:0;top:var(--gy,60%);bottom:0;padding:clamp(12px,2.4vh,26px) 22px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(9px,1.7vh,18px);text-align:center}
@@ -46,7 +46,7 @@ a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
 .hlavni{font-size:clamp(23px,5.6vw,29px);font-weight:800;line-height:1;min-height:58px;padding:0 44px 3px;background:var(--yellow);color:var(--ink);border:3.5px solid var(--ink);border-radius:var(--ruka);font-variation-settings:'INFM' 100,'BNCE' 40;box-shadow:0 0 0 3px var(--yellow)}
 .hlavni:hover{border-radius:var(--ruka2)}
 .hlavni:active{transform:translateY(2px) rotate(-1deg)}
-.vedlejsi{display:inline-flex;align-items:center;min-height:44px;font-weight:560}
+.vedlejsi{display:inline-flex;align-items:center;min-height:44px;font-weight:560;border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:2px}
 .pozn{font-size:17px;opacity:.85}
 .siroka .uvod{left:50%;top:0;padding-top:16px}
 [data-svet=venku] .uvod{color:var(--ink)}
@@ -76,22 +76,42 @@ a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
 .veta{position:absolute;left:0;top:0;width:max-content;max-width:94vw;font-size:clamp(28px,min(9.4vw,12svh),60px);line-height:1.05;font-weight:800;color:var(--c);white-space:nowrap;opacity:0;text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px 2px #fff,2px -2px #fff,-2px -2px #fff,0 6px 0 rgba(28,34,80,.32)}
 .veta.radost{text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),2px 2px var(--ink),-2px 2px var(--ink),2px -2px var(--ink),-2px -2px var(--ink),0 6px var(--ink)}
 .veta .zbytek{visibility:hidden}
-.pocit{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 3.5vh);transform:translateX(-50%);min-width:min(262px,78vw);min-height:86px;padding:10px 30px 13px;display:grid;place-content:center;font-size:clamp(25px,6.6vw,31px);line-height:1.12;font-weight:800;border:3.5px solid var(--ink);color:var(--ink);touch-action:none}
-.pocit small{font-size:16px;font-weight:560;display:block}
+.pocit{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 3.5vh);transform:translateX(-50%);min-width:min(262px,78vw);min-height:86px;padding:10px 30px 13px;display:grid;place-content:center;font-size:clamp(25px,6.6vw,31px);line-height:1.12;font-weight:800;border:3.5px solid var(--ink);color:var(--ink);touch-action:none;overflow:hidden}
+.pocit small,#dal small{font-size:16px;font-weight:560;display:block}
+.pocit>*{position:relative}
+.pocit::before,#pad::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.22;transform:scaleX(0);transform-origin:0 50%;animation:drz 2.1s ease-in-out infinite}
+.pocit.drzi::before{display:none}
+.pocit.uc small{font-size:19px;font-weight:760;animation:trhni .5s 2}
+@keyframes drz{0%{transform:scaleX(0);opacity:.22}62%{transform:none;opacity:.22}88%,100%{transform:none;opacity:0}}
+@keyframes trhni{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* tap buttons: a ring that runs out from them says "touch me" */
+#dal{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 3.5vh);transform:translateX(-50%);min-width:min(224px,70vw);min-height:80px;padding:8px 30px 11px;display:grid;place-content:center;text-align:center;font-size:clamp(24px,6.2vw,29px);line-height:1.12;font-weight:800;color:var(--chalk);background:#1d2428;border:3px solid currentColor;touch-action:none;animation:objev .25s}
+#dal::after{content:"";position:absolute;inset:-3px;border:3px solid currentColor;border-radius:inherit;pointer-events:none;animation:tukni 1.5s ease-out infinite}
+#dal:active{translate:0 2px}
+[data-svet=venku] #dal{background:#fff;color:var(--ink);border-radius:var(--ruka);font-variation-settings:'INFM' 100,'BNCE' 40}
+[data-svet=noc] #dal{background:#1b1d5c;color:#fff;border-radius:var(--ruka);font-variation-settings:'INFM' 100,'BNCE' 40}
+@keyframes objev{from{opacity:0}}
+@keyframes tukni{0%,12%{transform:none;opacity:.95}75%,100%{transform:scale(1.16,1.42);opacity:0}}
 .pocit.dolu{border-color:#14181b;color:#14181b;background:linear-gradient(0deg,transparent calc(100% - var(--p)*100%),#4c5653 0) , linear-gradient(var(--c),var(--c))}
 .pocit.dolu.smutek,.pocit.dolu.vztek,.pocit.dolu.strach{color:#fff}
 .pocit.dolu.radost,.pocit.dolu.nic{color:#14181b}
 .pocit.ven{border-radius:var(--ruka);font-variation-settings:'INFM' 100,'BNCE' 50;background:linear-gradient(90deg,var(--c) calc(var(--p)*100%),#fff 0);animation:chvej 1.1s steps(4) infinite}
 .pocit.ven:active{animation-duration:.28s}
 @keyframes chvej{0%,100%{border-radius:var(--ruka);rotate:0deg}50%{border-radius:var(--ruka2);rotate:-.8deg}}
-#ovladani{display:none}
+#ovladani{display:none;transition:opacity .16s,visibility .16s}
 .dotyk #ovladani{display:block}
-.citi #ovladani{display:none}
+.citi #ovladani{opacity:0;visibility:hidden}
 #pad,#skok{position:absolute;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 2.5vh);pointer-events:auto;touch-action:none;color:var(--chalk);border:3px solid currentColor;background:rgba(12,16,18,.34)}
-#pad{left:max(16px,env(safe-area-inset-left));width:176px;height:88px;display:grid;grid-template-columns:1fr 1fr;place-items:center}
+#pad{left:max(clamp(12px,6vw,28px),env(safe-area-inset-left));width:176px;height:92px;display:grid;grid-template-columns:1fr 1fr;place-items:center}
+#pad::before{left:50%;opacity:0;animation:none}
+#pad svg{position:relative}
+[data-uc=jdi] #pad::before{animation:drz 1.7s ease-in-out infinite}
+[data-uc=jdi] #pad svg:last-child{animation:sipka 1.7s ease-in-out infinite}
+[data-uc=skok] #skok::after{content:"";position:absolute;inset:-3px;border:3px solid currentColor;border-radius:inherit;pointer-events:none;animation:tukni 1.1s ease-out infinite}
+@keyframes sipka{0%,88%,100%{transform:none}62%{transform:translateX(5px) scale(1.14)}}
 #pad svg,#skok svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #pad[data-kam=l] svg:first-child,#pad[data-kam=r] svg:last-child,#skok:active svg{transform:scale(1.28)}
-#skok{right:max(16px,env(safe-area-inset-right));width:96px;height:96px;padding:0;display:grid;place-items:center}
+#skok{right:max(clamp(12px,6vw,28px),env(safe-area-inset-right));width:96px;height:96px;padding:0;display:grid;place-items:center}
 [data-svet=venku] :is(#pad,#skok){color:var(--ink);background:rgba(255,255,255,.82);border-radius:var(--ruka)}
 [data-svet=noc] :is(#pad,#skok){color:#fff;background:rgba(27,29,92,.7);border-radius:var(--ruka)}
 #volba{position:absolute;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 2.5vh);transform:translateX(-50%);width:min(640px,100% - 32px);display:grid;gap:12px;pointer-events:auto}
@@ -112,6 +132,7 @@ a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
 #konec .druhe{min-height:56px;padding:0 clamp(12px,4vw,20px) 2px;font-size:clamp(16px,4.7vw,21px)}
 @media (min-width:900px) and (min-height:561px){#konec{text-align:left;padding-left:max(5vw,56px)}#konec p{margin-left:4px}#konec .akce{position:static;justify-content:flex-start;margin-top:20px}}
 .druhe{font-weight:700;min-height:50px;padding:0 20px 2px;background:#fff;border:3px solid var(--ink);border-radius:var(--ruka2)}
+@media (max-width:640px){#konec{padding-top:calc(max(10px,env(safe-area-inset-top)) + 48px)}}
 .konci #titulek{display:none}
 
 /* felt-tip pens */
@@ -125,7 +146,7 @@ a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
 .fixa.pise svg{animation:pis .5s steps(6)}
 @keyframes pis{25%{transform:translate(-5px,-13px) rotate(-14deg)}50%{transform:translate(5px,-9px) rotate(9deg)}75%{transform:translate(-3px,-12px) rotate(-8deg)}}
 
-@media (max-height:480px){.pocit{left:auto;right:max(16px,env(safe-area-inset-right));transform:none;min-height:74px;padding:8px 22px 10px}#fixy{padding:6px 10px}#fixy .fixa{width:86px;min-height:44px;align-content:center;background:var(--c);border:2.5px solid var(--ink);border-radius:var(--ruka2);padding:0}#fixy .fixa:not([data-e=radost]){color:#fff}#fixy .fixa svg{display:none}#fixy{gap:8px}#konec .akce{left:auto;right:14px;bottom:78px;flex-direction:column;align-items:flex-end}#konec p{font-size:16px;margin-top:4px}#otazka{font-size:24px}#volba{gap:7px}#volba button{min-height:60px}}
+@media (max-height:480px){.pocit,#dal{left:auto;right:max(16px,env(safe-area-inset-right));transform:none;min-height:74px;padding:8px 22px 10px}#fixy{padding:6px 10px}#fixy .fixa{width:86px;min-height:44px;align-content:center;background:var(--c);border:2.5px solid var(--ink);border-radius:var(--ruka2);padding:0}#fixy .fixa:not([data-e=radost]){color:#fff}#fixy .fixa svg{display:none}#fixy{gap:8px}#konec .akce{left:auto;right:14px;bottom:78px;flex-direction:column;align-items:flex-end}#konec p{font-size:16px;margin-top:4px}#otazka{font-size:24px}#volba{gap:7px}#volba button{min-height:60px}}
 
 /* below the game: out of the dungeon, onto paper, into the sun */
 .pas{padding:clamp(56px,9vw,116px) max(20px,calc((100% - 1040px)/2))}
@@ -136,22 +157,41 @@ h2{font-size:clamp(36px,6.4vw,68px);line-height:1.04;font-weight:800;font-variat
 #kameny h2,#kameny .vedle{width:fit-content;background:#46525a;box-shadow:0 0 0 10px #46525a}
 #kameny::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:73px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='432' height='72'%3E%3Cpath d='M0 72V36H36V72H109V36H181V0H253V36H325V72H397V36H432V72Z' fill='%23fff'/%3E%3Cpath d='M0 36H36V72H109V36H181V0H253V36H325V72H397V36H432' fill='none' stroke='%2314181b' stroke-width='3'/%3E%3C/svg%3E") 0 100% repeat-x}
 .zed{list-style:none;display:grid;grid-template-columns:repeat(12,1fr);gap:7px;margin-top:clamp(28px,4vw,48px)}
-.zed li{position:relative;grid-column:span 5;min-height:clamp(196px,20vw,226px);background:#fff;color:var(--ink);border:3px solid #14181b;overflow:hidden}
+.zed li{--i:0;position:relative;grid-column:span 5;min-height:clamp(196px,20vw,226px);background:#fff;color:var(--ink);border:3px solid #14181b;overflow:hidden}
 .zed li:is(:nth-child(1),:nth-child(4),:nth-child(5)){grid-column:span 7}
+.zed li:nth-child(2){--i:1}.zed li:nth-child(3){--i:2}.zed li:nth-child(4){--i:3}.zed li:nth-child(5){--i:4}.zed li:nth-child(6){--i:5}
 .uvnitr{height:100%;padding:18px clamp(16px,2.6vw,30px) 20px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px}
 .uvnitr strong{font-size:clamp(28px,3.5vw,42px);line-height:1.08;font-weight:800;font-variation-settings:'INFM' 100,'BNCE' 60;color:var(--na,#fff);background:var(--c);padding:.1em .42em .18em;margin-left:-.12em;border-radius:var(--ruka)}
 .uvnitr p{font-size:clamp(17px,1.5vw,19px);line-height:1.42;max-width:40ch;text-wrap:pretty}
-.kamen{position:absolute;inset:0;width:100%;border:0;padding:0;background:none;color:#20282a;font-size:clamp(27px,3.4vw,40px);font-weight:720;line-height:1.1}
-.kamen>span{position:absolute;inset:0;display:grid;place-items:center;padding:14px 25% 14px 18px;text-align:center;text-shadow:0 1px rgba(255,255,255,.35);background:repeating-linear-gradient(135deg,rgba(40,48,46,.13) 0 1.5px,transparent 1.5px 6px),linear-gradient(#a6afab 9%,var(--stone) 9% 88%,#717b77 88%);transition:transform .55s cubic-bezier(.4,0,.9,.6),opacity .5s .08s}
-.kamen .l{clip-path:polygon(0 0,83% 0,78% 30%,84% 54%,76% 78%,80% 100%,0 100%)}
-.kamen .p{clip-path:polygon(83% 0,100% 0,100% 100%,80% 100%,76% 78%,84% 54%,78% 30%)}
-.kamen::after{content:"";position:absolute;inset:0;background:var(--c);clip-path:polygon(82.4% 0,83.8% 0,78.9% 30%,84.9% 54%,76.9% 78%,80.8% 100%,79.4% 100%,75.4% 78%,83.4% 54%,77.4% 30%);transition:opacity .2s}
-.kamen:hover::after{clip-path:polygon(81.6% 0,84.6% 0,79.9% 30%,86% 54%,78% 78%,81.6% 100%,78.6% 100%,74.4% 78%,82.4% 54%,76.4% 30%)}
+.kamen{position:absolute;inset:0;width:100%;border:0;padding:0;background:var(--c);color:#20282a;font-size:clamp(27px,3.4vw,40px);font-weight:720;line-height:1.1;transition:background-color .3s .1s}
+.kamen>span{position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(40,48,46,.13) 0 1.5px,transparent 1.5px 6px),linear-gradient(#a6afab 9%,var(--stone) 9% 88%,#717b77 88%);transition:transform .6s cubic-bezier(.4,0,.9,.6),opacity .5s .1s}
+.kamen .l{display:grid;align-content:center;justify-items:center;gap:7px;padding:12px 39% 14px 12px;text-align:center;text-shadow:0 1px rgba(255,255,255,.35);clip-path:polygon(0 0%,66% 0%,63.5% 15%,68% 30%,63.5% 45%,62% 57%,67% 72%,64.5% 86%,68% 100%,8% 100%,6.5% 89%,2.5% 84%,0 73%)}
+.kamen .p{clip-path:polygon(68.6% 0%,92% 0%,94% 13%,100% 21%,100% 48%,92% 44%,84% 51%,77% 45%,71% 41%,66.6% 44%,71% 30%,66.2% 15%)}
+.kamen .r{clip-path:polygon(65% 58%,70% 52.5%,77% 50.5%,84% 57.5%,92% 50.5%,100% 54.5%,100% 100%,71% 100%,67.4% 86%,70.2% 72%)}
+.kamen small{font-size:17px;font-weight:640;line-height:1;padding:.3em .7em .42em;border:2px solid currentColor;border-radius:var(--ruka)}
+.kamen svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:#14181b;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;transition:opacity .2s}
+.kamen .drt{fill:var(--stone)}
+.zed li:nth-child(even) .kamen svg:not(.drt){transform:scaleY(-1)}
+.zed li:nth-child(even) .l{clip-path:polygon(0 100%,66% 100%,63.5% 85%,68% 70%,63.5% 55%,62% 43%,67% 28%,64.5% 14%,68% 0%,8% 0%,6.5% 11%,2.5% 16%,0 27%)}
+.zed li:nth-child(even) .p{clip-path:polygon(68.6% 100%,92% 100%,94% 87%,100% 79%,100% 52%,92% 56%,84% 49%,77% 55%,71% 59%,66.6% 56%,71% 70%,66.2% 85%)}
+.zed li:nth-child(even) .r{clip-path:polygon(65% 42%,70% 47.5%,77% 49.5%,84% 42.5%,92% 49.5%,100% 45.5%,100% 0%,71% 0%,67.4% 14%,70.2% 28%)}
+/* one after another they flare up from inside and move a little */
+.kamen,.kamen .p,.kamen .r{animation:4.8s ease-in-out calc(var(--i)*.8s) infinite}
+.kamen{animation-name:zhne}
+.kamen .p{animation-name:hneP}
+.kamen .r{animation-name:hneR}
+@keyframes zhne{0%,26%,100%{box-shadow:inset 0 0 0 999px rgba(20,24,27,.3)}9%,15%{box-shadow:inset 0 0 0 999px rgba(20,24,27,0)}12%{box-shadow:inset 0 0 0 999px rgba(255,255,255,.28)}}
+@keyframes hneP{0%,24%,100%{transform:none}8%,14%{transform:translate(5px,-3px) rotate(.8deg)}11%{transform:translate(3px,-1px)}}
+@keyframes hneR{0%,24%,100%{transform:none}8%,14%{transform:translate(5px,3px) rotate(-.8deg)}11%{transform:translate(3px,1px)}}
+.kamen:is(:hover,:focus-visible) .p{translate:5px -3px}
+.kamen:is(:hover,:focus-visible) .r{translate:5px 3px}
 .kamen:focus-visible{outline-offset:-8px;outline-color:var(--yellow)}
-.puklo .kamen{pointer-events:none}
-.puklo .kamen::after{opacity:0}
-.puklo .l{transform:translate(-9%,70%) rotate(-13deg);opacity:0}
-.puklo .p{transform:translate(40%,90%) rotate(30deg);opacity:0}
+.puklo .kamen{pointer-events:none;animation:none;background-color:transparent}
+.puklo .kamen>span{animation:none}
+.puklo .kamen svg{opacity:0}
+.puklo .kamen .l{transform:translate(-9%,70%) rotate(-13deg);opacity:0}
+.puklo .kamen .p{transform:translate(44%,60%) rotate(34deg);opacity:0}
+.puklo .kamen .r{transform:translate(26%,90%) rotate(18deg);opacity:0}
 #fixyDole{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(24px,5vw,64px);align-items:start;padding-top:clamp(40px,6vw,72px)}
 .malba{margin:0}
 #obrazek{width:100%;aspect-ratio:320/211;display:block}
@@ -178,20 +218,20 @@ h2{font-size:clamp(36px,6.4vw,68px);line-height:1.04;font-weight:800;font-variat
 .tiraz ul{margin-top:12px;padding-left:1.1em}
 .tiraz summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-weight:560;text-decoration:underline;text-underline-offset:.18em}
 .tiraz li+li{margin-top:6px}
-@media (max-width:760px){.zed li,.zed li:nth-child(n){grid-column:1/-1;min-height:178px}#fixyDole,.kroky,#vybuch,.dvojice{grid-template-columns:minmax(0,1fr)}.kamen{font-size:clamp(28px,8vw,36px)}.uvnitr strong{font-size:clamp(28px,8vw,36px)}}
+@media (max-width:760px){.zed li,.zed li:nth-child(n){grid-column:1/-1;min-height:178px}#fixyDole,.kroky,#vybuch,.dvojice{grid-template-columns:minmax(0,1fr)}.kamen{font-size:clamp(24px,7.1vw,34px)}.uvnitr strong{font-size:clamp(28px,8vw,36px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.spadne{visibility:hidden}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pero" viewBox="0 0 44 130"><path d="M18.5 27 20 14q2-6 4 0l1.5 13z" fill="var(--c)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 46l4.5-19h13L33 46z" fill="#fff" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round"/><path d="M9 46h26v72q0 5-5 5H14q-5 0-5-5z" fill="#fff" stroke="var(--ink)" stroke-width="2.8" stroke-linejoin="round"/><path d="M10.5 62h23v17h-23z" fill="var(--c)"/></symbol><symbol id="vicko" viewBox="0 0 44 130"><path d="M7.5 14Q7.5 5 16 5h12q8.5 0 8.5 9v33h-29z" fill="var(--c)" stroke="var(--ink)" stroke-width="2.8" stroke-linejoin="round"/><path d="M29.5 14v22" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" fill="none"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pero" viewBox="0 0 44 130"><path d="M18.5 27 20 14q2-6 4 0l1.5 13z" fill="var(--c)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 46l4.5-19h13L33 46z" fill="#fff" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round"/><path d="M9 46h26v72q0 5-5 5H14q-5 0-5-5z" fill="#fff" stroke="var(--ink)" stroke-width="2.8" stroke-linejoin="round"/><path d="M10.5 62h23v17h-23z" fill="var(--c)"/></symbol><symbol id="vicko" viewBox="0 0 44 130"><path d="M7.5 14Q7.5 5 16 5h12q8.5 0 8.5 9v33h-29z" fill="var(--c)" stroke="var(--ink)" stroke-width="2.8" stroke-linejoin="round"/><path d="M29.5 14v22" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" fill="none"/></symbol><symbol id="skvira" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M66 0 63.5 15 68 30 63.5 45 62 57 67 72 64.5 86 68 100M68.6 0 66.2 15 71 30 66.6 44 71 41 77 45 84 51 92 44 100 48M100 54.5 92 50.5 84 57.5 77 50.5 70 52.5 65 58 70.2 72 67.4 86 71 100M92 0 94 13 100 21M8 100 6.5 89 2.5 84 0 73M63.5 15 57 11 54.5 3M67 72 60 81 56.5 80 53 92M77 45 80 30 77.5 20M84 57.5 87 72 83 81 85.5 90M71 30 75 23"/></symbol><symbol id="drobky" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M70 100 71 95 73.5 94 75.5 100ZM78 100 78.5 97 80.5 96.5 81.5 100ZM2 100 2.5 95 4.5 93 6.5 95.5 7 100ZM54 100 55 96.5 57 97 57.5 100Z"/></symbol></svg>
 
 <section class="scena" id="scena" data-svet="kobka" aria-label="Hra Nech to ven">
   <canvas id="platno" aria-hidden="true"></canvas>
   <div class="uvod" id="uvod">
     <h1 class="skryte">Nech to ven</h1>
     <p class="perex" id="perex">Malá hra o postavičce, která nedává nic najevo. Zatím.</p>
-    <div class="akce"><button class="hlavni" id="hrat" type="button">Hrát</button><a class="vedlejsi" href="#kameny">Nejdřív si o tom přečíst</a></div>
-    <p class="pozn">Asi pět minut, nejlíp se zvukem.</p>
+    <div class="akce"><button class="hlavni" id="hrat" type="button">Hrát</button><a class="vedlejsi" id="precist" href="#kameny">Nejdřív si o tom přečíst</a><button class="vedlejsi" id="odznova" type="button" hidden>Začít od začátku</button></div>
+    <p class="pozn" id="pozn">Asi šest minut, nejlíp se zvukem.</p>
   </div>
   <div class="hud" id="hud" hidden>
     <div id="bubliny" aria-hidden="true"></div>
@@ -204,6 +244,7 @@ h2{font-size:clamp(36px,6.4vw,68px);line-height:1.04;font-weight:800;font-variat
       <button id="skok" type="button" aria-label="Skok"><svg viewBox="0 0 24 24"><path d="M4 14l8-8 8 8"/></svg></button>
     </div>
     <button class="pocit" id="pocit" type="button" hidden><span>Spolkni to</span><small>podrž tlačítko</small></button>
+    <button id="dal" type="button" hidden><span>Dál</span><small>ťukni kamkoli</small></button>
     <div id="volba" role="group" aria-labelledby="otazka" hidden>
       <p id="otazka">Jak ti je?</p>
       <div><button class="kamenne" id="volbaA" type="button">V pohodě. Jdu dál.</button><button class="kamenne" id="volbaB" type="button">Nic moc. Řeknu to nahlas.</button></div>
@@ -227,12 +268,12 @@ h2{font-size:clamp(36px,6.4vw,68px);line-height:1.04;font-weight:800;font-variat
     <h2>Co bylo v těch kamenech</h2>
     <p class="vedle">Spolknutá emoce nezmizí. Ztvrdne a neseš ji dál. Klepni na kámen a uvidíš, co je uvnitř.</p>
     <ul class="zed">
-      <li style="--c:var(--red)"><div class="uvnitr" id="u1" aria-hidden="true"><strong>Tohle mi vadí.</strong><p>Vztek hlídá tvoje hranice. Když ho řekneš včas, nemusí bouchnout.</p></div><button class="kamen" type="button" aria-expanded="false" aria-controls="u1"><span class="l">O nic nejde.</span><span class="p" aria-hidden="true">O nic nejde.</span></button></li>
-      <li style="--c:var(--blue)"><div class="uvnitr" id="u2" aria-hidden="true"><strong>Je mi smutno.</strong><p>Smutek ukazuje, na čem ti záleží. A ostatní díky němu poznají, že je čas na objetí.</p></div><button class="kamen" type="button" aria-expanded="false" aria-controls="u2"><span class="l">To přejde.</span><span class="p" aria-hidden="true">To přejde.</span></button></li>
-      <li style="--c:var(--green)"><div class="uvnitr" id="u3" aria-hidden="true"><strong>Bojím se.</strong><p>Strach hlídá, kam šlapeš. Řečený nahlas je poloviční, tu druhou půlku drží ten, kdo poslouchá.</p></div><button class="kamen" type="button" aria-expanded="false" aria-controls="u3"><span class="l">Nic mi není.</span><span class="p" aria-hidden="true">Nic mi není.</span></button></li>
-      <li style="--c:var(--yellow);--na:var(--ink)"><div class="uvnitr" id="u4" aria-hidden="true"><strong>Mám radost!</strong><p>I radost se dá spolknout, aby nikoho nerušila. Je to škoda, protože je nakažlivá.</p></div><button class="kamen" type="button" aria-expanded="false" aria-controls="u4"><span class="l">Hlavně klid.</span><span class="p" aria-hidden="true">Hlavně klid.</span></button></li>
-      <li style="--c:var(--red)"><div class="uvnitr" id="u5" aria-hidden="true"><strong>Ne, nechci.</strong><p>Jedno krátké ne ušetří měsíc tichého vzteku.</p></div><button class="kamen" type="button" aria-expanded="false" aria-controls="u5"><span class="l">Jasně, v pohodě.</span><span class="p" aria-hidden="true">Jasně, v pohodě.</span></button></li>
-      <li style="--c:var(--blue)"><div class="uvnitr" id="u6" aria-hidden="true"><strong>Chybíš mi.</strong><p>Tohle skoro nikdy neotravuje. Zkus to někomu napsat ještě dneska.</p></div><button class="kamen" type="button" aria-expanded="false" aria-controls="u6"><span class="l">Nechci otravovat.</span><span class="p" aria-hidden="true">Nechci otravovat.</span></button></li>
+      <li style="--c:var(--red)"><div class="uvnitr" id="u1" aria-hidden="true"><strong>Tohle mi vadí.</strong><p>Vztek hlídá tvoje hranice. Když ho řekneš včas, nemusí bouchnout.</p></div><button class="kamen" type="button" aria-expanded="false" aria-controls="u1"><span class="p"></span><span class="r"></span><span class="l">O nic nejde.<small>klepni</small></span><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#skvira"/></svg><svg class="drt" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#drobky"/></svg></button></li>
+      <li style="--c:var(--blue)"><div class="uvnitr" id="u2" aria-hidden="true"><strong>Je mi smutno.</strong><p>Smutek ukazuje, na čem ti záleží. A ostatní díky němu poznají, že je čas na objetí.</p></div><button class="kamen" type="button" aria-expanded="false" aria-controls="u2"><span class="p"></span><span class="r"></span><span class="l">To přejde.<small>klepni</small></span><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#skvira"/></svg><svg class="drt" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#drobky"/></svg></button></li>
+      <li style="--c:var(--green)"><div class="uvnitr" id="u3" aria-hidden="true"><strong>Bojím se.</strong><p>Strach hlídá, kam šlapeš. Řečený nahlas je poloviční, tu druhou půlku drží ten, kdo poslouchá.</p></div><button class="kamen" type="button" aria-expanded="false" aria-controls="u3"><span class="p"></span><span class="r"></span><span class="l">Nic mi není.<small>klepni</small></span><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#skvira"/></svg><svg class="drt" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#drobky"/></svg></button></li>
+      <li style="--c:var(--yellow);--na:var(--ink)"><div class="uvnitr" id="u4" aria-hidden="true"><strong>Mám radost!</strong><p>I radost se dá spolknout, aby nikoho nerušila. Je to škoda, protože je nakažlivá.</p></div><button class="kamen" type="button" aria-expanded="false" aria-controls="u4"><span class="p"></span><span class="r"></span><span class="l">Hlavně klid.<small>klepni</small></span><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#skvira"/></svg><svg class="drt" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#drobky"/></svg></button></li>
+      <li style="--c:var(--red)"><div class="uvnitr" id="u5" aria-hidden="true"><strong>Ne, nechci.</strong><p>Jedno krátké ne ušetří měsíc tichého vzteku.</p></div><button class="kamen" type="button" aria-expanded="false" aria-controls="u5"><span class="p"></span><span class="r"></span><span class="l">Jasně, v pohodě.<small>klepni</small></span><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#skvira"/></svg><svg class="drt" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#drobky"/></svg></button></li>
+      <li style="--c:var(--blue)"><div class="uvnitr" id="u6" aria-hidden="true"><strong>Chybíš mi.</strong><p>Tohle skoro nikdy neotravuje. Zkus to někomu napsat ještě dneska.</p></div><button class="kamen" type="button" aria-expanded="false" aria-controls="u6"><span class="p"></span><span class="r"></span><span class="l">Nechci otravovat.<small>klepni</small></span><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#skvira"/></svg><svg class="drt" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#drobky"/></svg></button></li>
     </ul>
   </section>
 
@@ -898,7 +939,7 @@ const cv = $('#platno'), g = cv.getContext('2d');
 let time = 0, W = 1, H = 1, DPR = 1, S0 = 1, portrait = true, anchor = .6;
 let mode = 'title', paused = false, done = false, L = null, main = null, wipe = null;
 let tasks = [], parts = [], party = [], trail = [], actors = [];
-const input = { l: 0, r: 0, jump: 0, hold: 0, armed: 0 };
+const input = { l: 0, r: 0, jump: 0, hold: 0, armed: 0, tl: 0, tr: 0, th: 0, jh: 0 }; // t*: until when a short tap keeps working, jh: the jump button is held
 const cam = { x: 0, y: 0, z: 1, tz: 1, fx: null, fy: null, shake: 0, lift: 0 };
 const hero = {};
 const G = 1500, STEP = 9, REACH = 10;
@@ -940,15 +981,16 @@ const heroJump = () => hero.joy ? 150 : hero.life > .5 ? 86 : Math.max(9, 80 * (
 function moveHero(dt) {
   const h = hero, n = h.blocks.length;
   let ix = 0;
-  if (!h.lock) ix = (input.r ? 1 : 0) - (input.l ? 1 : 0);
+  if (!h.lock) { const tap = !h.plat; ix = (input.r || (tap && time < input.tr) ? 1 : 0) - (input.l || (tap && time < input.tl) ? 1 : 0); }
   else if (h.auto !== null) { const d = h.auto - h.x; if (Math.abs(d) < 3) h.auto = null; else ix = Math.sign(d); }
   if (ix && h.sit) { h.sit = 0; h.on = 0; h.vy = -120; }
   const vx0 = h.vx, acc = (h.on ? 1100 : 800) * (1 - .06 * n);
   h.vx += clamp(ix * heroSpeed() * (h.lock ? .8 : 1) - h.vx, -acc * dt, acc * dt);
   if (ix) h.dir = ix;
   h.coy = h.on ? .1 : h.coy - dt; h.buf -= dt;
-  if (input.jump) { input.jump = 0; if (!h.lock) h.buf = .13; }
-  if (h.buf > 0 && h.coy > 0) { h.vy = -Math.sqrt(2 * G * heroJump()); h.on = 0; h.coy = h.buf = 0; h.plat = null; h.sqv = 5; h.sit = 0; Snd.jump(n); }
+  h.rest = h.on ? (h.rest || 0) + dt : 0;
+  if (input.jump || (input.jh && h.rest > .07)) { input.jump = 0; if (!h.lock) h.buf = .13; } // whoever holds the button keeps hopping
+  if (h.buf > 0 && h.coy > 0) { h.vy = -Math.sqrt(2 * G * heroJump()); h.on = 0; if (time < input.tr) input.tr += .4; if (time < input.tl) input.tl += .4; h.coy = h.buf = 0; h.plat = null; h.sqv = 5; h.sit = 0; Snd.jump(n); }
   if (!h.on) h.vy = Math.min(h.vy + G * dt, 900);
   const nx = h.x + h.vx * dt, dir = Math.sign(h.vx);
   if (dir && floorAt(nx + dir * REACH) < h.y - STEP) h.vx = 0; else h.x = nx;
@@ -1287,7 +1329,7 @@ const toScreen = (x, y) => [W / 2 + (x - cam.x) * S, base() + (y - cam.y) * S];
 function moveCamera(dt, snap) {
   S = S0 * cam.z; const half = W / 2 / S;
   let tx = cam.fx !== null ? cam.fx : hero.x + hero.dir * Math.min(46, half * .16), ty = cam.fy !== null ? cam.fy : hero.on ? hero.y : Math.min(cam.y + 30, Math.max(cam.y - 40, hero.y));
-  tx = L.max - L.min > half * 2 ? clamp(tx, L.min + half - (portrait ? 0 : 60), L.max - half) : (L.min + L.max) / 2;
+  tx = L.max - L.min > half * 2 ? clamp(tx, L.min + half - (portrait ? 0 : touch && H < 480 ? 150 : 60), L.max - half) : (L.min + L.max) / 2;
   if (snap) { cam.x = tx; cam.y = ty; cam.z = cam.tz; } else { cam.x += (tx - cam.x) * (1 - Math.exp(-dt * 4.2)); cam.y += (ty - cam.y) * (1 - Math.exp(-dt * 3.4)); cam.z += (cam.tz - cam.z) * (1 - Math.exp(-dt * 2.6)); }
   cam.shake = Math.max(0, cam.shake - dt * 22); S = S0 * cam.z;
 }
@@ -1437,30 +1479,44 @@ function drawTitle(c) {
 }
 
 /* ---------- what the player reads and presses ---------- */
-const scene = $('#scena'), hud = $('#hud'), capEl = $('#titulek'), feelEl = $('#pocit'), sayEl = $('#veta'), choiceEl = $('#volba');
+const scene = $('#scena'), hud = $('#hud'), capEl = $('#titulek'), feelEl = $('#pocit'), sayEl = $('#veta'), choiceEl = $('#volba'), dalEl = $('#dal'), pensEl = $('#fixy'), pad = $('#pad');
 let touch = matchMedia('(pointer: coarse)').matches;
-let capT = 0, capH = 0, capY = null, bubbles = [], sentence = null, crew = [], stats = { stones: 0, out: 0 }, picked = null, saved = null, finished = false;
-const showTouch = () => { document.body.classList.toggle('dotyk', touch); $('#pocit small').textContent = touch ? 'podrž tlačítko' : 'podrž mezerník'; };
+let capT = 0, capH = 0, capY = null, capTill = null, tapped = 0, walked = 0, push = 0, bubbles = [], sentence = null, crew = [], stats = { stones: 0, out: 0 }, picked = null, saved = null, finished = false;
+const showTouch = () => { document.body.classList.toggle('dotyk', touch); $('#pocit small').textContent = touch ? 'podrž tlačítko' : 'podrž mezerník'; $('#dal small').textContent = touch ? 'ťukni kamkoli' : 'klikni, nebo mezerník'; };
 showTouch(); addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !touch) { touch = true; showTouch(); } }, true);
-function cap(s, d = 5.6) { if (s && capT <= 0) capY = null; capEl.textContent = nb(s); capEl.classList.toggle('je', !!s); if (s) fitCap(); capT = s ? d : 0; }
+function cap(s, d = 5.6, till = null) { if (s && capT <= 0) capY = null; capEl.textContent = nb(s); capEl.classList.toggle('je', !!s); if (s) fitCap(); capT = s ? d : 0; capTill = till; } // till: stays until this comes true
 function fitCap() { // the strip of paper is only as wide as its longest line
   capEl.style.width = ''; const r = document.createRange(); r.selectNodeContents(capEl); const w = Math.max(0, ...Array.from(r.getClientRects(), q => q.width)); if (w) capEl.style.width = Math.ceil(w + 35) + 'px'; capH = capEl.offsetHeight;
 }
 /* the narrator speaks right under the hero's feet, between the eyes and the thumbs; if there is no room, the picture moves up a little */
 function placeCap(dt) {
   if (H < 480) { cam.lift = 0; capEl.style.transform = 'translate(-50%,10px)'; return; }
-  const pens = $('#fixy'), el = !choiceEl.hidden ? choiceEl : !pens.hidden ? pens : !feelEl.hidden ? feelEl : touch && !hud.classList.contains('citi') ? $('#pad') : null, edge = el ? el.getBoundingClientRect().top : H - 14;
-  const f = anchor * H + (floorAt(hero.x) - cam.y) * S, want = capT > 0 && f < H * .93 ? clamp(f + 26 + capH - edge, 0, H * .3) : 0;
+  const el = !choiceEl.hidden ? choiceEl : !pensEl.hidden ? pensEl : !feelEl.hidden ? feelEl : !dalEl.hidden ? dalEl : touch && !hero.lock ? pad : null, edge = el ? el.getBoundingClientRect().top : hero.lock ? H * .965 - 98 : H - 14; // while locked, the room for a button is kept free
+  const f = anchor * H + (floorAt(hero.x) - cam.y) * S, want = capT > 0 && f < H * .93 ? clamp(f + (el === dalEl ? 38 : 26) + capH - edge, 0, H * .3) : 0;
   cam.lift += (want - cam.lift) * (1 - Math.exp(-dt * (want > cam.lift ? 6 : 1.1)));
-  const y = Math.min(f - cam.lift + 16, edge - 10 - capH); capY = capY === null ? y : capY + (y - capY) * (1 - Math.exp(-dt * 9));
+  const y = Math.min(f - cam.lift + 16, edge - (el === dalEl ? 22 : 10) - capH); capY = capY === null ? y : capY + (y - capY) * (1 - Math.exp(-dt * 9));
   capEl.style.transform = 'translate(-50%,' + capY.toFixed(1) + 'px)';
 }
-function say(a, text, d = 2.2, cls = '') { const el = document.createElement('div'); el.className = 'bublina ' + cls; el.textContent = nb(text); $('#bubliny').append(el); bubbles.push({ a, el, d, w: 0 }); }
+function say(a, text, d = 2.2, cls = '') { hush(); const el = document.createElement('div'); el.className = 'bublina ' + cls; el.textContent = nb(text); $('#bubliny').append(el); bubbles.push({ a, el, d, w: 0 }); }
 function speak(text, type) { sayEl.innerHTML = ''; const a = document.createElement('span'), b = document.createElement('span'); b.className = 'zbytek'; sayEl.append(a, b); sayEl.style.setProperty('--c', EMO[type].c); sayEl.className = 'veta je ' + type; b.textContent = nb(text); sayEl.style.fontSize = ''; const w = sayEl.offsetWidth * 1.08; if (w > W - 30) sayEl.style.fontSize = (parseFloat(getComputedStyle(sayEl).fontSize) * (W - 30) / w).toFixed(1) + 'px'; sentence = { text: nb(text), a, b, p: 0, out: 0 }; }
+const hush = () => { for (const b of bubbles) { b.d = Math.min(b.d, .2); b.bye = 1; } };
+/* the story waits here: nothing goes on and no text disappears until the reader taps */
+function* tap(label = 'Dál', keep) {
+  dalEl.firstElementChild.textContent = nb(label); dalEl.hidden = false; let t = 0; tapped = 0;
+  while (!tapped) { t += yield; if (t < .32) tapped = 0; }
+  dalEl.hidden = true; tapped = 0; Snd.tone(560, { to: 760, d: .07, g: .045, type: 'triangle' });
+  hush(); if (!keep) capT = Math.min(capT, .12);
+}
 function moveUi(dt) {
-  if (capT > 0 && (capT -= dt) <= 0) cap('');
+  const asks = !dalEl.hidden || !choiceEl.hidden || !!hero.emo, off = asks || !!hero.lock || !pensEl.hidden;
+  if (off !== hud.classList.contains('citi')) { hud.classList.toggle('citi', off); if (off) letGo(); } // buttons are there only when they do something
+  if (hud.dataset.uc === 'jdi' && (walked = input.r && hero.on && !hero.lock ? walked + dt : 0) > .9 || hud.dataset.uc === 'skok' && (L.id === 'k3' ? hero.y < -120 : !hero.on)) hud.dataset.uc = ''; // learned
+  const go = input.r || input.l || time < Math.max(input.tr, input.tl); // whoever keeps pushing against a step hears about the other button
+  push = go && hero.on && !hero.lock && !hero.sit && Math.abs(hero.vx) < 6 && !(L.id === 'l1' && hero.x > 800) ? push + dt : hero.on ? Math.max(0, push - dt * .4) : 0;
+  if (push > 1.1) { push = 0; hud.dataset.uc = 'skok'; if (L.id !== 'k3') cap(touch ? 'Drž šipku a ťukni na skok.' : 'Drž šipku a skoč mezerníkem.', 1.2, () => Math.abs(hero.vx) > 40); }
+  if (capT > 0 && !asks && (!capTill || capTill()) && (capT -= dt * (hero.lock || Math.abs(hero.vx) > 30 ? 1 : .3)) <= 0) cap(''); // who stands still is reading
   placeCap(dt);
-  bubbles = bubbles.filter(b => { if ((b.d -= dt) <= 0) { b.el.remove(); return false; } return true; });
+  bubbles = bubbles.filter(b => { if ((!asks || b.bye) && (b.d -= dt) <= 0) { b.el.remove(); return false; } return true; });
   for (const b of bubbles) {
     if (!b.w) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; }
     const [x, y] = toScreen(b.a.x, b.a.y - (b.a.top || 60) - (b.a.blocks ? b.a.blocks.length * 15.5 : 0) - (b.a.hop || 0)), q = clamp(x, b.w / 2 + 10, W - b.w / 2 - 10);
@@ -1480,37 +1536,39 @@ function moveUi(dt) {
 /* one feeling, one button: hold it to swallow, or hold it to let it out */
 function* feel(type, out, need, o = {}) {
   hero.emo = { type, p: 0, on: 0, out, age: 0 };
-  feelEl.style.setProperty('--c', EMO[type].c); feelEl.style.setProperty('--p', 0); feelEl.className = 'pocit ' + (out ? 'ven ' : 'dolu ') + type; feelEl.hidden = false; feelEl.firstElementChild.textContent = out ? 'Nech to ven' : 'Spolkni to';
-  hud.classList.add('citi'); if (!o.keep) input.armed = 0;
+  feelEl.style.setProperty('--c', EMO[type].c); feelEl.style.setProperty('--p', 0); feelEl.className = 'pocit ' + (out ? 'ven ' : 'dolu ') + type; feelEl.hidden = false; feelEl.firstElementChild.textContent = out ? 'Nech to ven' : 'Spolkni to'; showTouch();
+  if (!o.keep) input.armed = 0;
   if (out) { Snd.voiceOn(type); speak(o.text, type); }
-  let p = 0, wave = 0;
+  let p = 0, wave = 0, was = false, held = 0, short = 0;
   while (p < 1) {
     const dt = yield, e = hero.emo; e.age += dt; if (!input.hold) input.armed = 1;
-    const on = input.hold && input.armed && e.age > (o.keep ? 0 : .35); e.on = on;
+    const on = !!(input.hold || time < input.th) && !!input.armed && e.age > (o.keep ? 0 : .35); e.on = on;
+    if (on !== was) { feelEl.classList.toggle('drzi', on); if (on) held = 0; else if (held < .6 && ++short > 1) { feelEl.classList.add('uc'); feelEl.lastElementChild.textContent = 'drž a nepouštěj'; } was = on; } // somebody who taps finds out what to do
+    held += dt;
     p = e.p = on ? Math.min(1, p + dt / need) : Math.max(0, p - dt * (out ? .14 : .5)); feelEl.style.setProperty('--p', p.toFixed(3));
     if (out) { Snd.voice(p, on); sentence.p = p; if (on) { if ((wave -= dt) < 0) { wave = .3; part({ k: 'ring', x: hero.x, y: hero.y - 25, r: 16, v: 60 + 90 * p, lw: 4.5, d: .85, col: EMO[type].c }); } if (Math.random() < dt * 11) part({ k: 'conf', x: hero.x + rnd(-24, 24), y: hero.y - rnd(14, 50), vx: rnd(-26, 26), vy: rnd(-74, -34), g: -8, r: rnd(2.4, 4.6), d: rnd(.8, 1.3), a: rnd(0, 6), va: rnd(-2, 2), col: EMO[type].c }); } }
     if (o.tick) o.tick(p, on, dt);
   }
   if (out) { Snd.voiceOff(); sentence.p = 1; sentence.done = 1; }
-  if (!o.stay) { feelEl.hidden = true; hud.classList.remove('citi'); }
+  if (!o.stay) feelEl.hidden = true;
   hero.emo = null;
 }
 function* swallow(type, phrase, o = {}) {
   hero.lock = 1; cam.tz = 1.22; Snd.tone(150, { to: 330, d: .5, g: .05, vib: 9 });
   yield* feel(type, false, .85, o);
   Snd.gulp(); hero.sqv = -5; yield* wait(.3);
-  addStone(type, phrase); say(hero, phrase, 2.1, 'seda'); yield* wait(1.35);
+  cap(''); addStone(type, phrase); say(hero, phrase, 2.6, 'seda'); yield* wait(1.35); if (o.note) { cap(o.note, 9); yield* wait(.5); yield* tap(); }
   cam.tz = 1; if (!o.lock) hero.lock = 0;
 }
 function addStone(type, text) { hero.blocks.push({ type, text, drop: 0, seed: hero.blocks.length * 7 + 3 }); stats.stones++; burden(); }
-function* letOut(type, text, need, o = {}) { yield* feel(type, true, need, Object.assign({ text }, o)); burst(hero.x, hero.y - 26, EMO[type].c, 18, 220); part({ k: 'ring', x: hero.x, y: hero.y - 30, r: 14, v: 190, d: .55, col: EMO[type].c }); cam.shake = 6; Snd.tone(EMO[type] === EMO.smutek ? 392 : 523, { d: .9, g: .1, type: 'triangle', rev: .7 }); }
+function* letOut(type, text, need, o = {}) { yield* feel(type, true, need, Object.assign({ text }, o)); cap(''); burst(hero.x, hero.y - 26, EMO[type].c, 18, 220); part({ k: 'ring', x: hero.x, y: hero.y - 30, r: 14, v: 190, d: .55, col: EMO[type].c }); cam.shake = 6; Snd.tone(EMO[type] === EMO.smutek ? 392 : 523, { d: .9, g: .1, type: 'triangle', rev: .7 }); }
 /* both answers are cut from the same stone on purpose: the game does not say which one is right */
 function* choose(a, b) {
-  $('#volbaA').textContent = nb(a); $('#volbaB').textContent = nb(b); $('#volbaA').className = $('#volbaB').className = 'kamenne'; choiceEl.hidden = false; hud.classList.add('citi'); picked = null; let t = 0;
+  $('#volbaA').textContent = nb(a); $('#volbaB').textContent = nb(b); $('#volbaA').className = $('#volbaB').className = 'kamenne'; choiceEl.hidden = false; picked = null; let t = 0;
   while (!picked) { t += yield; if (t < .45) picked = null; }
   return picked;
 }
-function chosen() { choiceEl.hidden = true; hud.classList.remove('citi'); }
+function chosen() { choiceEl.hidden = true; }
 function* cover(col, s = .6) { wipe = { m: 1, p: 0, col }; while (wipe.p < 1) wipe.p = Math.min(1, wipe.p + (yield) / s); }
 function* reveal(s = .7) { if (!wipe) return; wipe.m = 2; wipe.p = 0; yield; while (wipe.p < 1) wipe.p = Math.min(1, wipe.p + (yield) / s); wipe = null; }
 function enter(l) {
@@ -1528,7 +1586,7 @@ const reach = x => until(() => hero.x >= x && hero.on);
 const TRUTH = { 'O nic nejde.': 'Tohle mi vadí!', 'To přejde.': 'Je mi smutno.', 'Hlavně klid.': 'Mám radost!', 'Nic mi není.': 'Bojím se.', 'cizi': 'Tohle není moje!', 'Jasně, v pohodě.': 'Ne. Nechci.', 'Nechci otravovat.': 'Chybíte mi.', 'Je mi to jedno.': 'Není mi to jedno!', '…': 'Jsem tady!' };
 const burden = () => { const n = hero.blocks.length; Snd.heart(Math.max(30, 66 - n * 4), Math.max(.16, .62 - n * .05)); Snd.muffle(Math.max(420, 9000 * Math.pow(.62, n))); };
 function* floor(make, script) {
-  enter(make()); Snd.quiet(); Snd.drone(1); burden(); yield* reveal(); yield* script();
+  enter(make()); hero.lock = 1; Snd.quiet(); Snd.drone(1); burden(); yield* reveal(); hero.lock = 0; yield* script();
   yield* reach(L.stairs - 78); hero.lock = 1; hero.dir = 1;
 }
 function lookUp() { // from the top down: the light, the floor, the narrator, the question
@@ -1546,53 +1604,53 @@ function* stoneOut(i, need, o) {
 }
 /* the first two floors: let one thing out and get told off, or stay fine and get praised. Either way it goes on down. */
 function* upperFloor(make, script, say1) {
-  yield* floor(make, script); cap(say1.line, 9); lookUp(); yield* wait(2.1);
+  yield* floor(make, script); cap(say1.line, 9); lookUp(); yield* wait(1.3); yield* tap('Dál', true);
   const p = yield* choose(say1.stay, say1.out), porter = L.hatch.st; chosen(); hero.look = null;
   const shutter = to => go((function* () { while (porter.open !== to) porter.open = to ? Math.min(1, porter.open + (yield) * 5) : Math.max(0, porter.open - (yield) * 5); })());
   if (p === 'b') {
     cap(stats.out ? 'Podruhé to jde o kousek líp.' : 'Nadechni se. První věta je nejtěžší.', 20); cam.fx = L.stairs - 92; cam.fy = -20; cam.tz = 1.08; yield* wait(1);
-    yield* stoneOut(0, stats.out ? 1.15 : 1.7, {}); stats.out++; cap(''); burden(); hero.happy = 1; go((function* () { while (L.light < .2) L.light += (yield) * .5; })()); yield* wait(1.3);
-    shutter(1); Snd.pop(); yield* wait(.2); say(porter, say1.hush, 2.5, 'seda'); hero.dir = -1; hero.look = [-.6, -1]; for (let t = 0; t < 1;) { t += (yield) * 1.6; hero.happy = Math.max(0, 1 - t); } hero.happy = 0; yield* wait(.8); hero.look = [0, 1.4]; cap(say1.less, 6);
+    yield* stoneOut(0, stats.out ? 2.4 : 2.9, {}); stats.out++; cap(''); burden(); hero.happy = 1; go((function* () { while (L.light < .2) L.light += (yield) * .5; })()); yield* wait(1.3);
+    shutter(1); Snd.pop(); yield* wait(.2); say(porter, say1.hush, 9, 'seda'); hero.dir = -1; hero.look = [-.6, -1]; for (let t = 0; t < 1;) { t += (yield) * 1.6; hero.happy = Math.max(0, 1 - t); } hero.happy = 0; yield* wait(.5); hero.look = [0, 1.4]; cap(say1.less, 6);
   } else {
-    cap(''); cam.fx = L.stairs - 92; cam.fy = portrait ? -40 : -20; cam.tz = 1.08; yield* wait(.5); shutter(1); Snd.pop(); yield* wait(.2); say(porter, say1.praise, 2.5, 'seda'); hero.dir = -1; yield* wait(1.5); cap(say1.kept, 6);
+    cap(''); cam.fx = L.stairs - 92; cam.fy = portrait ? -40 : -20; cam.tz = 1.08; yield* wait(.5); shutter(1); Snd.pop(); yield* wait(.2); say(porter, say1.praise, 9, 'seda'); hero.dir = -1; yield* wait(1.1); cap(say1.kept, 6);
   }
-  yield* wait(2.1); shutter(0); Snd.pop(); yield* wait(.5); hero.look = null; cap(''); cam.fx = cam.fy = null; cam.tz = 1; hero.auto = L.arch; yield* until(() => hero.auto === null); hero.dir = 1;
+  yield* wait(.6); yield* tap(); shutter(0); Snd.pop(); yield* wait(.5); hero.look = null; cap(''); cam.fx = cam.fy = null; cam.tz = 1; hero.auto = L.arch; yield* until(() => hero.auto === null); hero.dir = 1;
   for (let t = 0; t < .5;) { t += yield; hero.alpha = 1 - t * 2; } hero.alpha = 0; yield* cover(C.coal);
 }
 /* the bottom: here it changes */
 function* lastFloor(make, script) {
-  yield* floor(make, script); hero.look = [1, -1]; cam.tz = .94; cam.fx = L.stairs + 240; cam.fy = -L.rise + (portrait ? 96 : 60); cap('Kousek světla je až úplně nahoře.', 5); yield* wait(3);
-  cap('Chodíš, dýcháš, odpovídáš. Jako zombík.', 9); lookUp(); hero.look = null; yield* wait(2.2);
+  yield* floor(make, script); hero.look = [1, -1]; cam.tz = .94; cam.fx = L.stairs + 240; cam.fy = -L.rise + (portrait ? 96 : 60); cap('Kousek světla je až úplně nahoře.', 5); yield* wait(1.8); yield* tap();
+  cap('Chodíš, dýcháš, odpovídáš. Jako zombík.', 9); lookUp(); hero.look = null; yield* wait(1.9);
   if ((yield* choose('V pohodě.', 'Není mi dobře. Chci to změnit.')) === 'a') { $('#volbaA').className = 'kamenne spadne'; Snd.crack(); cap('Tomu už nevěříš ani ty.', 9); picked = null; yield* wait(.6); $('#volbaB').className = 'zive'; yield* until(() => picked === 'b'); }
   $('#volbaB').className = 'zive'; Snd.pop(); yield* wait(.5); chosen(); hero.look = null; yield* release();
 }
 function* release() {
   cap(stats.out ? 'Nadechni se. Tentokrát řekni všechno.' : 'Nadechni se. První věta je nejtěžší.', 20); cam.tz = 1.12; cam.fx = hero.x - 26; cam.fy = -14; yield* wait(1.1);
-  const need = [stats.out ? 1.2 : 1.7, 1.05, .85, .7, .6, .52, .46, .46, .46], hx = hero.x - 84, bricks0 = []; let i = 0;
+  const need = [stats.out ? 2.4 : 2.9, 1.8, 1.5, 1.3, 1.2, 1.1, 1, 1, 1.3], hx = hero.x - 84, bricks0 = []; let i = 0;
   for (const [r, w] of [[-4, 1], [-3, 2], [-2, 3], [-1, 2]]) { const off = (r % 2 + 2) % 2 ? 36 : 0, a = Math.round((hx - w * 36 - off) / 72) * 72 + off; for (let k = 0; k < w; k++) bricks0.push([a + k * 72, r * 36]); }
   while (hero.blocks.length) {
     const last = hero.blocks.length === 1; yield* stoneOut(i, need[Math.min(i, 8)], { keep: i > 0, stay: !last });
     const n = hero.blocks.length; Snd.muffle(Math.min(18000, 1200 + 16000 * (1 - n / 9))); Snd.heart(70 + i * 4, .7); L.light = Math.max(L.light, .1 + .5 * (i + 1) / (i + 1 + n));
     if (i === 0) {
-      feelEl.hidden = true; cap('Vidíš? Svět se nezbořil.', 6); yield* wait(1.9);
+      feelEl.hidden = true; cap('Vidíš? Svět se nezbořil.', 6); yield* wait(1); yield* tap();
       Snd.rumble(); cam.shake = 15; L.hole = { x: hx, y: -84, p: 0, bricks: bricks0 }; go((function* () { let k = 0; while (L.hole.p < 1.01) { L.hole.p += (yield) * 1.15; while (k < bricks0.length && k / bricks0.length < L.hole.p) { const q = bricks0[k++]; for (let m = 0; m < 4; m++) part({ k: 'bit', x: q[0] + 36, y: q[1] + 18, vx: rnd(-90, 90), vy: rnd(-170, 0), g: 900, r: rnd(6, 13), d: 1, a: rnd(0, 6), va: rnd(-6, 6), col: '#59666d' }); } } })());
-      yield* wait(1.15); cap('Jenom tahle zeď.', 5); yield* wait(1.5);
-    } else yield* wait(last ? .1 : .22);
+      yield* wait(1.15); cap('Jenom tahle zeď.', 5); yield* wait(.9); yield* tap(); cap('A teď ten zbytek. Drž a nepouštěj.', 9);
+    } else { if (i === 1) cap(''); yield* wait(last ? .1 : .22); }
     i++;
   }
   hero.lifeT = 1; hero.sqv = 9; Snd.chord(); Snd.heart(92, .8); Snd.drone(0); go((function* () { while (L.light < 1) L.light = Math.min(1, L.light + (yield) * .7); })());
   for (let k = 0; k < 4; k++) burst(hero.x + rnd(-30, 30), hero.y - 50, [C.red, C.blue, C.yellow, C.green][k], 9, 240);
-  cam.tz = 1; yield* wait(1); cap('A teď zkus ty schody.', 6); cam.fx = cam.fy = null; hero.lock = 0;
-  yield* reach(L.exit); hero.lock = 1; hero.auto = L.exit + 40; cap(''); go((function* () { for (let t = 0; t < .5;) { t += yield; hero.alpha = 1 - t * 2; } })()); yield* cover(C.yellow);
+  cam.tz = 1; yield* wait(1); hud.dataset.uc = 'skok'; cap(touch ? 'A teď zkus ty schody. Jedním palcem drž šipku, druhým ťukej na skok.' : 'A teď zkus ty schody. Drž šipku doprava a skákej mezerníkem.', 1.5, () => hero.y < -120); cam.fx = cam.fy = null; hero.lock = 0;
+  yield* reach(L.exit); hud.dataset.uc = ''; hero.lock = 1; hero.auto = L.exit + 40; cap(''); go((function* () { for (let t = 0; t < .5;) { t += yield; hero.alpha = 1 - t * 2; } })()); yield* cover(C.yellow);
 }
 function* cellScript() {
-  const art = L.art; hero.candle = 1; hero.sit = 1; hero.y = -14; L.fly = null;
-  cap('Tohle jsi ty. Nic nedáváš najevo, prý je to tak lepší.', 7); yield* wait(3.2);
-  cap(touch ? 'Dole máš tlačítka. Zkus se projít doprava.' : 'Šipkami choď, mezerníkem skákej. Zkus to doprava.', 9);
-  yield* reach(352); hero.lock = 1;
+  const art = L.art; hero.lock = 1; hero.candle = 1; hero.sit = 1; hero.y = -14; L.fly = null;
+  cap('Tohle jsi ty. Nic nedáváš najevo, prý je to tak lepší.', 9); yield* wait(.8); yield* tap();
+  hero.lock = 0; walked = 0; hud.dataset.uc = 'jdi'; cap(touch ? 'Podrž šipku a jdi doprava.' : 'Podrž šipku a jdi doprava. Skáče se mezerníkem.', 1, () => hero.x > 230);
+  yield* reach(352); hero.lock = 1; hud.dataset.uc = '';
   const a = actor('grey', 640, { z: .8, life: 0, blocks: ['Mně taky nic není.', 'Vydržím to.', 'Není čas.', 'Klid.'].map((t, i) => ({ type: ['strach', 'smutek', 'vztek', 'radost'][i], text: t, seed: i * 5 + 1 })) });
-  cam.fx = hero.x + 60; yield* walk(a, hero.x + 40, 150); a.face = -1; say(a, 'Tu svíčku si beru.', 2, 'seda'); yield* wait(1.1); hero.candle = 0; a.candle = 1; Snd.pop(); yield* wait(.5); a.face = null;
-  go((function* () { yield* walk(a, 720, 80); a.alpha = 0; a.x = 9e3; })()); cam.fx = null; cap('Něco se v tobě ozvalo.'); yield* swallow('vztek', 'O nic nejde.');
+  cam.fx = hero.x + 60; yield* walk(a, hero.x + 40, 150); a.face = -1; say(a, 'Tu svíčku si beru.', 9, 'seda'); yield* wait(.4); yield* tap(); hero.candle = 0; a.candle = 1; Snd.pop(); yield* wait(.5); a.face = null;
+  go((function* () { yield* walk(a, 720, 80); a.alpha = 0; a.x = 9e3; })()); cam.fx = null; cap('Něco se v tobě ozvalo.'); yield* swallow('vztek', 'O nic nejde.', { note: 'Ztvrdlo to v kámen. Teď ho neseš s sebou.' });
   yield* reach(634); hero.lock = 1; hero.look = [.8, -1]; cam.fx = 662; cam.fy = -40; cap('Tvůj starý obrázek. Kamarádi, zvířata, sluníčko.', 7); yield* wait(1.9);
   yield* swallow('smutek', 'To přejde.', { lock: 1 }); for (let t = 0; t < 1;) { t += (yield) * 1.6; art.grey = Math.min(1, t); } hero.look = null; cam.fx = cam.fy = null; hero.lock = 0;
   yield* reach(952); hero.lock = 1; const f = L.fly = { x: 1010, y: -150, grey: 0 }; let on = 1; hero.look = [.6, -1];
@@ -1606,16 +1664,16 @@ function* deeperScript() {
   yield* reach(222); hero.lock = 1; for (let t = 0; t < 1;) { t += (yield) * 1.4; L.eyes.a = Math.min(1, t); } Snd.tone(70, { to: 48, d: 1.4, g: .2, type: 'sawtooth', lp: 260, rev: .6 }); cap('Ve tmě něco je.'); yield* wait(.9);
   yield* swallow('strach', 'Nic mi není.'); go((function* () { while (L.eyes.a > 0) L.eyes.a = Math.max(0, L.eyes.a - (yield) * .5); })());
   const a = actor('grey', 690, { z: .55, life: 0, box: 1, blocks: [{ type: 'vztek', text: 'Mám toho moc.', seed: 4 }, { type: 'smutek', text: 'Nemám komu.', seed: 9 }] });
-  yield* reach(500); hero.lock = 1; cam.fx = hero.x + 50; yield* walk(a, hero.x + 50, 110); a.face = -1; say(a, 'Podržíš mi to?', 1.9, 'seda'); yield* wait(1.3); a.box = 0; hero.blocks.push({ type: 'cizi', text: '', drop: 0, seed: 21 }); stats.stones++; say(hero, 'Jasně.', 1.5, 'seda'); yield* wait(1.2); a.face = null;
+  yield* reach(500); hero.lock = 1; cam.fx = hero.x + 50; yield* walk(a, hero.x + 50, 110); a.face = -1; say(a, 'Podržíš mi to?', 9, 'seda'); yield* wait(.4); yield* tap('Jasně.'); say(hero, 'Jasně.', 1.5, 'seda'); yield* wait(.5); a.box = 0; hero.blocks.push({ type: 'cizi', text: '', drop: 0, seed: 21 }); stats.stones++; yield* wait(1.1); a.face = null;
   go((function* () { yield* walk(a, 800, 90); a.alpha = 0; a.x = 9e3; })()); cam.fx = null; cap('A je pryč. Zase to neseš ty.'); yield* swallow('vztek', 'Jasně, v pohodě.');
-  yield* reach(790); hero.lock = 1; say({ x: 838, y: 0, top: 92 }, 'Ha ha ha!', 3.4, 'smich'); Snd.haha(); cam.fx = 815; cap('Za dveřmi se někdo směje. Stačilo by zaklepat.', 7); yield* wait(2.2);
+  yield* reach(790); hero.lock = 1; say({ x: 838, y: 0, top: 92 }, 'Ha ha ha!', 5, 'smich'); Snd.haha(); cam.fx = 815; cap('Za dveřmi se někdo směje. Stačilo by zaklepat.', 9); yield* wait(2);
   yield* swallow('smutek', 'Nechci otravovat.'); cam.fx = null;
 }
 function* bottomScript() {
   cap('Úplně dole. Je tu ticho.');
   yield* reach(150); hero.lock = 1; cap('Zase se něco ozvalo. Už nepoznáš co.'); yield* wait(.7); yield* swallow('nic', 'Je mi to jedno.');
   const f = L.fly = { x: 480, y: -120, grey: 1 }; go((function* () { let t = 0; while (t < 30) { t += yield; const q = ease(t / 3); f.x = lerp(480, 352, q) + Math.sin(t * 2.4) * 9; f.y = lerp(-120, -46, q) + Math.sin(t * 3.1) * 5; f.slow = t > 3; } })());
-  yield* reach(318); hero.lock = 1; cam.tz = 1.2; cap('Motýl. A s tebou to nic nedělá.', 6); yield* wait(2.6); addStone('nic', '…'); yield* wait(1.5); cam.tz = 1; hero.lock = 0;
+  yield* reach(318); hero.lock = 1; cam.tz = 1.2; cap('Motýl. A s tebou to nic nedělá.', 6); yield* wait(1.4); yield* tap(); addStone('nic', '…'); yield* wait(1.5); cam.tz = 1; hero.lock = 0;
 }
 
 /* ---------- outside ---------- */
@@ -1628,7 +1686,7 @@ function* meadow() {
   hero.lock = 1; yield* bright(L1, {}); hero.lock = 1; hero.auto = 118; yield* until(() => hero.auto === null); hero.lock = 0;
   cap('Stejné nohy, stejná hlava. Jen bez nákladu.', 6);
   yield* reach(566); hero.lock = 1; Snd.layers({ base: .3 }); Snd.muffle(1500); cam.fx = hero.x + 56; cap('Venku je krásně. A stejně je ti najednou smutno.', 9); L.rain = { x: hero.x + 26, y: hero.y - 142, p: 0, a: 1 }; yield* wait(1.4);
-  yield* letOut('smutek', 'Je mi smutno.', 1.8, { tick: (p, on, dt) => { const r = L.rain; r.p = Math.max(r.p, p); r.x = hero.x + 26 + 80 * r.p; if (r.p > .25 && Math.random() < dt * 40) shower(r); } });
+  yield* letOut('smutek', 'Je mi smutno.', 2.7, { tick: (p, on, dt) => { const r = L.rain; r.p = Math.max(r.p, p); r.x = hero.x + 26 + 80 * r.p; if (r.p > .25 && Math.random() < dt * 40) shower(r); } });
   go((function* () { const r = L.rain; for (let t = 0; t < 2.6;) { const dt = yield; t += dt; r.x += dt * 16; if (t < 1.6 && Math.random() < dt * 40) shower(r); if (t > 1.7) r.a = clamp((2.6 - t) / .9); } r.p = 0; })());
   knit('smutek'); Snd.muffle(18000); Snd.layers({ base: 1, smutek: 1 });
   L.grow[0].x = hero.x; hero.plat = L.grow[0]; // the first flower lifts you up
@@ -1641,57 +1699,57 @@ function* meadow() {
       if (hero.on) up = hero.plat === f || hero.y < -30; f.p = clamp(f.p + (up ? .9 : -1.7) * dt); f.y = lerp(0, f.y1, ease(f.p));
     }
   })());
-  cap('Z toho deště něco vyrostlo.', 5); yield* wait(1.7);
-  const d = actor('dog', hero.x - W / 2 / S - 60, { dir: 1 }); yield* walk(d, hero.x - 30, 300); hero.dir = -1; Snd.woof(); say(d, 'Haf!', 1.4); d.hop = 9; yield* wait(.8); cap('A někdo přišel. Nemusíš mu nic vysvětlovat.', 6); befriend(d); L.gate = 0; yield* wait(.9); cam.fx = null; hero.dir = 1; hero.lock = 0;
+  cap('Z toho deště něco vyrostlo.', 9); yield* wait(1.5); yield* tap();
+  const d = actor('dog', hero.x - W / 2 / S - 60, { dir: 1 }); yield* walk(d, hero.x - 30, 300); hero.dir = -1; Snd.woof(); say(d, 'Haf!', 9); d.hop = 9; yield* wait(.5); cap('A někdo přišel. Nemusíš mu nic vysvětlovat.', 6); yield* wait(.5); yield* tap(); befriend(d); L.gate = 0; yield* wait(.5); cam.fx = null; hero.dir = 1; hero.lock = 0; cap('Po kytkách se dostaneš nahoru.', 2, () => hero.x > 800);
   yield* leave(C.red);
 }
 const fling = (from, x, y, s = .55) => { const b = { x: from.x, y: from.y - 40, w: 36, h: 36, a: 0, seed: L.boxes.length * 9 + 5, solid: 0 }, x0 = b.x, y0 = b.y; L.boxes.push(b); go((function* () { let t = 0; while (t < 1) { t = Math.min(1, t + (yield) / s); b.x = lerp(x0, x, t); b.y = lerp(y0, y, t) - Math.sin(t * Math.PI) * 60; b.a = (1 - t) * 3; } b.a = 0; b.solid = 1; if (Math.abs(hero.x - x) < 30 && hero.y > y - 34) hero.x = x - 31; cam.shake = 4; Snd.thud(1); puff(x, y, 5, '#ffffff'); })()); return b; };
 function* neighbour() {
   yield* bright(L2, layersSoFar()); cap('Tady bydlí soused. Rád si odkládá věci.');
   const s = actor('soused', 470, { face: -1 });
-  yield* reach(212); hero.lock = 1; hero.look = [1, 0]; say(s, 'Dám to sem, jo?', 2.2); fling(s, 344, terrain(344)); yield* wait(.9); hero.lock = 0; s.face = null; go(walk(s, 660, 130));
-  yield* reach(400); hero.lock = 1; s.tx = null; s.x = Math.max(s.x, 610); s.face = -1; say(s, 'A ještě tohle.', 2); fling(s, 520, 0); yield* wait(.35); fling(s, 520, -36); yield* wait(.75); hero.lock = 0; s.face = null; go(walk(s, 806, 140));
-  yield* reach(574); hero.lock = 1; s.tx = null; s.x = Math.max(s.x, 780); s.face = -1; say(s, 'A tohle taky. Tobě to nevadí, viď?', 3.2); for (let i = 0; i < 4; i++) { fling(s, 722, -36 * i); yield* wait(.32); } yield* wait(.5); hero.lock = 0; hero.look = null;
+  yield* reach(212); hero.lock = 1; hero.look = [1, 0]; cam.fx = (hero.x + s.x) / 2; yield* wait(.3); say(s, 'Dám to sem, jo?', 9); yield* wait(.4); yield* tap(); fling(s, 344, terrain(344)); yield* wait(.9); cam.fx = null; hero.lock = 0; s.face = null; go(walk(s, 660, 130));
+  yield* reach(400); hero.lock = 1; s.tx = null; s.x = Math.max(s.x, 610); s.face = -1; cam.fx = (hero.x + s.x) / 2; say(s, 'A ještě tohle.', 9); yield* wait(.4); yield* tap(); fling(s, 520, 0); yield* wait(.35); fling(s, 520, -36); yield* wait(.75); cam.fx = null; hero.lock = 0; s.face = null; go(walk(s, 806, 140));
+  yield* reach(574); hero.lock = 1; s.tx = null; s.x = Math.max(s.x, 780); s.face = -1; cam.fx = (hero.x + s.x) / 2; say(s, 'A tohle taky. Tobě to nevadí, viď?', 9); yield* wait(.4); yield* tap(); for (let i = 0; i < 4; i++) { fling(s, 722, -36 * i); yield* wait(.32); } yield* wait(.5); cam.fx = null; hero.lock = 0; hero.look = null;
   yield* reach(672); hero.lock = 1; hero.dir = 1; cam.fx = 718; cap('Vlastně ti to vadí dost.', 8); yield* wait(.9);
-  yield* letOut('vztek', 'Dost! Tohle mi vadí.', 1.7, { tick: (p, on) => { if (on) cam.shake = Math.max(cam.shake, 2 + p * 5); } });
+  yield* letOut('vztek', 'Dost! Tohle mi vadí.', 2.6, { tick: (p, on) => { if (on) cam.shake = Math.max(cam.shake, 2 + p * 5); } });
   knit('vztek'); Snd.layers({ vztek: 1 }); cam.shake = 13; Snd.thud(4); s.bare = 1; s.worry = 1; const hat = { k: 'hat', x: s.x, y: s.y - 60, t: 0 }; L.front.push({ x: s.x, r: 400, draw(c) { if (!s.bare) return; hat.t += .016; const q = Math.min(1, hat.t / 1.1); shape(c, [-13, 0, -11, -9, 0, -12, 11, -9, 13, 0, 0, 1].map((v, i) => i % 2 ? v + lerp(s.y - 56, s.y - 1, q) - Math.sin(q * Math.PI) * 60 : v + s.x + 26 * q), { fill: C.red, seed: 80 }); } });
   L.boxes.forEach((b, i) => { b.solid = 0; const x0 = b.x, y0 = b.y, x1 = 868 + (i % 3) * 38, y1 = -36 * Math.floor(i / 3); go((function* () { yield* wait(i * .06); let t = 0; while (t < 1) { t = Math.min(1, t + (yield) / .8); b.x = lerp(x0, x1, t); b.y = lerp(y0, y1, t) - Math.sin(t * Math.PI) * 130; b.a = t * TAU * (i % 2 ? 1 : -1); } b.a = 0; Snd.thud(1); })()); });
-  yield* wait(1.3); say(s, 'Jé, promiň. Já to nevěděl.', 2.6); yield* wait(1.6); s.bare = 0; s.worry = 0; cap('Vztek ukázal, kde máš hranici. Teď ji vidí i soused.', 7); yield* wait(1.7); say(s, 'Můžu jít s vámi?', 1.9); yield* wait(1.9); const h = actor('hen', s.x + 130, {}); yield* walk(h, s.x + 26, 170); Snd.cluck(); say(h, 'Kvok.', 1.4); yield* wait(.8);
+  yield* wait(1.3); say(s, 'Jé, promiň. Já to nevěděl.', 9); yield* wait(1.1); cap('Vztek ukázal, kde máš hranici. Teď ji vidí i soused.', 7); yield* wait(.4); yield* tap(); s.bare = 0; s.worry = 0; yield* wait(.5); say(s, 'Můžu jít s vámi?', 9); yield* wait(.3); yield* tap('Můžeš.'); say(hero, 'Můžeš.', 1.6); yield* wait(.7); const h = actor('hen', s.x + 130, {}); yield* walk(h, s.x + 26, 170); Snd.cluck(); say(h, 'Kvok.', 1.4); yield* wait(.8);
   befriend(s); befriend(h); cam.fx = null; hero.lock = 0; yield* leave('#3d3f9e');
 }
 function* forest() {
   yield* bright(L3, layersSoFar()); Snd.layers({ base: .4, vztek: 0, smutek: .7 }); Snd.muffle(1300); cap('Stmívá se.');
   yield* reach(432); hero.lock = 1; hero.dir = 1; cam.fx = 452; Snd.layers({ smutek: .2, base: .1 }); Snd.heart(118, .8); cap('Před tebou je tma. A v křoví něco dýchá.', 9); yield* wait(1.6);
-  yield* letOut('strach', 'Bojím se.', 1.7); knit('strach'); Snd.heart(80, 0); Snd.muffle(18000); Snd.layers(layersSoFar()); Snd.layers({ base: 1 });
+  yield* letOut('strach', 'Bojím se.', 2.6); knit('strach'); Snd.heart(80, 0); Snd.muffle(18000); Snd.layers(layersSoFar()); Snd.layers({ base: 1 });
   const b = L.bridge; L.flies.forEach((f, i) => { f.near = 1; if (i < 24) { f.hx = lerp(b.x0 + 6, b.x1 - 6, i / 23); f.hy = bridgeY(f.hx) + 3; } else { f.hx = hero.x + rnd(-90, 90); f.hy = hero.y - rnd(50, 150); } });
   go((function* () { while (b.p < 1 || L.dark > .3) { const dt = yield; b.p = Math.min(1, b.p + dt * .55); L.dark = Math.max(.3, L.dark - dt * .5); L.eyes.a = Math.max(0, L.eyes.a - dt * .8); } })());
-  const k = actor('kamoska', hero.x - W / 2 / S - 50, { dir: 1 }); yield* walk(k, hero.x - 32, 190); say(k, 'Já taky. Půjdeme spolu?', 2.6); hero.dir = -1; yield* wait(2.1);
-  const m = actor('cat', 388, { dir: 1 }); Snd.meow(); say(m, 'Mňau.', 1.6); cap('V křoví byla jenom kočka.', 4); yield* walk(m, hero.x - 58, 70); befriend(k); befriend(m); yield* wait(.5); cap('Strach řečený nahlas je poloviční.', 6); hero.dir = 1; cam.fx = null; L.gate = 0; hero.lock = 0;
+  const k = actor('kamoska', hero.x - W / 2 / S - 50, { dir: 1 }); yield* walk(k, hero.x - 32, 190); say(k, 'Já taky. Půjdeme spolu?', 9); hero.dir = -1; yield* wait(.6); yield* tap('Půjdeme.'); say(hero, 'Půjdeme.', 1.6); yield* wait(.9);
+  const m = actor('cat', 388, { dir: 1 }); Snd.meow(); say(m, 'Mňau.', 3); cap('V křoví byla jenom kočka.', 9); yield* walk(m, hero.x - 58, 70); yield* wait(.2); yield* tap(); befriend(k); befriend(m); yield* wait(.4); cap('Strach řečený nahlas je poloviční.', 7); hero.dir = 1; cam.fx = null; L.gate = 0; hero.lock = 0;
   yield* leave(C.pink);
 }
 function* hill() {
   yield* bright(L4, layersSoFar()); cap('Svítá.');
   yield* reach(268); hero.lock = 1; cam.fx = 300; cap('Nohy ti samy poskakují.', 8); yield* wait(1.1);
-  yield* letOut('radost', 'Mám radost!', 1.4, { tick: (p, on) => { L.sunUp = p; if (on) party.forEach((a, i) => { a.hop = Math.max(a.hop, Math.abs(Math.sin(time * 9 + i)) * 12 * p); }); } });
+  yield* letOut('radost', 'Mám radost!', 2.3, { tick: (p, on) => { L.sunUp = p; if (on) party.forEach((a, i) => { a.hop = Math.max(a.hop, Math.abs(Math.sin(time * 9 + i)) * 12 * p); }); } });
   knit('radost'); hero.joy = 1; L.sunUp = 1; Snd.layers({ radost: 1 }); Snd.haha(); for (let i = 0; i < 4; i++) burst(hero.x + rnd(-60, 60), hero.y - rnd(40, 120), [C.red, C.blue, C.green, C.yellow][i], 10, 220);
-  for (const a of party) a.mood = { type: 'radost', t: 1.2 }; cap('Teď vyskočíš i tam, kam to dřív nešlo.', 7); hero.dance = 1; yield* wait(1.3); hero.dance = 0; cam.fx = null; hero.lock = 0; yield* reach(L.exit);
+  for (const a of party) a.mood = { type: 'radost', t: 1.2 }; cap('Teď vyskočíš i tam, kam to dřív nešlo.', 7); hero.dance = 1; yield* wait(1.3); yield* tap('Dál', true); hero.dance = 0; cam.fx = null; hero.lock = 0; yield* reach(L.exit);
 }
 function* finale() {
-  hero.lock = 1; const y = -398, base = 1290; cap('Tohle znáš. Z toho obrázku v kobce.', 7);
+  hero.lock = 1; const y = -398, base = 1290; cap('Tohle znáš. Z toho obrázku v kobce.', 30);
   for (const a of party) { a.join = undefined; a.dist = undefined; } const at = { soused: base - 52, dog: base - 98, kamoska: base + 46, cat: base + 88, hen: base + 120 };
   party.forEach(a => { a.y = Math.min(a.y, y + 6); go((function* () { yield* walk(a, at[a.kind], 170); a.face = at[a.kind] < base ? 1 : -1; })()); });
-  hero.auto = base; cam.fx = base - (portrait ? 16 : 30); cam.fy = y - 16; yield* until(() => hero.auto === null); hero.dir = 1; yield* wait(1.8);
+  hero.auto = base; cam.fx = base - (portrait ? 16 : 30); cam.fy = y - 16; yield* until(() => hero.auto === null); hero.dir = 1; yield* wait(.8); yield* tap();
   const z = actor('grey', 1010, { z: .8, life: 0, dir: 1, y, blocks: ['Mně taky nic není.', 'Vydržím to.', 'Není čas.', 'Klid.'].map((t, i) => ({ type: ['strach', 'smutek', 'vztek', 'radost'][i], text: t, seed: i * 5 + 1 })) });
   yield* walk(z, base - 150, 80); hero.dir = -1; cap(touch ? 'Někdo se přišel podívat. Ukaž mu, jak se to dělá: ťukni na fixy.' : 'Někdo se přišel podívat. Ukaž mu, jak se to dělá: klikni na fixy, nebo mačkej 1 až 4.', 14);
-  const used = new Set(), pens = $('#fixy'); pens.hidden = false; hud.classList.add('citi'); let cool = 0, press = null; pens._press = k => { press = k; };
+  const used = new Set(), pens = pensEl; pens.hidden = false; let cool = 0, press = null; pens._press = k => { press = k; };
   while (used.size < 4) {
     const dt = yield; cool -= dt; if (!press || cool > 0) { if (cool > 0) press = null; continue; }
     const k = press; press = null; cool = .75; express(k);
     if (!used.has(k)) { used.add(k); $('#fixy [data-e="' + k + '"]').classList.add('pouzita'); go((function* () { yield* wait(.45); const b = z.blocks.shift(); Snd.crack(); shards(z.x, z.y - 60, 12); burst(z.x, z.y - 60, EMO[b.type].c, 12, 170); z.hop = 8; z.z = .2 * z.blocks.length; })()); }
   }
-  cap('Vidíš? Je to nakažlivé.', 6); yield* wait(1); go((function* () { while (z.life < 1) z.life = Math.min(1, z.life + (yield) * 1.2); })()); Snd.chord(); say(z, 'Uf. To je úleva.', 2.4); yield* wait(2.3); z.candle = 1; yield* walk(z, base - 30, 90); say(z, 'Tu svíčku ti vracím.', 2.6); yield* wait(1.4); z.candle = 0; hero.candle = 1; hero.dir = 1; yield* wait(1.2); hero.candle = 0; yield* walk(z, base - 144, 110); z.face = 1;
+  cap('Vidíš? Je to nakažlivé.', 9); yield* wait(1); pens.hidden = true; go((function* () { while (z.life < 1) z.life = Math.min(1, z.life + (yield) * 1.2); })()); Snd.chord(); say(z, 'Uf. To je úleva.', 9); yield* wait(.9); yield* tap(); z.candle = 1; yield* walk(z, base - 30, 90); say(z, 'Tu svíčku ti vracím.', 9); yield* wait(.4); yield* tap(); z.candle = 0; hero.candle = 1; hero.dir = 1; yield* wait(1.2); hero.candle = 0; yield* walk(z, base - 144, 110); z.face = 1;
   hero.dance = 1; for (const a of actors) a.dance = 1; finished = true; done = true; try { localStorage.setItem('nech-to-ven', '1'); } catch (e) { /* storage is off, never mind */ }
-  cap(''); $('#konecPocet').innerHTML = 'Devět kamenů.<br>' + nb(['Všechny praskly až na dně.', 'Jeden praskl cestou, zbytek na dně.', 'Dva praskly cestou, zbytek na dně.'][stats.out]); $('#konec').hidden = false; hud.classList.add('konci');
+  cap(''); $('#konecPocet').innerHTML = 'Devět kamenů.<br>' + nb(['Všechny praskly až na dně.', 'Jeden praskl cestou, zbytek na dně.', 'Dva praskly cestou, zbytek na dně.'][stats.out]); $('#konec').hidden = pens.hidden = false; hud.classList.add('konci'); dropPlace();
   let t = 0; while (true) { const dt = yield; cool -= dt; t += dt; if (press && cool <= 0) { express(press); cool = .75; } press = null; if (t > .5) { t = 0; burst(base + rnd(-150, 150), y - rnd(110, 230), pick([C.red, C.blue, C.green, C.yellow]), 8, 130); } }
 }
 function express(k) {
@@ -1699,12 +1757,22 @@ function express(k) {
   for (const a of actors) if (a.kind !== 'grey' || a.life > .5) { a.mood = { type: k, t: 1.2 }; a.hop = k === 'radost' ? 12 : 5; }
   const p = $('#fixy [data-e="' + k + '"]'); p.classList.remove('pise'); void p.offsetWidth; p.classList.add('pise');
 }
-function* story() {
+/* one chapter for each world. The start of every chapter is remembered, so nobody has to begin again. */
+const CHAPTERS = [
+  () => upperFloor(K1, cellScript, { line: 'Nahoře svítí slunce. S tímhle na hlavě tam nevyskočíš.', stay: 'V pohodě. Jdu dál.', out: 'Nic moc. Řeknu to nahlas.', praise: 'Takhle je to správně.', kept: 'Nikdo nic nepoznal.', hush: 'Pšt! Tady se nekřičí.', less: 'O kámen míň. Na schody to ale nestačí.' }),
+  () => upperFloor(K2, deeperScript, { line: 'Zase ty schody. Světlo už je sotva vidět.', stay: 'Fakt v pohodě. Jdu dál.', out: 'Čím dál hůř. Řeknu to nahlas.', praise: 'S tebou nejsou žádné starosti.', kept: 'Úsměv drží. Nohy už moc ne.', hush: 'Kdo to tu dělá scény?', less: 'O kámen lehčí. Zbytek si neseš dolů.' }),
+  () => lastFloor(K3, bottomScript), meadow, neighbour, forest, function* () { yield* hill(); yield* finale(); }
+], PLACES = ['V kobce', 'O patro níž', 'Úplně dole', 'Na louce', 'U souseda', 'V lese', 'Na kopci'], SAVE = 'nech-to-ven-hra';
+function keepPlace(k) { try { localStorage.setItem(SAVE, JSON.stringify({ v: 1, k, out: stats.out, stones: stats.stones, crew, knit: KNIT.filter(q => hero.knitT[q]), blocks: hero.blocks.map(b => [b.type, b.text]) })); } catch (e) { /* storage is off */ } }
+function dropPlace() { try { localStorage.removeItem(SAVE); } catch (e) { /* storage is off */ } }
+function lastPlace() { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && s.v === 1 && s.k > 0 && s.k < CHAPTERS.length && s.blocks.every(b => EMO[b[0]]) && Array.isArray(s.crew) && Array.isArray(s.knit) ? s : null; } catch (e) { return null; } }
+function* story(from) {
   resetHero(); crew = []; stats = { stones: 0, out: 0 };
-  yield* upperFloor(K1, cellScript, { line: 'Nahoře svítí slunce. S tímhle na hlavě tam nevyskočíš.', stay: 'V pohodě. Jdu dál.', out: 'Nic moc. Řeknu to nahlas.', praise: 'Takhle je to správně.', kept: 'Nikdo nic nepoznal.', hush: 'Pšt! Tady se nekřičí.', less: 'O kámen míň. Na schody to ale nestačí.' });
-  yield* upperFloor(K2, deeperScript, { line: 'Zase ty schody. Světlo už je sotva vidět.', stay: 'Fakt v pohodě. Jdu dál.', out: 'Čím dál hůř. Řeknu to nahlas.', praise: 'S tebou nejsou žádné starosti.', kept: 'Úsměv drží. Nohy už moc ne.', hush: 'Kdo to tu dělá scény?', less: 'O kámen lehčí. Zbytek si neseš dolů.' });
-  yield* lastFloor(K3, bottomScript);
-  yield* meadow(); yield* neighbour(); yield* forest(); yield* hill(); yield* finale();
+  if (from) {
+    stats = { stones: from.stones, out: from.out }; crew = from.crew.slice(); hero.blocks = from.blocks.map((b, i) => ({ type: b[0], text: b[1], drop: 1, seed: i * 7 + 3 })); hero.z = clamp(hero.blocks.length / 8.4);
+    for (const k of from.knit) hero.knit[k] = hero.knitT[k] = 1; if (from.k > 2) { hero.life = hero.lifeT = 1; hero.tuft = 1; }
+  }
+  for (let k = from ? from.k : 0; k < CHAPTERS.length; k++) { if (k) keepPlace(k); yield* CHAPTERS[k](); }
 }
 
 /* ---------- loop ---------- */
@@ -1755,55 +1823,75 @@ const KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
 addEventListener('keydown', e => {
   if (mode !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.code, focus = document.activeElement, ui = focus && focus.closest && focus.closest('.hud button, .hud a');
-  if (k === 'Escape') return close();
+  if (k === 'Escape') return leaveGame();
   if (!choiceEl.hidden) { if (k === 'ArrowLeft' || k === 'ArrowUp') $('#volbaA').focus(); if (k === 'ArrowRight' || k === 'ArrowDown') $('#volbaB').focus(); if (k === 'Space' && !(ui && choiceEl.contains(ui))) e.preventDefault(); return; }
   if (k === 'KeyM' && !e.repeat) return mute();
+  if (!dalEl.hidden) { if (k === 'Space' || k === 'Enter' || k === 'KeyE') { if (ui && ui !== dalEl) return; if (!e.repeat) tapped = 1; e.preventDefault(); } else if (KEY[k]) input[KEY[k]] = 1; return; }
   const pens = $('#fixy'); if (!pens.hidden && /^(Digit|Numpad)[1-4]$/.test(k)) return pens._press(KNIT_ORDER[k.slice(-1) - 1]);
   if (!$('#konec').hidden) return;
   if (KEY[k]) { input[KEY[k]] = 1; e.preventDefault(); }
-  if (k === 'ArrowUp' || k === 'KeyW' || k === 'Space') { if (!e.repeat && !hero.emo) input.jump = 1; if (k !== 'Space' || !ui || feelEl === ui) e.preventDefault(); }
-  if (k === 'Space' || k === 'KeyE' || (k === 'Enter' && (!ui || ui === feelEl))) { input.hold = 1; e.preventDefault(); }
+  if (k === 'ArrowUp' || k === 'KeyW' || k === 'Space') { if (!e.repeat && !hero.emo) { input.jump = 1; input.jh = hero.lock ? 0 : k; } if (k !== 'Space' || !ui || feelEl === ui) e.preventDefault(); }
+  if (k === 'Space' || k === 'KeyE' || (k === 'Enter' && (!ui || ui === feelEl))) { input.hold = 1; if (!e.repeat) input.th = time + TAP; e.preventDefault(); }
 });
-addEventListener('keyup', e => { const k = e.code; if (KEY[k]) input[KEY[k]] = 0; if (k === 'Space' || k === 'KeyE' || k === 'Enter') input.hold = 0; });
-addEventListener('blur', () => { input.l = input.r = input.hold = 0; });
-const pad = $('#pad'), padGo = e => { const r = pad.getBoundingClientRect(), right = e.clientX > r.left + r.width / 2; input.r = right ? 1 : 0; input.l = right ? 0 : 1; pad.dataset.kam = right ? 'r' : 'l'; };
-let padId = null, holdId = null;
-pad.addEventListener('pointerdown', e => { padId = e.pointerId; pad.setPointerCapture(padId); padGo(e); e.preventDefault(); });
-pad.addEventListener('pointermove', e => { if (e.pointerId === padId) padGo(e); });
-for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, e => { if (e.pointerId === padId) { padId = null; input.l = input.r = 0; pad.dataset.kam = ''; } });
-$('#skok').addEventListener('pointerdown', e => { input.jump = 1; e.preventDefault(); });
-const holdOn = e => { holdId = e.pointerId; input.hold = 1; e.preventDefault(); };
-feelEl.addEventListener('pointerdown', holdOn);
+addEventListener('keyup', e => { const k = e.code; if (KEY[k]) input[KEY[k]] = 0; if (k === input.jh) input.jh = 0; if (k === 'Space' || k === 'KeyE' || k === 'Enter') input.hold = 0; });
+addEventListener('blur', () => { letGo(); input.l = input.r = input.hold = 0; });
+/* people who do not play games tap instead of holding, so a tap goes on working for a moment */
+const TAP = .34, padGo = e => { const r = pad.getBoundingClientRect(), right = e.clientX > r.left + r.width / 2; input.r = right ? 1 : 0; input.l = right ? 0 : 1; pad.dataset.kam = right ? 'r' : 'l'; };
+let padId = null, holdId = null, skokId = null;
+const padOff = () => { padId = null; input.l = input.r = 0; pad.dataset.kam = ''; };
+function letGo() { if (padId !== null) padOff(); skokId = null; input.jh = input.tl = input.tr = 0; } // the buttons have just gone: nothing may stay pressed
+pad.addEventListener('pointerdown', e => {
+  padId = e.pointerId; try { pad.setPointerCapture(padId); } catch (x) { /* the finger is already gone */ } padGo(e); e.preventDefault();
+  const far = time + (!hero.on ? .22 : L.kind === 'in' ? .55 : TAP); input.tr = input.r ? far : 0; input.tl = input.l ? far : 0;
+});
+pad.addEventListener('pointermove', e => { if (padId === null && e.buttons && !hud.classList.contains('citi')) padId = e.pointerId; if (e.pointerId === padId) padGo(e); });
+$('#skok').addEventListener('pointerdown', e => { skokId = e.pointerId; input.jump = input.jh = 1; e.preventDefault(); });
+const holdOn = e => { holdId = e.pointerId; input.hold = 1; input.th = time + TAP; e.preventDefault(); }, tapOn = e => { tapped = 1; e.preventDefault(); };
+feelEl.addEventListener('pointerdown', holdOn); dalEl.addEventListener('pointerdown', tapOn);
+dalEl.addEventListener('click', e => { if (!e.detail) tapped = 1; }); // screen readers click without a finger
 cv.addEventListener('pointerdown', e => {
-  if (mode === 'play') { if (hero.emo) holdOn(e); else if (e.pointerType !== 'mouse') input.jump = 1; return; }
+  if (mode === 'play') { if (!dalEl.hidden) tapOn(e); else if (hero.emo) holdOn(e); return; }
   if (done) return; const x = (e.offsetX - ti.x) / ti.S, y = (e.offsetY - ti.gy) / ti.S; for (const s of TI) if (Math.abs(x) < s.w / 2 + 6 && y < s.y && y > s.y - 45) s.k = 1;
 });
-for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (e.pointerId === holdId) { holdId = null; input.hold = 0; } });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => {
+  if (e.pointerId === holdId) { holdId = null; input.hold = 0; } if (e.pointerId === padId) padOff(); if (e.pointerId === skokId) { skokId = null; input.jh = 0; }
+});
+pad.addEventListener('lostpointercapture', e => { if (e.pointerId === padId) padOff(); });
+/* a thumb sliding in from the edge would otherwise mean "back" and throw the player out of the game */
+scene.addEventListener('touchstart', e => { if (mode === 'play' && e.cancelable && !(e.target.closest && e.target.closest('.roh,#volba,#konec,#fixy'))) e.preventDefault(); }, { passive: false });
+for (const t of ['touchend', 'touchcancel']) addEventListener(t, e => { if (mode === 'play' && !e.touches.length) { if (padId !== null) padOff(); if (holdId !== null) { holdId = null; input.hold = 0; } input.jh = 0; } }); // no finger on the glass, no button pressed
 scene.addEventListener('contextmenu', e => { if (mode === 'play') e.preventDefault(); });
 addEventListener('pointermove', e => { if (mode === 'title') { const r = cv.getBoundingClientRect(); ti.look = [clamp((e.clientX - r.left - ti.x) / 190, -1, 1), clamp((e.clientY - r.top - ti.gy + 40 * ti.S) / 190, -1, 1)]; } }, { passive: true });
 
 /* ---------- opening and closing the game ---------- */
-const rooms = [TITLE(), TITLE2()];
-function titleRoom() { L = rooms[done ? 1 : 0]; scene.dataset.svet = done ? 'venku' : 'kobka'; $('#perex').textContent = nb(done ? 'Kameny jsou pryč. Postavička už ví, jak na to.' : 'Malá hra o postavičce, která nedává nic najevo. Zatím.'); $('#hrat').textContent = main && !finished ? 'Pokračovat' : done ? 'Hrát znovu' : 'Hrát'; $('.vedlejsi').textContent = nb(done ? 'Přečíst si o tom' : 'Nejdřív si o tom přečíst'); }
+const rooms = [TITLE(), TITLE2()], WHERE = ['k1', 'k2', 'k3', 'l1', 'l2', 'l3', 'l4'];
+function titleRoom() { L = rooms[done ? 1 : 0]; scene.dataset.svet = done ? 'venku' : 'kobka'; $('#perex').textContent = nb(done ? 'Kameny jsou pryč. Postavička už ví, jak na to.' : 'Malá hra o postavičce, která nedává nic najevo. Zatím.'); const at = finished ? null : main ? saved && saved.k : (lastPlace() || {}).k, going = !finished && (main || at); $('#hrat').textContent = going ? 'Pokračovat' : done ? 'Hrát znovu' : 'Hrát'; $('#precist').textContent = nb(done ? 'Přečíst si o tom' : 'Nejdřív si o tom přečíst'); $('#precist').hidden = !!going; $('#odznova').hidden = !going; $('#pozn').textContent = nb(going ? 'Rozehráno: ' + PLACES[at || 0] + '.' : 'Asi šest minut, nejlíp se zvukem.'); }
+/* going back in the browser only pauses the game, the way the cross does */
+let guard = false, goTo = null;
+function holdBack() { if (guard) return; try { history.scrollRestoration = 'manual'; if (!(history.state && history.state.hra)) history.pushState({ hra: 1 }, ''); guard = true; } catch (e) { /* not allowed in some previews */ } }
+function leaveGame(to = null) { if (!guard) return close(to); goTo = to; history.back(); setTimeout(() => { if (guard) { guard = false; close(goTo); } }, 500); }
+addEventListener('popstate', () => { if (!guard) return; guard = false; if (mode === 'play') close(goTo); goTo = null; try { history.scrollRestoration = 'auto'; } catch (e) { /* never mind */ } });
 function play() {
   Snd.init(); Snd.pause(false); parts = [];
-  if (mixPlays) stopMix(); mode = 'play'; document.body.classList.add('hraje'); hud.hidden = false; $('#uvod').hidden = true; scrollTo(0, 0); resize();
+  if (mixPlays) stopMix(); holdBack(); mode = 'play'; document.body.classList.add('hraje'); hud.hidden = false; $('#uvod').hidden = true; scrollTo(0, 0); resize();
   if (!main || finished) {
-    finished = false; tasks = []; actors = []; party = []; wipe = { m: 1, p: 1, col: C.coal }; $('#konec').hidden = $('#fixy').hidden = true; document.querySelectorAll('#fixy .pouzita').forEach(b => b.classList.remove('pouzita')); hud.className = 'hud'; feelEl.hidden = choiceEl.hidden = true; cap('');
-    main = story(); main.next();
-  } else { L = saved; ambience(); scene.dataset.svet = L.night ? 'noc' : L.kind === 'in' ? 'kobka' : 'venku'; }
+    const from = finished ? null : lastPlace(); if (!from) dropPlace();
+    finished = false; tasks = []; actors = []; party = []; wipe = { m: 1, p: 1, col: from && from.k > 2 ? C.yellow : C.coal }; $('#konec').hidden = pensEl.hidden = dalEl.hidden = true; document.querySelectorAll('#fixy .pouzita').forEach(b => b.classList.remove('pouzita')); hud.className = 'hud'; hud.dataset.uc = ''; feelEl.hidden = choiceEl.hidden = true; cap('');
+    main = story(from); main.next();
+  } else { L = saved.L; ambience(); scene.dataset.svet = L.night ? 'noc' : L.kind === 'in' ? 'kobka' : 'venku'; }
   moveCamera(0, true); if (document.activeElement) document.activeElement.blur();
 }
 function close(to) {
-  saved = L; mode = 'title'; input.l = input.r = input.hold = 0; document.body.classList.remove('hraje'); hud.hidden = true; $('#uvod').hidden = false; Snd.pause(true); parts = []; titleRoom(); resize(); layoutTitle();
+  saved = { L, k: WHERE.indexOf(L.id) }; mode = 'title'; letGo(); input.l = input.r = input.hold = 0; document.body.classList.remove('hraje'); hud.hidden = true; $('#uvod').hidden = false; Snd.pause(true); parts = []; titleRoom(); resize(); layoutTitle();
   if (to) $(to).scrollIntoView({ behavior: 'auto' }); else $('#hrat').focus({ preventScroll: true });
 }
 function ambience() { Snd.quiet(); if (L.kind === 'in') { if (!hero.lifeT) Snd.drone(1); burden(); } else { Snd.muffle(18000); Snd.layers(Object.assign({ base: 1 }, layersSoFar())); } }
 function mute() { const on = Snd.toggle(); $('#zvuk').setAttribute('aria-pressed', on); $('#zvuk').setAttribute('aria-label', on ? 'Vypnout zvuk' : 'Zapnout zvuk'); }
 $('#hrat').addEventListener('click', play); $('#hratDole').addEventListener('click', () => { scrollTo(0, 0); play(); });
-$('#zavrit').addEventListener('click', () => close()); $('#zvuk').addEventListener('click', e => { mute(); e.currentTarget.blur(); });
+$('#odznova').addEventListener('click', () => { dropPlace(); main = null; finished = false; play(); });
+$('#zavrit').addEventListener('click', () => leaveGame()); $('#zvuk').addEventListener('click', e => { mute(); e.currentTarget.blur(); });
 $('#volbaA').addEventListener('click', () => { picked = 'a'; }); $('#volbaB').addEventListener('click', () => { picked = 'b'; });
-$('#dolu').addEventListener('click', () => close('#kameny')); $('#znovu').addEventListener('click', play);
+$('#dolu').addEventListener('click', () => leaveGame('#kameny')); $('#znovu').addEventListener('click', play);
 const KNIT_ORDER = ['smutek', 'vztek', 'strach', 'radost'];
 document.querySelectorAll('#fixy .fixa').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); if ($('#fixy')._press) $('#fixy')._press(b.dataset.e); }));
 document.querySelectorAll('#fixy .fixa').forEach(b => b.addEventListener('click', e => { if (!e.detail && $('#fixy')._press) $('#fixy')._press(b.dataset.e); }));
