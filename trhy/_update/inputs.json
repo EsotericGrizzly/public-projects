@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-29",
   "method": {
     "shrink": 0.5,
     "cap": 0.5,
@@ -479,6 +479,18 @@
       "url": "https://www.npr.org/2026/06/12/nx-s1-5855004/stock-ai-spacex-ipo-elon-musk"
     },
     {
+      "name": "Cerebras",
+      "tv": "NASDAQ:CBRS",
+      "ticker": "CBRS",
+      "status": "listed",
+      "date": "2026-05-14",
+      "ipoPrice": 185,
+      "raised": "≈ 5,55 mld. USD",
+      "note": "Výrobce AI čipů velikosti celého křemíkového disku. Velkou část tržeb mu přináší jediný zákazník, OpenAI.",
+      "source": "Cerebras (tisková zpráva)",
+      "url": "https://cerebras.ai/press-release/cerebras-systems-announces-pricing-of-initial-public-offering"
+    },
+    {
       "name": "OpenAI",
       "status": "filed",
       "when": "možná jaro 2027",
@@ -527,7 +539,7 @@
       "url": "https://www.ssga.com/us/en/intermediary/etfs"
     },
     {
-      "label": "TradingView – kurzy akcií Nvidia, Anthropic, SpaceX",
+      "label": "TradingView – kurzy akcií Nvidia, Anthropic, SpaceX, Cerebras",
       "url": "https://www.tradingview.com/"
     }
   ]
